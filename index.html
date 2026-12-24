@@ -1,1 +1,2071 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Studio — Squarespace-Inspired Visual Web Builder</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&amp;family=DM+Sans:wght@400;500;700&amp;family=Inter:wght@300;400;500;600;700&amp;family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --sq-bg: #f7f5f0;
+      --sq-surface: #ffffff;
+      --sq-text: #161615;
+      --sq-muted: #5f5d57;
+      --sq-border: #dfd9cc;
+      --sq-button-bg: #161615;
+      --sq-button-text: #ffffff;
+      --sq-radius: 9999px;
+      --sq-font-heading: 'Cormorant Garamond', Georgia, serif;
+      --sq-font-body: 'DM Sans', sans-serif;
+      --sq-section-pad: 96px;
+    }
 
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+      background: #141413;
+      color: #f5f3ed;
+      overflow: hidden;
+    }
+
+    .sq-canvas-wrap {
+      background:
+        radial-gradient(circle at top, rgba(255, 255, 255, 0.06), transparent 55%),
+        #1c1c1a;
+    }
+
+    #sq-page {
+      background: var(--sq-bg);
+      color: var(--sq-text);
+      font-family: var(--sq-font-body);
+      transition: max-width 0.3s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease, color 0.25s ease;
+    }
+
+    #sq-page h1, #sq-page h2, #sq-page h3, .sq-serif {
+      font-family: var(--sq-font-heading);
+    }
+
+    .sq-btn {
+      background: var(--sq-button-bg);
+      color: var(--sq-button-text);
+      border-radius: var(--sq-radius);
+      transition: transform 0.18s ease, opacity 0.18s ease;
+    }
+    .sq-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+
+    .sq-site-header {
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      border-bottom: 1px solid var(--sq-border);
+      background: color-mix(in srgb, var(--sq-bg) 92%, transparent);
+    }
+    .sq-site-header.is-glass {
+      background: color-mix(in srgb, var(--sq-bg) 58%, transparent);
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      border-bottom: 1px solid color-mix(in srgb, var(--sq-border) 55%, transparent);
+    }
+    .sq-site-header.is-transparent {
+      background: transparent !important;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      border-bottom-color: transparent !important;
+    }
+    .sq-site-header #hdr-nav a {
+      color: var(--nav-text, var(--sq-muted));
+      padding: 6px 12px;
+      border-radius: 9999px;
+      transition: color 0.16s ease, background-color 0.16s ease, opacity 0.16s ease;
+    }
+    .sq-site-header #hdr-nav a:hover {
+      color: var(--nav-hover, var(--sq-text)) !important;
+      background-color: var(--nav-hover-bg, color-mix(in srgb, var(--sq-text) 8%, transparent)) !important;
+    }
+    /* Burger Menu (visible on real mobile/tablet & builder Tablet/Mobile viewports) */
+    #hdr-burger {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 9999px;
+      border: 1px solid color-mix(in srgb, var(--sq-border) 80%, transparent);
+      background: transparent;
+      color: var(--nav-text, var(--sq-text));
+      cursor: pointer;
+    }
+    #hdr-mobile-menu {
+      display: none;
+      border-top: 1px solid color-mix(in srgb, var(--sq-border) 65%, transparent);
+      background: inherit;
+    }
+    #hdr-mobile-menu.is-open {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 16px 24px 20px;
+    }
+    #hdr-mobile-menu a.mob-nav-link {
+      color: var(--nav-text, var(--sq-text));
+      font-size: 15px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      transition: color 0.16s ease, background-color 0.16s ease;
+    }
+    #hdr-mobile-menu a.mob-nav-link:hover {
+      color: var(--nav-hover, var(--sq-text));
+      background-color: var(--nav-hover-bg, color-mix(in srgb, var(--sq-text) 8%, transparent));
+    }
+    #hdr-mobile-menu a.mob-nav-link:hover {
+      color: var(--nav-hover, var(--sq-text));
+    }
+    @media (max-width: 1024px) {
+      #hdr-nav, #hdr-cta { display: none !important; }
+      #hdr-burger { display: inline-flex !important; }
+    }
+    #sq-page.is-compact-nav #hdr-nav,
+    #sq-page.is-compact-nav #hdr-cta {
+      display: none !important;
+    }
+    #sq-page.is-compact-nav #hdr-burger {
+      display: inline-flex !important;
+    }
+    .sq-site-header:hover .sq-header-bar { opacity: 1; pointer-events: auto; }
+    .sq-header-bar {
+      position: absolute;
+      top: 8px;
+      right: 12px;
+      display: flex;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 999px;
+      background: #161615;
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.16);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s ease;
+    }
+
+    #contact {
+      position: relative;
+    }
+    #contact:hover .sq-footer-bar { opacity: 1; pointer-events: auto; }
+    .sq-footer-bar {
+      position: absolute;
+      top: 10px;
+      right: 14px;
+      display: flex;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 999px;
+      background: #161615;
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.16);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s ease;
+    }
+    body.is-preview .sq-footer-bar {
+      display: none !important;
+    }
+    body.is-preview .sq-section {
+      outline: none !important;
+      border-bottom: none !important;
+    }
+    body.is-preview #sq-exit-preview-fab {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Load & Scroll Reveal Animations */
+    @keyframes sqFadeUp {
+      from { opacity: 0; transform: translateY(22px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes sqFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .sq-anim-load {
+      animation: sqFadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .sq-reveal {
+      opacity: 0;
+      transform: translateY(26px);
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, transform;
+    }
+    .sq-reveal.sq-anim-fade { transform: none; }
+    .sq-reveal.sq-anim-zoom { transform: scale(0.96); }
+    .sq-reveal.is-visible {
+      opacity: 1;
+      transform: none;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .sq-anim-load, .sq-reveal {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+  </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.relative{position:relative}.inset-0{inset:0px}.bottom-6{bottom:1.5rem}.left-1\/2{left:50%}.z-30{z-index:30}.z-40{z-index:40}.z-50{z-index:50}.z-\[70\]{z-index:70}.col-span-2{grid-column:span 2 / span 2}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:0.25rem}.mb-2{margin-bottom:0.5rem}.mb-2\.5{margin-bottom:0.625rem}.mt-1{margin-top:0.25rem}.mt-1\.5{margin-top:0.375rem}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.grid{display:grid}.hidden{display:none}.aspect-\[4\/3\]{aspect-ratio:4/3}.h-14{height:3.5rem}.h-5{height:1.25rem}.h-6{height:1.5rem}.h-7{height:1.75rem}.h-screen{height:100vh}.h-3{height:0.75rem}.max-h-48{max-height:12rem}.max-h-\[82vh\]{max-height:82vh}.w-5{width:1.25rem}.w-6{width:1.5rem}.w-7{width:1.75rem}.w-80{width:20rem}.w-auto{width:auto}.w-full{width:100%}.w-3{width:0.75rem}.w-fit{width:-moz-fit-content;width:fit-content}.min-w-0{min-width:0px}.max-w-3xl{max-width:48rem}.max-w-6xl{max-width:72rem}.max-w-xl{max-width:36rem}.max-w-sm{max-width:24rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.cursor-grab{cursor:grab}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.gap-6{gap:1.5rem}.gap-7{gap:1.75rem}.gap-10{gap:2.5rem}.gap-8{gap:2rem}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.space-y-6 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem * var(--tw-space-y-reverse))}.space-y-8 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(2rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(2rem * var(--tw-space-y-reverse))}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.overflow-auto{overflow:auto}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-b-2{border-bottom-width:2px}.border-r{border-right-width:1px}.border-t{border-top-width:1px}.border-\[var\(--sq-border\)\]{border-color:var(--sq-border)}.border-transparent{border-color:transparent}.border-white{--tw-border-opacity:1;border-color:rgb(255 255 255 / var(--tw-border-opacity, 1))}.border-white\/10{border-color:rgb(255 255 255 / 0.1)}.border-white\/15{border-color:rgb(255 255 255 / 0.15)}.border-white\/20{border-color:rgb(255 255 255 / 0.2)}.border-black\/15{border-color:rgb(0 0 0 / 0.15)}.bg-\[\#111110\]{--tw-bg-opacity:1;background-color:rgb(17 17 16 / var(--tw-bg-opacity, 1))}.bg-\[\#121211\]{--tw-bg-opacity:1;background-color:rgb(18 18 17 / var(--tw-bg-opacity, 1))}.bg-\[\#141413\]{--tw-bg-opacity:1;background-color:rgb(20 20 19 / var(--tw-bg-opacity, 1))}.bg-\[\#161615\]{--tw-bg-opacity:1;background-color:rgb(22 22 21 / var(--tw-bg-opacity, 1))}.bg-\[\#181816\]{--tw-bg-opacity:1;background-color:rgb(24 24 22 / var(--tw-bg-opacity, 1))}.bg-\[\#244232\]{--tw-bg-opacity:1;background-color:rgb(36 66 50 / var(--tw-bg-opacity, 1))}.bg-black\/75{background-color:rgb(0 0 0 / 0.75)}.bg-blue-600{--tw-bg-opacity:1;background-color:rgb(37 99 235 / var(--tw-bg-opacity, 1))}.bg-emerald-500{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.bg-transparent{background-color:transparent}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-white\/10{background-color:rgb(255 255 255 / 0.1)}.bg-white\/5{background-color:rgb(255 255 255 / 0.05)}.object-contain{object-fit:contain}.object-cover{object-fit:cover}.p-1{padding:0.25rem}.p-2\.5{padding:0.625rem}.p-4{padding:1rem}.px-1{padding-left:0.25rem;padding-right:0.25rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-12{padding-top:3rem;padding-bottom:3rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.py-5{padding-top:1.25rem;padding-bottom:1.25rem}.px-7{padding-left:1.75rem;padding-right:1.75rem}.pr-1{padding-right:0.25rem}.pt-1{padding-top:0.25rem}.pt-2{padding-top:0.5rem}.text-left{text-align:left}.text-center{text-align:center}.font-mono{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace}.font-serif{font-family:ui-serif, Georgia, Cambria, "Times New Roman", Times, serif}.text-2xl{font-size:1.5rem;line-height:2rem}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xs{font-size:0.75rem;line-height:1rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-4xl{font-size:2.25rem;line-height:2.5rem}.text-base{font-size:1rem;line-height:1.5rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-semibold{font-weight:600}.font-normal{font-weight:400}.uppercase{text-transform:uppercase}.italic{font-style:italic}.leading-none{line-height:1}.leading-\[1\.06\]{line-height:1.06}.leading-relaxed{line-height:1.625}.leading-tight{line-height:1.25}.tracking-tight{letter-spacing:-0.025em}.tracking-wide{letter-spacing:0.025em}.tracking-widest{letter-spacing:0.1em}.text-\[\#141413\]{--tw-text-opacity:1;color:rgb(20 20 19 / var(--tw-text-opacity, 1))}.text-\[var\(--sq-muted\)\]{color:var(--sq-muted)}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.text-neutral-200{--tw-text-opacity:1;color:rgb(229 229 229 / var(--tw-text-opacity, 1))}.text-neutral-300{--tw-text-opacity:1;color:rgb(212 212 212 / var(--tw-text-opacity, 1))}.text-neutral-400{--tw-text-opacity:1;color:rgb(163 163 163 / var(--tw-text-opacity, 1))}.text-rose-300{--tw-text-opacity:1;color:rgb(253 164 175 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.underline{-webkit-text-decoration-line:underline;text-decoration-line:underline}.line-through{-webkit-text-decoration-line:line-through;text-decoration-line:line-through}.accent-blue-500{accent-color:#3b82f6}.accent-emerald-400{accent-color:#34d399}.accent-white{accent-color:#fff}.opacity-0{opacity:0}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow{--tw-shadow:0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color), 0 1px 2px -1px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.ring-1{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.ring-white{--tw-ring-opacity:1;--tw-ring-color:rgb(255 255 255 / var(--tw-ring-opacity, 1))}.transition-opacity{transition-property:opacity;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-colors{transition-property:color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-200{transition-duration:200ms}.file\:mr-2::file-selector-button{margin-right:0.5rem}.file\:rounded::file-selector-button{border-radius:0.25rem}.file\:border-0::file-selector-button{border-width:0px}.file\:bg-white\/10::file-selector-button{background-color:rgb(255 255 255 / 0.1)}.file\:px-2::file-selector-button{padding-left:0.5rem;padding-right:0.5rem}.file\:py-1::file-selector-button{padding-top:0.25rem;padding-bottom:0.25rem}.file\:text-white::file-selector-button{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.hover\:bg-blue-500:hover{--tw-bg-opacity:1;background-color:rgb(59 130 246 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-400:hover{--tw-bg-opacity:1;background-color:rgb(52 211 153 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-500:hover{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.hover\:bg-neutral-200:hover{--tw-bg-opacity:1;background-color:rgb(229 229 229 / var(--tw-bg-opacity, 1))}.hover\:bg-white\/10:hover{background-color:rgb(255 255 255 / 0.1)}.hover\:bg-white\/15:hover{background-color:rgb(255 255 255 / 0.15)}.hover\:bg-white\/20:hover{background-color:rgb(255 255 255 / 0.2)}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.hover\:underline:hover{-webkit-text-decoration-line:underline;text-decoration-line:underline}.hover\:opacity-75:hover{opacity:0.75}@media (min-width: 640px){.sm\:inline{display:inline}.sm\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}.sm\:items-center{align-items:center}.sm\:p-8{padding:2rem}.sm\:px-12{padding-left:3rem;padding-right:3rem}.sm\:text-4xl{font-size:2.25rem;line-height:2.5rem}.sm\:text-5xl{font-size:3rem;line-height:1}.sm\:text-6xl{font-size:3.75rem;line-height:1}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}}@media (min-width: 768px){.md\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}}@media (min-width: 1024px){.lg\:col-span-2{grid-column:span 2 / span 2}.lg\:flex{display:flex}.lg\:grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}}</style></head>
+<body class="h-screen flex flex-col">
+  <!-- Top Bar -->
+  <header class="sq-chrome h-14 px-4 bg-[#141413] border-b border-white/10 flex items-center justify-between gap-3 shrink-0 z-40">
+    <div class="flex items-center gap-3">
+      <div class="w-7 h-7 rounded-full bg-white text-[#141413] flex items-center justify-center font-serif text-lg leading-none">□</div>
+      <span class="text-sm font-medium tracking-wide text-white">Studio</span>
+      <span class="hidden sm:inline text-xs text-neutral-400">Visual Web Builder</span>
+    </div>
+
+    <div class="flex items-center gap-1 bg-white/5 p-1 rounded-full border border-white/10">
+      <button type="button" data-vp="100%" class="vp-btn px-3 py-1 rounded-full text-xs font-medium bg-white text-[#141413]">Desktop</button>
+      <button type="button" data-vp="768px" class="vp-btn px-3 py-1 rounded-full text-xs font-medium text-neutral-300 hover:text-white">Tablet</button>
+      <button type="button" data-vp="390px" class="vp-btn px-3 py-1 rounded-full text-xs font-medium text-neutral-300 hover:text-white">Mobile</button>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button id="btn-drawer-sections" type="button" class="px-3 py-1.5 rounded-full text-xs font-medium bg-white/10 hover:bg-white/15 text-white">+ Add Section</button>
+      <button id="btn-drawer-styles" type="button" class="px-3 py-1.5 rounded-full text-xs font-medium bg-white/10 hover:bg-white/15 text-white">Site Styles</button>
+      <button id="btn-preview" type="button" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 text-[#141413]">Preview</button>
+      <button id="btn-export" type="button" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white hover:bg-neutral-200 text-[#141413]">Export HTML</button>
+    </div>
+  </header>
+
+  <div class="flex-1 flex overflow-hidden relative">
+    <!-- Left Inspector Drawer -->
+    <aside id="sq-drawer" class="sq-chrome w-80 bg-[#181816] border-r border-white/10 flex flex-col shrink-0 z-30">
+      <div class="flex border-b border-white/10 text-[11px] font-medium">
+        <button id="tab-btn-sections" type="button" class="flex-1 py-3 border-b-2 text-neutral-400 border-transparent">Sections</button>
+        <button id="tab-btn-styles" type="button" class="flex-1 py-3 text-neutral-400 hover:text-white border-b-2 border-transparent">Styles</button>
+        <button id="tab-btn-nav" type="button" class="flex-1 py-3 text-neutral-400 hover:text-white border-b-2 border-transparent">Nav</button>
+        <button id="tab-btn-section" type="button" class="flex-1 py-3 hover:text-white border-b-2 text-white border-white">Block</button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-4 space-y-5 text-xs">
+        <!-- Sections Library -->
+        <div id="panel-sections" class="space-y-2 hidden">
+          <p class="text-[11px] uppercase tracking-widest text-neutral-400 mb-2">Insert Section</p>
+          <button type="button" data-insert="hero" class="insert-sec w-full text-left p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10"><div class="font-semibold text-white">Editorial Hero</div><div class="text-[11px] text-neutral-400">Headline, subtitle &amp; pill CTA</div></button>
+          <button type="button" data-insert="split" class="insert-sec w-full text-left p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10"><div class="font-semibold text-white">Split Feature</div><div class="text-[11px] text-neutral-400">Image paired with editorial copy</div></button>
+          <button type="button" data-insert="gallery" class="insert-sec w-full text-left p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10"><div class="font-semibold text-white">3-Column Gallery</div><div class="text-[11px] text-neutral-400">Curated portfolio cards</div></button>
+          <button type="button" data-insert="features" class="insert-sec w-full text-left p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10"><div class="font-semibold text-white">Features Grid</div><div class="text-[11px] text-neutral-400">Key capabilities &amp; services</div></button>
+          <button type="button" data-insert="pricing" class="insert-sec w-full text-left p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10"><div class="font-semibold text-white">Pricing Tiers</div><div class="text-[11px] text-neutral-400">Plans with feature lists</div></button>
+          <button type="button" data-insert="stats" class="insert-sec w-full text-left p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10"><div class="font-semibold text-white">Stats Row</div><div class="text-[11px] text-neutral-400">Big numeric highlights</div></button>
+          <button type="button" data-insert="faq" class="insert-sec w-full text-left p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10"><div class="font-semibold text-white">FAQ Accordion</div><div class="text-[11px] text-neutral-400">Common questions &amp; answers</div></button>
+          <button type="button" data-insert="team" class="insert-sec w-full text-left p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10"><div class="font-semibold text-white">Team Grid</div><div class="text-[11px] text-neutral-400">Portraits, names &amp; roles</div></button>
+          <button type="button" data-insert="timeline" class="insert-sec w-full text-left p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10"><div class="font-semibold text-white">Timeline Steps</div><div class="text-[11px] text-neutral-400">Ordered process or milestones</div></button>
+          <button type="button" data-insert="logos" class="insert-sec w-full text-left p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10"><div class="font-semibold text-white">Logo Strip</div><div class="text-[11px] text-neutral-400">Press &amp; partner wordmarks</div></button>
+          <button type="button" data-insert="quote" class="insert-sec w-full text-left p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10"><div class="font-semibold text-white">Pull Quote</div><div class="text-[11px] text-neutral-400">Centered editorial statement</div></button>
+          <button type="button" data-insert="cta" class="insert-sec w-full text-left p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10"><div class="font-semibold text-white">CTA Banner</div><div class="text-[11px] text-neutral-400">Focused call-to-action band</div></button>
+          <button type="button" data-insert="newsletter" class="insert-sec w-full text-left p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10"><div class="font-semibold text-white">Newsletter Band</div><div class="text-[11px] text-neutral-400">Minimal email signup bar</div></button>
+          <button type="button" data-insert="contact" class="insert-sec w-full text-left p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10"><div class="font-semibold text-white">Contact Form</div><div class="text-[11px] text-neutral-400">Name, email &amp; message form</div></button>
+          <button type="button" data-insert="map" class="insert-sec w-full text-left p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10"><div class="font-semibold text-white">Location Map</div><div class="text-[11px] text-neutral-400">Embedded studio map</div></button>
+          <button type="button" data-insert="social" class="insert-sec w-full text-left p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10"><div class="font-semibold text-white">Icons &amp; Social Media</div><div class="text-[11px] text-neutral-400">Instagram, X, LinkedIn, YouTube &amp; more</div></button>
+          <button type="button" data-insert="footer" class="insert-sec w-full text-left p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10"><div class="font-semibold text-white">Footer Section</div><div class="text-[11px] text-neutral-400">Minimal, Columns, Dark &amp; Centered</div></button>
+        </div>
+
+        <!-- Site Styles -->
+        <div id="panel-styles" class="hidden space-y-4">
+          <div>
+            <p class="text-[11px] uppercase tracking-widest text-neutral-400 mb-2">Color Palettes (10 Dark · 14 Modern)</p>
+            <select id="palette-select" class="w-full bg-[#121211] border border-white/15 rounded-lg px-2.5 py-2 text-xs text-white mb-2.5"><option value="nocturne" selected="">01. Dark · Nocturne</option><option value="espresso">02. Dark · Espresso</option><option value="midnight">03. Dark · Midnight Velvet</option><option value="obsidian">04. Dark · Obsidian Gold</option><option value="charcoal">05. Dark · Studio Charcoal</option><option value="plum">06. Dark · Evening Plum</option><option value="bronze">07. Dark · Burnished Bronze</option><option value="forest-night">08. Dark · Forest Canopy</option><option value="graphite-blue">09. Dark · Carbon Cobalt</option><option value="oxblood">10. Dark · Velvet Oxblood</option><option value="linen">11. Modern · Warm Linen</option><option value="gallery">12. Modern · Gallery White</option><option value="moss">13. Modern · Botanical Moss</option><option value="alabaster">14. Modern · Alabaster Noir</option><option value="sage">15. Modern · Kyoto Sage</option><option value="terracotta">16. Modern · Tuscan Clay</option><option value="slate">17. Modern · Coastal Slate</option><option value="champagne">18. Modern · Champagne Silk</option><option value="parchment">19. Modern · Antique Parchment</option><option value="blush">20. Modern · Dusty Blush</option><option value="olive">21. Modern · Mediterranean Olive</option><option value="nordic">22. Modern · Nordic Mist</option><option value="burgundy">23. Modern · Bordeaux Editorial</option><option value="eucalyptus">24. Modern · Eucalyptus Dew</option></select>
+            <div class="grid grid-cols-2 gap-2 max-h-48 overflow-y-auto pr-1" id="palette-list">
+        <button type="button" data-pal="nocturne" class="pal-btn p-2.5 rounded-xl border text-left border-white ring-1 ring-white" style="background:#121210;color:#f4f2ec">
+          <div class="text-[11px] font-semibold truncate">01. Dark · Nocturne</div>
+          <div class="flex gap-1 mt-1.5">
+            <span class="w-3 h-3 rounded-full border border-black/15" style="background:#1b1b18"></span>
+            <span class="w-3 h-3 rounded-full" style="background:#f4f2ec"></span>
+          </div>
+        </button>
+      
+        <button type="button" data-pal="espresso" class="pal-btn p-2.5 rounded-xl border text-left border-white/15" style="background:#1c1613;color:#f3eae1">
+          <div class="text-[11px] font-semibold truncate">02. Dark · Espresso</div>
+          <div class="flex gap-1 mt-1.5">
+            <span class="w-3 h-3 rounded-full border border-black/15" style="background:#261e1a"></span>
+            <span class="w-3 h-3 rounded-full" style="background:#d8b796"></span>
+          </div>
+        </button>
+      
+        <button type="button" data-pal="midnight" class="pal-btn p-2.5 rounded-xl border text-left border-white/15" style="background:#0f131c;color:#eef2f7">
+          <div class="text-[11px] font-semibold truncate">03. Dark · Midnight Velvet</div>
+          <div class="flex gap-1 mt-1.5">
+            <span class="w-3 h-3 rounded-full border border-black/15" style="background:#171d2a"></span>
+            <span class="w-3 h-3 rounded-full" style="background:#c9a96e"></span>
+          </div>
+        </button>
+      
+        <button type="button" data-pal="obsidian" class="pal-btn p-2.5 rounded-xl border text-left border-white/15" style="background:#0d0d0d;color:#f5f2eb">
+          <div class="text-[11px] font-semibold truncate">04. Dark · Obsidian Gold</div>
+          <div class="flex gap-1 mt-1.5">
+            <span class="w-3 h-3 rounded-full border border-black/15" style="background:#181818"></span>
+            <span class="w-3 h-3 rounded-full" style="background:#d4af37"></span>
+          </div>
+        </button>
+      
+        <button type="button" data-pal="charcoal" class="pal-btn p-2.5 rounded-xl border text-left border-white/15" style="background:#1e1f21;color:#f1f2f3">
+          <div class="text-[11px] font-semibold truncate">05. Dark · Studio Charcoal</div>
+          <div class="flex gap-1 mt-1.5">
+            <span class="w-3 h-3 rounded-full border border-black/15" style="background:#282a2d"></span>
+            <span class="w-3 h-3 rounded-full" style="background:#f1f2f3"></span>
+          </div>
+        </button>
+      
+        <button type="button" data-pal="plum" class="pal-btn p-2.5 rounded-xl border text-left border-white/15" style="background:#1b141e;color:#f4eef7">
+          <div class="text-[11px] font-semibold truncate">06. Dark · Evening Plum</div>
+          <div class="flex gap-1 mt-1.5">
+            <span class="w-3 h-3 rounded-full border border-black/15" style="background:#261d2b"></span>
+            <span class="w-3 h-3 rounded-full" style="background:#c8a2c8"></span>
+          </div>
+        </button>
+      
+        <button type="button" data-pal="bronze" class="pal-btn p-2.5 rounded-xl border text-left border-white/15" style="background:#191614;color:#f2ece6">
+          <div class="text-[11px] font-semibold truncate">07. Dark · Burnished Bronze</div>
+          <div class="flex gap-1 mt-1.5">
+            <span class="w-3 h-3 rounded-full border border-black/15" style="background:#24201d"></span>
+            <span class="w-3 h-3 rounded-full" style="background:#b88a58"></span>
+          </div>
+        </button>
+      
+        <button type="button" data-pal="forest-night" class="pal-btn p-2.5 rounded-xl border text-left border-white/15" style="background:#111915;color:#ebf3ee">
+          <div class="text-[11px] font-semibold truncate">08. Dark · Forest Canopy</div>
+          <div class="flex gap-1 mt-1.5">
+            <span class="w-3 h-3 rounded-full border border-black/15" style="background:#19241e"></span>
+            <span class="w-3 h-3 rounded-full" style="background:#8fb89d"></span>
+          </div>
+        </button>
+      
+        <button type="button" data-pal="graphite-blue" class="pal-btn p-2.5 rounded-xl border text-left border-white/15" style="background:#101418;color:#eef3f8">
+          <div class="text-[11px] font-semibold truncate">09. Dark · Carbon Cobalt</div>
+          <div class="flex gap-1 mt-1.5">
+            <span class="w-3 h-3 rounded-full border border-black/15" style="background:#181f26"></span>
+            <span class="w-3 h-3 rounded-full" style="background:#60a5fa"></span>
+          </div>
+        </button>
+      
+        <button type="button" data-pal="oxblood" class="pal-btn p-2.5 rounded-xl border text-left border-white/15" style="background:#1b1012;color:#f7ecee">
+          <div class="text-[11px] font-semibold truncate">10. Dark · Velvet Oxblood</div>
+          <div class="flex gap-1 mt-1.5">
+            <span class="w-3 h-3 rounded-full border border-black/15" style="background:#26171a"></span>
+            <span class="w-3 h-3 rounded-full" style="background:#e2a3ad"></span>
+          </div>
+        </button>
+      
+        <button type="button" data-pal="linen" class="pal-btn p-2.5 rounded-xl border text-left border-white/15" style="background:#f7f5f0;color:#161615">
+          <div class="text-[11px] font-semibold truncate">11. Modern · Warm Linen</div>
+          <div class="flex gap-1 mt-1.5">
+            <span class="w-3 h-3 rounded-full border border-black/15" style="background:#ffffff"></span>
+            <span class="w-3 h-3 rounded-full" style="background:#161615"></span>
+          </div>
+        </button>
+      
+        <button type="button" data-pal="gallery" class="pal-btn p-2.5 rounded-xl border text-left border-white/15" style="background:#ffffff;color:#111111">
+          <div class="text-[11px] font-semibold truncate">12. Modern · Gallery White</div>
+          <div class="flex gap-1 mt-1.5">
+            <span class="w-3 h-3 rounded-full border border-black/15" style="background:#f6f6f4"></span>
+            <span class="w-3 h-3 rounded-full" style="background:#111111"></span>
+          </div>
+        </button>
+      
+        <button type="button" data-pal="moss" class="pal-btn p-2.5 rounded-xl border text-left border-white/15" style="background:#eff3ee;color:#1a2920">
+          <div class="text-[11px] font-semibold truncate">13. Modern · Botanical Moss</div>
+          <div class="flex gap-1 mt-1.5">
+            <span class="w-3 h-3 rounded-full border border-black/15" style="background:#ffffff"></span>
+            <span class="w-3 h-3 rounded-full" style="background:#244232"></span>
+          </div>
+        </button>
+      
+        <button type="button" data-pal="alabaster" class="pal-btn p-2.5 rounded-xl border text-left border-white/15" style="background:#faf9f7;color:#141312">
+          <div class="text-[11px] font-semibold truncate">14. Modern · Alabaster Noir</div>
+          <div class="flex gap-1 mt-1.5">
+            <span class="w-3 h-3 rounded-full border border-black/15" style="background:#f1efe9"></span>
+            <span class="w-3 h-3 rounded-full" style="background:#141312"></span>
+          </div>
+        </button>
+      
+        <button type="button" data-pal="sage" class="pal-btn p-2.5 rounded-xl border text-left border-white/15" style="background:#edf0ea;color:#222b23">
+          <div class="text-[11px] font-semibold truncate">15. Modern · Kyoto Sage</div>
+          <div class="flex gap-1 mt-1.5">
+            <span class="w-3 h-3 rounded-full border border-black/15" style="background:#f7f8f5"></span>
+            <span class="w-3 h-3 rounded-full" style="background:#3f5141"></span>
+          </div>
+        </button>
+      
+        <button type="button" data-pal="terracotta" class="pal-btn p-2.5 rounded-xl border text-left border-white/15" style="background:#f6efe8;color:#2d1e18">
+          <div class="text-[11px] font-semibold truncate">16. Modern · Tuscan Clay</div>
+          <div class="flex gap-1 mt-1.5">
+            <span class="w-3 h-3 rounded-full border border-black/15" style="background:#fdf9f5"></span>
+            <span class="w-3 h-3 rounded-full" style="background:#9f4e34"></span>
+          </div>
+        </button>
+      
+        <button type="button" data-pal="slate" class="pal-btn p-2.5 rounded-xl border text-left border-white/15" style="background:#f2f5f7;color:#18222a">
+          <div class="text-[11px] font-semibold truncate">17. Modern · Coastal Slate</div>
+          <div class="flex gap-1 mt-1.5">
+            <span class="w-3 h-3 rounded-full border border-black/15" style="background:#ffffff"></span>
+            <span class="w-3 h-3 rounded-full" style="background:#223847"></span>
+          </div>
+        </button>
+      
+        <button type="button" data-pal="champagne" class="pal-btn p-2.5 rounded-xl border text-left border-white/15" style="background:#f9f4eb;color:#2b241d">
+          <div class="text-[11px] font-semibold truncate">18. Modern · Champagne Silk</div>
+          <div class="flex gap-1 mt-1.5">
+            <span class="w-3 h-3 rounded-full border border-black/15" style="background:#fffdf9"></span>
+            <span class="w-3 h-3 rounded-full" style="background:#6e5841"></span>
+          </div>
+        </button>
+      
+        <button type="button" data-pal="parchment" class="pal-btn p-2.5 rounded-xl border text-left border-white/15" style="background:#f3ece0;color:#261f18">
+          <div class="text-[11px] font-semibold truncate">19. Modern · Antique Parchment</div>
+          <div class="flex gap-1 mt-1.5">
+            <span class="w-3 h-3 rounded-full border border-black/15" style="background:#fbf7f0"></span>
+            <span class="w-3 h-3 rounded-full" style="background:#261f18"></span>
+          </div>
+        </button>
+      
+        <button type="button" data-pal="blush" class="pal-btn p-2.5 rounded-xl border text-left border-white/15" style="background:#f8f0ef;color:#2e1f20">
+          <div class="text-[11px] font-semibold truncate">20. Modern · Dusty Blush</div>
+          <div class="flex gap-1 mt-1.5">
+            <span class="w-3 h-3 rounded-full border border-black/15" style="background:#fffaf9"></span>
+            <span class="w-3 h-3 rounded-full" style="background:#8c5a5c"></span>
+          </div>
+        </button>
+      
+        <button type="button" data-pal="olive" class="pal-btn p-2.5 rounded-xl border text-left border-white/15" style="background:#f4f3ec;color:#26291e">
+          <div class="text-[11px] font-semibold truncate">21. Modern · Mediterranean Olive</div>
+          <div class="flex gap-1 mt-1.5">
+            <span class="w-3 h-3 rounded-full border border-black/15" style="background:#fcfbf7"></span>
+            <span class="w-3 h-3 rounded-full" style="background:#555d3b"></span>
+          </div>
+        </button>
+      
+        <button type="button" data-pal="nordic" class="pal-btn p-2.5 rounded-xl border text-left border-white/15" style="background:#eef1f3;color:#1d242b">
+          <div class="text-[11px] font-semibold truncate">22. Modern · Nordic Mist</div>
+          <div class="flex gap-1 mt-1.5">
+            <span class="w-3 h-3 rounded-full border border-black/15" style="background:#f9fafb"></span>
+            <span class="w-3 h-3 rounded-full" style="background:#374857"></span>
+          </div>
+        </button>
+      
+        <button type="button" data-pal="burgundy" class="pal-btn p-2.5 rounded-xl border text-left border-white/15" style="background:#f8f3f2;color:#2b1518">
+          <div class="text-[11px] font-semibold truncate">23. Modern · Bordeaux Editorial</div>
+          <div class="flex gap-1 mt-1.5">
+            <span class="w-3 h-3 rounded-full border border-black/15" style="background:#ffffff"></span>
+            <span class="w-3 h-3 rounded-full" style="background:#5e1f28"></span>
+          </div>
+        </button>
+      
+        <button type="button" data-pal="eucalyptus" class="pal-btn p-2.5 rounded-xl border text-left border-white/15" style="background:#ebf2f0;color:#182a27">
+          <div class="text-[11px] font-semibold truncate">24. Modern · Eucalyptus Dew</div>
+          <div class="flex gap-1 mt-1.5">
+            <span class="w-3 h-3 rounded-full border border-black/15" style="background:#f7fbfa"></span>
+            <span class="w-3 h-3 rounded-full" style="background:#275951"></span>
+          </div>
+        </button>
+      </div>
+          </div>
+          <div class="space-y-2 p-2.5 rounded-lg bg-white/5 border border-white/10">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] uppercase tracking-widest text-neutral-400">Customize Palette</span>
+              <button id="btn-reset-palette" type="button" class="px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-[10px] text-neutral-200">Reset</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="flex items-center justify-between gap-2 text-[10px] text-neutral-300 bg-[#121211] px-2 py-1.5 rounded border border-white/10">
+                <span>Background</span>
+                <input id="pal-bg" type="color" class="w-5 h-5 rounded bg-transparent border border-white/20 cursor-pointer">
+              </label>
+              <label class="flex items-center justify-between gap-2 text-[10px] text-neutral-300 bg-[#121211] px-2 py-1.5 rounded border border-white/10">
+                <span>Surface</span>
+                <input id="pal-surface" type="color" class="w-5 h-5 rounded bg-transparent border border-white/20 cursor-pointer">
+              </label>
+              <label class="flex items-center justify-between gap-2 text-[10px] text-neutral-300 bg-[#121211] px-2 py-1.5 rounded border border-white/10">
+                <span>Text</span>
+                <input id="pal-text" type="color" class="w-5 h-5 rounded bg-transparent border border-white/20 cursor-pointer">
+              </label>
+              <label class="flex items-center justify-between gap-2 text-[10px] text-neutral-300 bg-[#121211] px-2 py-1.5 rounded border border-white/10">
+                <span>Muted</span>
+                <input id="pal-muted" type="color" class="w-5 h-5 rounded bg-transparent border border-white/20 cursor-pointer">
+              </label>
+              <label class="flex items-center justify-between gap-2 text-[10px] text-neutral-300 bg-[#121211] px-2 py-1.5 rounded border border-white/10">
+                <span>Border</span>
+                <input id="pal-border" type="color" class="w-5 h-5 rounded bg-transparent border border-white/20 cursor-pointer">
+              </label>
+              <label class="flex items-center justify-between gap-2 text-[10px] text-neutral-300 bg-[#121211] px-2 py-1.5 rounded border border-white/10">
+                <span>Button Bg</span>
+                <input id="pal-btn-bg" type="color" class="w-5 h-5 rounded bg-transparent border border-white/20 cursor-pointer">
+              </label>
+              <label class="col-span-2 flex items-center justify-between gap-2 text-[10px] text-neutral-300 bg-[#121211] px-2 py-1.5 rounded border border-white/10">
+                <span>Button Text</span>
+                <input id="pal-btn-text" type="color" class="w-5 h-5 rounded bg-transparent border border-white/20 cursor-pointer">
+              </label>
+            </div>
+          </div>
+          <div class="space-y-3 p-2.5 rounded-lg bg-white/5 border border-white/10">
+            <div>
+              <label class="block text-neutral-300 mb-1">Heading Font</label>
+              <select id="style-heading-font" class="w-full bg-[#121211] border border-white/15 rounded-lg px-2 py-1.5 text-white">
+                <option value="'Cormorant Garamond', Georgia, serif">Cormorant Garamond</option>
+                <option value="'Playfair Display', Georgia, serif">Playfair Display</option>
+                <option value="'DM Sans', sans-serif">DM Sans</option>
+                <option value="'Inter', sans-serif">Inter</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-neutral-300 mb-1">Button Shape</label>
+              <select id="style-button-radius" class="w-full bg-[#121211] border border-white/15 rounded-lg px-2 py-1.5 text-white">
+                <option value="9999px">Pill</option>
+                <option value="10px">Rounded</option>
+                <option value="0px">Square</option>
+              </select>
+            </div>
+            <div>
+              <div class="flex justify-between text-neutral-300 mb-1">
+                <span>Section Padding</span>
+                <span id="style-pad-val">96px</span>
+              </div>
+              <input id="style-pad" type="range" min="32" max="140" value="96" class="w-full accent-white">
+            </div>
+            <div>
+              <label class="block text-neutral-300 mb-1">Scroll &amp; Load Animation</label>
+              <select id="style-anim" class="w-full bg-[#121211] border border-white/15 rounded-lg px-2 py-1.5 text-white">
+                <option value="rise">Fade &amp; Rise</option>
+                <option value="fade">Soft Fade</option>
+                <option value="zoom">Gentle Zoom</option>
+                <option value="none">None</option>
+              </select>
+            </div>
+            <button id="btn-toggle-default-footer" type="button" class="w-full py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] text-white">Hide Default Bottom Bar</button>
+          </div>
+        </div>
+
+        <!-- Navigation Editor -->
+        <div id="panel-nav" class="hidden space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] uppercase tracking-widest text-neutral-400">Navigation Bar</span>
+            <button id="btn-toggle-header" type="button" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] text-white">Hide Header</button>
+          </div>
+          <div class="space-y-2 p-2.5 rounded-lg bg-white/5 border border-white/10">
+            <div class="text-[10px] uppercase tracking-widest text-neutral-400">Nav Style Palette</div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button type="button" data-nav-preset="solid" class="nav-preset-btn py-1.5 rounded bg-white/10 hover:bg-white/20 text-[11px] text-white">Solid</button>
+              <button type="button" data-nav-preset="glass" class="nav-preset-btn py-1.5 rounded bg-white/10 hover:bg-white/20 text-[11px] text-white">Glass</button>
+              <button type="button" data-nav-preset="transparent" class="nav-preset-btn py-1.5 rounded bg-white/10 hover:bg-white/20 text-[11px] text-white">Transparent</button>
+              <button type="button" data-nav-preset="dark" class="nav-preset-btn py-1.5 rounded bg-[#161615] border border-white/20 text-[11px] text-white">Dark</button>
+              <button type="button" data-nav-preset="accent" class="nav-preset-btn py-1.5 rounded bg-[#244232] text-[11px] text-white">Moss</button>
+              <button type="button" data-nav-preset="reset" class="nav-preset-btn py-1.5 rounded bg-white/10 hover:bg-white/20 text-[11px] text-neutral-300">Auto</button>
+            </div>
+            <label class="flex items-center justify-between text-[11px] text-neutral-300 pt-1">
+              <span>Glassmorphism Blur</span>
+              <input id="nav-glass-toggle" type="checkbox" class="accent-emerald-400">
+            </label>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <label class="flex items-center justify-between gap-1 text-[10px] text-neutral-300 bg-[#121211] px-2 py-1.5 rounded border border-white/10">
+                <span>Bg</span>
+                <input id="nav-bg-color" type="color" class="w-5 h-5 rounded bg-transparent border border-white/20 cursor-pointer">
+              </label>
+              <label class="flex items-center justify-between gap-1 text-[10px] text-neutral-300 bg-[#121211] px-2 py-1.5 rounded border border-white/10">
+                <span>Text</span>
+                <input id="nav-text-color" type="color" class="w-5 h-5 rounded bg-transparent border border-white/20 cursor-pointer">
+              </label>
+              <label class="flex items-center justify-between gap-1 text-[10px] text-neutral-300 bg-[#121211] px-2 py-1.5 rounded border border-white/10">
+                <span>Hover</span>
+                <input id="nav-hover-color" type="color" class="w-5 h-5 rounded bg-transparent border border-white/20 cursor-pointer">
+              </label>
+              <label class="flex items-center justify-between gap-1 text-[10px] text-neutral-300 bg-[#121211] px-2 py-1.5 rounded border border-white/10">
+                <span>Hover Bg</span>
+                <input id="nav-hover-bg-color" type="color" class="w-5 h-5 rounded bg-transparent border border-white/20 cursor-pointer">
+              </label>
+            </div>
+          </div>
+          <div class="space-y-2 p-2.5 rounded-lg bg-white/5 border border-white/10">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] uppercase tracking-widest text-neutral-400">Logo</span>
+              <button id="btn-remove-logo" type="button" class="hidden text-[10px] text-rose-300 hover:underline">Remove</button>
+            </div>
+            <input id="nav-logo-url" type="text" placeholder="Logo image URL (https://...)" class="w-full bg-[#121211] border border-white/15 rounded px-2 py-1.5 text-[11px] text-white">
+            <input id="nav-logo-file" type="file" accept="image/*" class="w-full text-[11px] text-neutral-400 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:bg-white/10 file:text-white">
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] text-neutral-400">Height</span>
+              <input id="nav-logo-height" type="range" min="16" max="80" value="32" class="flex-1 accent-white">
+              <span id="nav-logo-height-val" class="text-[10px] text-neutral-300">32px</span>
+            </div>
+          </div>
+          <div class="space-y-2">
+            <div>
+              <label class="block text-neutral-300 mb-1">Brand Name</label>
+              <input id="nav-brand-input" type="text" class="w-full bg-[#121211] border border-white/15 rounded-lg px-2 py-1.5 text-white">
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-neutral-300 mb-1">CTA Label</label>
+                <input id="nav-cta-label" type="text" class="w-full bg-[#121211] border border-white/15 rounded-lg px-2 py-1.5 text-white">
+              </div>
+              <div>
+                <label class="block text-neutral-300 mb-1">CTA URL</label>
+                <input id="nav-cta-href" type="text" class="w-full bg-[#121211] border border-white/15 rounded-lg px-2 py-1.5 text-white">
+              </div>
+            </div>
+          </div>
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] uppercase tracking-widest text-neutral-400">Nav Links</span>
+              <button id="btn-add-nav-link" type="button" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] text-white">+ Link</button>
+            </div>
+            <div id="nav-links-editor" class="space-y-2"></div>
+          </div>
+        </div>
+
+        <!-- Block Inspector -->
+        <div id="panel-section" class="space-y-4">
+          <div id="section-empty" class="text-neutral-400 hidden">Click any section on the page to edit its theme, formatting, hyperlinks, fields, and nested elements.</div>
+          <div id="section-controls" class="space-y-4">
+            <div class="text-white font-semibold" id="section-label">FOOTER Section</div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-neutral-300 mb-1">Theme</label>
+                <select id="sec-tone" class="w-full bg-[#121211] border border-white/15 rounded-lg px-2 py-1.5 text-white">
+                  <option value="base">Base (Light)</option>
+                  <option value="surface">Surface (Card)</option>
+                  <option value="dark">Dark Accent</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-neutral-300 mb-1">Align</label>
+                <select id="sec-align" class="w-full bg-[#121211] border border-white/15 rounded-lg px-2 py-1.5 text-white">
+                  <option value="left">Left</option>
+                  <option value="center">Center</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Rich Text & Hyperlink Ribbon -->
+            <div class="p-2.5 rounded-xl bg-white/5 border border-white/10 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] uppercase tracking-widest text-neutral-400">Block Formatting</span>
+                <span class="text-[10px] text-emerald-400">Selection / Block</span>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5">
+                <select id="rte-font" class="col-span-2 bg-[#121211] border border-white/15 rounded px-1.5 py-1 text-[11px] text-white">
+                  <option value="">Font (Inherit)</option>
+                  <option value="'Cormorant Garamond', Georgia, serif">Cormorant</option>
+                  <option value="'Playfair Display', Georgia, serif">Playfair</option>
+                  <option value="'DM Sans', sans-serif">DM Sans</option>
+                  <option value="'Inter', sans-serif">Inter</option>
+                  <option value="Georgia, serif">Georgia</option>
+                </select>
+                <select id="rte-size" class="bg-[#121211] border border-white/15 rounded px-1 py-1 text-[11px] text-white">
+                  <option value="">Size</option>
+                  <option value="2">Small</option>
+                  <option value="3">Normal</option>
+                  <option value="4">Large</option>
+                  <option value="5">XL</option>
+                  <option value="6">2XL</option>
+                </select>
+              </div>
+              <div class="flex flex-wrap gap-1">
+                <button type="button" data-cmd="bold" class="rte-btn px-2 py-1 rounded bg-white/10 hover:bg-white/20 font-bold text-white">B</button>
+                <button type="button" data-cmd="italic" class="rte-btn px-2 py-1 rounded bg-white/10 hover:bg-white/20 italic text-white">I</button>
+                <button type="button" data-cmd="underline" class="rte-btn px-2 py-1 rounded bg-white/10 hover:bg-white/20 underline text-white">U</button>
+                <button type="button" data-cmd="strikeThrough" class="rte-btn px-2 py-1 rounded bg-white/10 hover:bg-white/20 line-through text-white">ab</button>
+                <button type="button" data-cmd="subscript" class="rte-btn px-1.5 py-1 rounded bg-white/10 hover:bg-white/20 text-white">x₂</button>
+                <button type="button" data-cmd="superscript" class="rte-btn px-1.5 py-1 rounded bg-white/10 hover:bg-white/20 text-white">x²</button>
+                <button type="button" data-cmd="insertUnorderedList" class="rte-btn px-1.5 py-1 rounded bg-white/10 hover:bg-white/20 text-white">• List</button>
+                <button type="button" data-cmd="insertOrderedList" class="rte-btn px-1.5 py-1 rounded bg-white/10 hover:bg-white/20 text-white">1. List</button>
+                <button type="button" data-cmd="justifyLeft" class="rte-btn px-1.5 py-1 rounded bg-white/10 hover:bg-white/20 text-white">←</button>
+                <button type="button" data-cmd="justifyCenter" class="rte-btn px-1.5 py-1 rounded bg-white/10 hover:bg-white/20 text-white">↔</button>
+                <button type="button" data-cmd="justifyRight" class="rte-btn px-1.5 py-1 rounded bg-white/10 hover:bg-white/20 text-white">→</button>
+                <button type="button" data-cmd="removeFormat" class="rte-btn px-1.5 py-1 rounded bg-white/10 hover:bg-white/20 text-neutral-300">Clear</button>
+              </div>
+              <div class="flex flex-wrap gap-1">
+                <button type="button" data-style="normal" class="rte-style px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-[10px]">Normal</button>
+                <button type="button" data-style="h2" class="rte-style px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-[10px] font-semibold">Heading 2</button>
+                <button type="button" data-style="h3" class="rte-style px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-[10px] font-semibold">Heading 3</button>
+                <button type="button" data-style="title" class="rte-style px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-[10px] font-bold">Title</button>
+                <button type="button" data-style="subtitle" class="rte-style px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-[10px] italic">Subtitle</button>
+              </div>
+              <div class="flex items-center gap-1 pt-1">
+                <input id="rte-link-url" type="text" placeholder="https:// or #section" class="flex-1 min-w-0 bg-[#121211] border border-white/15 rounded px-2 py-1 text-[11px] text-white">
+                <button id="rte-link-apply" type="button" class="px-2 py-1 rounded bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-medium">Link</button>
+                <button id="rte-link-all" type="button" class="px-2 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-medium">All</button>
+                <button id="rte-link-remove" type="button" class="px-2 py-1 rounded bg-white/10 hover:bg-white/20 text-neutral-300 text-[11px]">✕</button>
+              </div>
+              <label class="flex items-center gap-2 text-[11px] text-neutral-300">
+                <input id="rte-link-blank" type="checkbox" class="accent-blue-500">
+                <span>Open link in new tab</span>
+              </label>
+            </div>
+
+            <!-- Section Color Override -->
+            <div class="flex items-center justify-between gap-2 bg-white/5 px-2.5 py-2 rounded-lg border border-white/10">
+              <span class="text-neutral-300">Section Text Color</span>
+              <div class="flex items-center gap-1.5">
+                <input id="sec-color" type="color" value="#161615" class="w-6 h-6 rounded bg-transparent border border-white/20 cursor-pointer">
+                <button id="sec-color-apply" type="button" class="px-2 py-1 rounded bg-white/10 hover:bg-white/20 text-[11px] text-white">Apply All</button>
+              </div>
+            </div>
+
+            <!-- Direct Fields -->
+            <div id="sec-fields" class="space-y-2.5">
+        <div>
+          <label class="block text-neutral-300 mb-1">Footer Design</label>
+          <select id="sec-footer-design" class="w-full bg-[#121211] border border-white/15 rounded-lg px-2 py-1.5 text-white">
+            <option value="columns" selected="">4-Column Studio</option>
+            <option value="minimal">Minimal Bar</option>
+            <option value="centered">Centered Classic</option>
+            <option value="editorial">Editorial Oversized</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-neutral-300 mb-1">Heading</label>
+          <input data-field="heading" type="text" value="Atelier Nord" class="sec-field-inp w-full bg-[#121211] border border-white/15 rounded-lg px-2 py-1.5 text-white">
+        </div>
+        <div>
+          <label class="block text-neutral-300 mb-1">Body</label>
+          <textarea data-field="body" rows="2" class="sec-field-inp w-full bg-[#121211] border border-white/15 rounded-lg px-2 py-1.5 text-white">Designing residences, objects, and digital flagships with enduring proportion.</textarea>
+        </div>
+        <div>
+          <label class="block text-neutral-300 mb-1">Email</label>
+          <input data-field="email" type="text" value="hello@ateliernord.example" class="sec-field-inp w-full bg-[#121211] border border-white/15 rounded-lg px-2 py-1.5 text-white">
+        </div>
+        <div>
+          <label class="block text-neutral-300 mb-1">Copyright</label>
+          <input data-field="copyright" type="text" value="© 2026 Atelier Nord · Copenhagen &amp; Vancouver" class="sec-field-inp w-full bg-[#121211] border border-white/15 rounded-lg px-2 py-1.5 text-white">
+        </div></div>
+
+            <!-- Nested Collection Elements -->
+            <div id="sec-elements-wrap" class="space-y-2.5 pt-2 border-t border-white/10">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] uppercase tracking-widest text-neutral-400">Elements</span>
+                <button id="btn-add-element" type="button" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] text-white">+ Add Element</button>
+              </div>
+              <div id="sec-elements-list" class="space-y-2.5">
+          <div class="p-2.5 rounded-lg bg-white/5 border border-white/10 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] text-neutral-400 uppercase">Item 1</span>
+              <div class="flex items-center gap-1.5">
+                <input type="color" data-idx="0" data-k="color" value="#f4f2ec" class="el-inp w-5 h-5 rounded bg-transparent border border-white/20 cursor-pointer" title="Element color">
+                <button type="button" data-idx="0" class="el-del px-1.5 py-0.5 text-rose-300 hover:bg-white/10 rounded">✕</button>
+              </div>
+            </div>
+            
+              <input data-idx="0" data-k="label" type="text" value="Work" placeholder="label" class="el-inp w-full bg-[#121211] border border-white/15 rounded px-2 py-1 text-[11px] text-white">
+              <input data-idx="0" data-k="href" type="text" value="#work" placeholder="href" class="el-inp w-full bg-[#121211] border border-white/15 rounded px-2 py-1 text-[11px] text-white">
+          </div>
+          <div class="p-2.5 rounded-lg bg-white/5 border border-white/10 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] text-neutral-400 uppercase">Item 2</span>
+              <div class="flex items-center gap-1.5">
+                <input type="color" data-idx="1" data-k="color" value="#f4f2ec" class="el-inp w-5 h-5 rounded bg-transparent border border-white/20 cursor-pointer" title="Element color">
+                <button type="button" data-idx="1" class="el-del px-1.5 py-0.5 text-rose-300 hover:bg-white/10 rounded">✕</button>
+              </div>
+            </div>
+            
+              <input data-idx="1" data-k="label" type="text" value="Journal" placeholder="label" class="el-inp w-full bg-[#121211] border border-white/15 rounded px-2 py-1 text-[11px] text-white">
+              <input data-idx="1" data-k="href" type="text" value="#journal" placeholder="href" class="el-inp w-full bg-[#121211] border border-white/15 rounded px-2 py-1 text-[11px] text-white">
+          </div>
+          <div class="p-2.5 rounded-lg bg-white/5 border border-white/10 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] text-neutral-400 uppercase">Item 3</span>
+              <div class="flex items-center gap-1.5">
+                <input type="color" data-idx="2" data-k="color" value="#f4f2ec" class="el-inp w-5 h-5 rounded bg-transparent border border-white/20 cursor-pointer" title="Element color">
+                <button type="button" data-idx="2" class="el-del px-1.5 py-0.5 text-rose-300 hover:bg-white/10 rounded">✕</button>
+              </div>
+            </div>
+            
+              <input data-idx="2" data-k="label" type="text" value="About" placeholder="label" class="el-inp w-full bg-[#121211] border border-white/15 rounded px-2 py-1 text-[11px] text-white">
+              <input data-idx="2" data-k="href" type="text" value="#about" placeholder="href" class="el-inp w-full bg-[#121211] border border-white/15 rounded px-2 py-1 text-[11px] text-white">
+          </div>
+          <div class="p-2.5 rounded-lg bg-white/5 border border-white/10 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] text-neutral-400 uppercase">Item 4</span>
+              <div class="flex items-center gap-1.5">
+                <input type="color" data-idx="3" data-k="color" value="#f4f2ec" class="el-inp w-5 h-5 rounded bg-transparent border border-white/20 cursor-pointer" title="Element color">
+                <button type="button" data-idx="3" class="el-del px-1.5 py-0.5 text-rose-300 hover:bg-white/10 rounded">✕</button>
+              </div>
+            </div>
+            
+              <input data-idx="3" data-k="label" type="text" value="Contact" placeholder="label" class="el-inp w-full bg-[#121211] border border-white/15 rounded px-2 py-1 text-[11px] text-white">
+              <input data-idx="3" data-k="href" type="text" value="#contact" placeholder="href" class="el-inp w-full bg-[#121211] border border-white/15 rounded px-2 py-1 text-[11px] text-white">
+          </div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Live Canvas -->
+    <main class="sq-canvas-wrap flex-1 overflow-y-auto p-4 sm:p-8 flex justify-center items-start">
+      <div id="sq-page" class="w-full max-w-6xl rounded-2xl overflow-hidden shadow-2xl border border-white/10" style="--sq-bg: #121210; --sq-surface: #1b1b18; --sq-text: #f4f2ec; --sq-muted: #a8a499; --sq-border: #2e2e29; --sq-button-bg: #f4f2ec; --sq-button-text: #121210; --sq-font-heading: 'Cormorant Garamond', Georgia, serif; --sq-radius: 9999px; --sq-section-pad: 96px;">
+        <!-- Site Header -->
+        <header id="sq-header" class="sq-site-header px-6 sm:px-12 py-5 flex items-center justify-between sq-anim-load">
+          <div class="sq-header-bar">
+            <button type="button" id="hdr-open-nav" class="px-2.5 py-0.5 text-[11px] hover:bg-white/10 rounded-full">Nav</button>
+            <button type="button" id="hdr-hide-btn" class="px-2 py-0.5 text-[11px] text-rose-300 hover:bg-white/10 rounded-full">✕</button>
+          </div>
+          <div class="flex items-center gap-3">
+            <img id="hdr-logo" alt="Brand logo" class="hidden w-auto object-contain rounded" style="height: 32px;">
+            <div id="hdr-brand" class="sq-editable sq-serif text-2xl font-medium tracking-tight" contenteditable="true">Atelier Nord</div>
+          </div>
+          <nav id="hdr-nav" class="hidden lg:flex items-center gap-7 text-sm text-[var(--sq-muted)]"><a href="#work" class="transition-colors">Work</a><a href="#journal" class="transition-colors">Journal</a><a href="#about" class="transition-colors">About</a></nav>
+          <div class="flex items-center gap-2">
+            <a id="hdr-cta" href="#contact" class="sq-btn px-5 py-2 text-xs font-medium">Inquire</a>
+            <button id="hdr-burger" type="button" aria-label="Toggle navigation menu" aria-expanded="false">
+              <svg id="hdr-burger-open" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"></path>
+              </svg>
+              <svg id="hdr-burger-close" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" d="M6 6l12 12M18 6L6 18"></path>
+              </svg>
+            </button>
+          </div>
+        </header>
+        <div id="hdr-mobile-menu"><a href="#work" class="mob-nav-link transition-colors">Work</a><a href="#journal" class="mob-nav-link transition-colors">Journal</a><a href="#about" class="mob-nav-link transition-colors">About</a><a href="#contact" class="sq-btn inline-block w-fit px-5 py-2 text-xs font-medium mt-1">Inquire</a></div>
+
+        <div id="sq-sections">
+        <section id="s1" draggable="true" class="sq-section sq-reveal is-visible" style="background: var(--sq-bg); color: var(--sq-text);">
+          <div class="sq-section-bar">
+            <span class="px-2 py-1 text-[11px] cursor-grab text-neutral-300" title="Drag to reorder">⋮⋮</span>
+            <button type="button" class="act-up px-2 py-1 text-[11px] hover:bg-white/10 rounded-full" data-id="s1" disabled="">↑</button>
+            <button type="button" class="act-down px-2 py-1 text-[11px] hover:bg-white/10 rounded-full" data-id="s1">↓</button>
+            <button type="button" class="act-del px-2 py-1 text-[11px] text-rose-300 hover:bg-white/10 rounded-full" data-id="s1">✕</button>
+          </div>
+          
+        <div class="max-w-3xl text-center mx-auto space-y-6">
+          <h1 class="sq-editable text-4xl sm:text-6xl font-normal leading-[1.06] tracking-tight" contenteditable="true" data-prop="heading">Spaces shaped by quiet light and tactile craft.</h1>
+          <p class="sq-editable text-base sm:text-lg text-[var(--sq-muted)] max-w-xl mx-auto" contenteditable="true" data-prop="body">An editorial practice designing residences, objects, and digital flagships with enduring proportion.</p>
+          <div class="pt-2"><a href="#work" class="sq-btn inline-block px-7 py-3 text-sm font-medium">Explore Selected Work</a></div>
+        </div>
+        </section>
+        <div class="sq-add-between">
+          <button type="button" data-at="1" class="add-between-btn px-3 py-1 rounded-full bg-[#161615] text-white text-[11px] border border-white/20 shadow">+ Section</button>
+        </div>
+      
+        <section id="s2" draggable="true" class="sq-section sq-reveal is-visible" style="background: var(--sq-surface); color: var(--sq-text);">
+          <div class="sq-section-bar">
+            <span class="px-2 py-1 text-[11px] cursor-grab text-neutral-300" title="Drag to reorder">⋮⋮</span>
+            <button type="button" class="act-up px-2 py-1 text-[11px] hover:bg-white/10 rounded-full" data-id="s2">↑</button>
+            <button type="button" class="act-down px-2 py-1 text-[11px] hover:bg-white/10 rounded-full" data-id="s2">↓</button>
+            <button type="button" class="act-del px-2 py-1 text-[11px] text-rose-300 hover:bg-white/10 rounded-full" data-id="s2">✕</button>
+          </div>
+          
+        <div class="grid md:grid-cols-2 gap-10 items-center text-left">
+          <div class="space-y-5">
+            <h2 class="sq-editable text-3xl sm:text-5xl font-normal leading-tight" contenteditable="true" data-prop="heading">Materiality over ornament.</h2>
+            <p class="sq-editable text-sm sm:text-base leading-relaxed text-[var(--sq-muted)]" contenteditable="true" data-prop="body">Every commission begins with raw timber, lime plaster, and natural daylight—balancing calm restraint with everyday utility.</p>
+            <a href="#contact" class="sq-btn inline-block px-6 py-2.5 text-xs font-medium">Read Philosophy</a>
+          </div>
+          <img src="https://placehold.co/900x650/e6e1d6/2c2a26?text=Editorial+Study" alt="Materiality over ornament." class="w-full aspect-[4/3] object-cover rounded-xl border border-[var(--sq-border)]">
+        </div>
+        </section>
+        <div class="sq-add-between">
+          <button type="button" data-at="2" class="add-between-btn px-3 py-1 rounded-full bg-[#161615] text-white text-[11px] border border-white/20 shadow">+ Section</button>
+        </div>
+      
+        <section id="s3" draggable="true" class="sq-section sq-reveal is-visible" style="background: var(--sq-bg); color: var(--sq-text);">
+          <div class="sq-section-bar">
+            <span class="px-2 py-1 text-[11px] cursor-grab text-neutral-300" title="Drag to reorder">⋮⋮</span>
+            <button type="button" class="act-up px-2 py-1 text-[11px] hover:bg-white/10 rounded-full" data-id="s3">↑</button>
+            <button type="button" class="act-down px-2 py-1 text-[11px] hover:bg-white/10 rounded-full" data-id="s3">↓</button>
+            <button type="button" class="act-del px-2 py-1 text-[11px] text-rose-300 hover:bg-white/10 rounded-full" data-id="s3">✕</button>
+          </div>
+          
+        <div class="space-y-8 text-left">
+          <h2 class="sq-editable text-3xl sm:text-4xl font-normal" contenteditable="true" data-prop="heading">Selected Commissions</h2>
+          <div class="grid sm:grid-cols-3 gap-7">
+            <article class="space-y-3">
+              <img src="https://placehold.co/600x420/ded8cb/2a2824?text=01+Pavilion" alt="Harbor Pavilion" class="w-full aspect-[4/3] object-cover rounded-lg border border-[var(--sq-border)]">
+              <div class="sq-editable sq-serif text-xl" contenteditable="true">Harbor Pavilion</div>
+              <div class="sq-editable text-xs text-[var(--sq-muted)]" contenteditable="true">Coastal Residence · 2025</div>
+            </article>
+            <article class="space-y-3">
+              <img src="https://placehold.co/600x420/d4d9d2/1f2e26?text=02+Archive" alt="Kanso Archive" class="w-full aspect-[4/3] object-cover rounded-lg border border-[var(--sq-border)]">
+              <div class="sq-editable sq-serif text-xl" contenteditable="true">Kanso Archive</div>
+              <div class="sq-editable text-xs text-[var(--sq-muted)]" contenteditable="true">Exhibition Identity · 2025</div>
+            </article>
+            <article class="space-y-3">
+              <img src="https://placehold.co/600x420/e8dfd5/3b2c22?text=03+Bathhouse" alt="Cedar Bathhouse" class="w-full aspect-[4/3] object-cover rounded-lg border border-[var(--sq-border)]">
+              <div class="sq-editable sq-serif text-xl" contenteditable="true">Cedar Bathhouse</div>
+              <div class="sq-editable text-xs text-[var(--sq-muted)]" contenteditable="true">Hospitality · 2026</div>
+            </article></div>
+        </div>
+        </section>
+        <div class="sq-add-between">
+          <button type="button" data-at="3" class="add-between-btn px-3 py-1 rounded-full bg-[#161615] text-white text-[11px] border border-white/20 shadow">+ Section</button>
+        </div>
+      
+        <section id="sec_my1tiubx" draggable="true" class="sq-section is-selected sq-reveal is-visible" style="background: #161615; color: #f5f3ed; --sq-muted: #b8b4a9; --sq-button-bg: #f5f3ed; --sq-button-text: #161615;">
+          <div class="sq-section-bar">
+            <span class="px-2 py-1 text-[11px] cursor-grab text-neutral-300" title="Drag to reorder">⋮⋮</span>
+            <button type="button" class="act-up px-2 py-1 text-[11px] hover:bg-white/10 rounded-full" data-id="sec_my1tiubx">↑</button>
+            <button type="button" class="act-down px-2 py-1 text-[11px] hover:bg-white/10 rounded-full" data-id="sec_my1tiubx" disabled="">↓</button>
+            <button type="button" class="act-del px-2 py-1 text-[11px] text-rose-300 hover:bg-white/10 rounded-full" data-id="sec_my1tiubx">✕</button>
+          </div>
+          
+          <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-8 text-sm">
+            <div class="lg:col-span-2 space-y-3">
+              <div class="sq-editable sq-serif text-2xl" contenteditable="true" data-prop="heading">Atelier Nord</div>
+              <p class="sq-editable text-xs leading-relaxed text-[var(--sq-muted)] max-w-sm" contenteditable="true" data-prop="body">Designing residences, objects, and digital flagships with enduring proportion.</p>
+            </div>
+            <div class="space-y-2.5">
+              <div class="text-[11px] uppercase tracking-widest text-[var(--sq-muted)]">Navigation</div>
+              <div class="flex flex-col gap-2 text-xs"><a href="#work" class="hover:opacity-75 transition-opacity">Work</a><a href="#journal" class="hover:opacity-75 transition-opacity">Journal</a><a href="#about" class="hover:opacity-75 transition-opacity">About</a><a href="#contact" class="hover:opacity-75 transition-opacity">Contact</a></div>
+            </div>
+            <div class="space-y-2.5">
+              <div class="text-[11px] uppercase tracking-widest text-[var(--sq-muted)]">Contact</div>
+              <div class="sq-editable text-xs" contenteditable="true" data-prop="email">hello@ateliernord.example</div>
+              <div class="sq-editable text-xs text-[var(--sq-muted)]" contenteditable="true" data-prop="copyright">© 2026 Atelier Nord · Copenhagen &amp; Vancouver</div>
+            </div>
+          </div>
+        </section>
+        <div class="sq-add-between">
+          <button type="button" data-at="4" class="add-between-btn px-3 py-1 rounded-full bg-[#161615] text-white text-[11px] border border-white/20 shadow">+ Section</button>
+        </div>
+      </div>
+
+        <footer id="contact" class="px-6 sm:px-12 py-12 border-t border-[var(--sq-border)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[var(--sq-muted)]">
+          <div class="sq-footer-bar">
+            <button type="button" id="ftr-hide-btn" class="px-2 py-0.5 text-[11px] text-rose-300 hover:bg-white/10 rounded-full" title="Delete default footer bar">✕ Delete</button>
+          </div>
+          <div class="sq-editable" contenteditable="true">© 2026 Atelier Nord · Copenhagen &amp; Vancouver</div>
+          <div class="flex gap-6">
+            <span class="sq-editable" contenteditable="true">hello@ateliernord.example</span>
+            <span class="sq-editable" contenteditable="true">Instagram</span>
+          </div>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <!-- Floating Exit Preview Button -->
+  <button id="sq-exit-preview-fab" type="button" class="px-4 py-2.5 rounded-full bg-[#161615] text-white text-xs font-semibold border border-white/20 shadow-2xl">
+    ✎ Edit Builder
+  </button>
+
+  <!-- Export Modal -->
+  <div id="export-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4">
+    <div class="bg-[#181816] border border-white/15 rounded-2xl w-full max-w-3xl max-h-[82vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-white/10 flex items-center justify-between">
+        <span class="text-sm font-semibold text-white">Exported HTML</span>
+        <div class="flex gap-2">
+          <button id="btn-copy-export" type="button" class="px-3 py-1.5 rounded-lg text-xs bg-white/10 hover:bg-white/20 text-white">Copy</button>
+          <button id="btn-download-export" type="button" class="px-3 py-1.5 rounded-lg text-xs bg-emerald-500 text-[#141413] font-semibold">Download</button>
+          <button id="btn-close-export" type="button" class="px-2.5 py-1.5 rounded-lg text-xs text-neutral-400 hover:text-white">✕</button>
+        </div>
+      </div>
+      <pre id="export-code" class="flex-1 overflow-auto p-4 text-xs font-mono text-neutral-200 bg-[#111110]"></pre>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="sq-toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[70] px-4 py-2 rounded-full bg-[#161615] text-white text-xs border border-white/15 shadow-2xl pointer-events-none transition-opacity duration-200 opacity-0">Added FOOTER section</div>
+
+  <script>
+    const PALETTES = [
+      // 10 Dark Color Palettes
+      { id: 'nocturne', name: '01. Dark · Nocturne', bg: '#121210', surface: '#1b1b18', text: '#f4f2ec', muted: '#a8a499', border: '#2e2e29', btnBg: '#f4f2ec', btnText: '#121210' },
+      { id: 'espresso', name: '02. Dark · Espresso', bg: '#1c1613', surface: '#261e1a', text: '#f3eae1', muted: '#b29e8d', border: '#3c3029', btnBg: '#d8b796', btnText: '#1c1613' },
+      { id: 'midnight', name: '03. Dark · Midnight Velvet', bg: '#0f131c', surface: '#171d2a', text: '#eef2f7', muted: '#98a6bc', border: '#2a3448', btnBg: '#c9a96e', btnText: '#0f131c' },
+      { id: 'obsidian', name: '04. Dark · Obsidian Gold', bg: '#0d0d0d', surface: '#181818', text: '#f5f2eb', muted: '#a39d90', border: '#2c2a24', btnBg: '#d4af37', btnText: '#0d0d0d' },
+      { id: 'charcoal', name: '05. Dark · Studio Charcoal', bg: '#1e1f21', surface: '#282a2d', text: '#f1f2f3', muted: '#a0a4aa', border: '#3a3d42', btnBg: '#f1f2f3', btnText: '#1e1f21' },
+      { id: 'plum', name: '06. Dark · Evening Plum', bg: '#1b141e', surface: '#261d2b', text: '#f4eef7', muted: '#b2a1ba', border: '#3c2f44', btnBg: '#c8a2c8', btnText: '#1b141e' },
+      { id: 'bronze', name: '07. Dark · Burnished Bronze', bg: '#191614', surface: '#24201d', text: '#f2ece6', muted: '#a9998a', border: '#3a332d', btnBg: '#b88a58', btnText: '#191614' },
+      { id: 'forest-night', name: '08. Dark · Forest Canopy', bg: '#111915', surface: '#19241e', text: '#ebf3ee', muted: '#93aa9c', border: '#2a3b31', btnBg: '#8fb89d', btnText: '#111915' },
+      { id: 'graphite-blue', name: '09. Dark · Carbon Cobalt', bg: '#101418', surface: '#181f26', text: '#eef3f8', muted: '#91a2b3', border: '#2a3540', btnBg: '#60a5fa', btnText: '#0b1015' },
+      { id: 'oxblood', name: '10. Dark · Velvet Oxblood', bg: '#1b1012', surface: '#26171a', text: '#f7ecee', muted: '#b6979c', border: '#3f282d', btnBg: '#e2a3ad', btnText: '#1b1012' },
+
+      // 14 Elegant & Modern Palettes
+      { id: 'linen', name: '11. Modern · Warm Linen', bg: '#f7f5f0', surface: '#ffffff', text: '#161615', muted: '#5f5d57', border: '#dfd9cc', btnBg: '#161615', btnText: '#ffffff' },
+      { id: 'gallery', name: '12. Modern · Gallery White', bg: '#ffffff', surface: '#f6f6f4', text: '#111111', muted: '#636360', border: '#e4e4e0', btnBg: '#111111', btnText: '#ffffff' },
+      { id: 'moss', name: '13. Modern · Botanical Moss', bg: '#eff3ee', surface: '#ffffff', text: '#1a2920', muted: '#4d6154', border: '#cfd9cd', btnBg: '#244232', btnText: '#f7faf7' },
+      { id: 'alabaster', name: '14. Modern · Alabaster Noir', bg: '#faf9f7', surface: '#f1efe9', text: '#141312', muted: '#6b665f', border: '#e3ded6', btnBg: '#141312', btnText: '#faf9f7' },
+      { id: 'sage', name: '15. Modern · Kyoto Sage', bg: '#edf0ea', surface: '#f7f8f5', text: '#222b23', muted: '#586659', border: '#d2dacd', btnBg: '#3f5141', btnText: '#f7f8f5' },
+      { id: 'terracotta', name: '16. Modern · Tuscan Clay', bg: '#f6efe8', surface: '#fdf9f5', text: '#2d1e18', muted: '#7a5c50', border: '#e5d4c5', btnBg: '#9f4e34', btnText: '#ffffff' },
+      { id: 'slate', name: '17. Modern · Coastal Slate', bg: '#f2f5f7', surface: '#ffffff', text: '#18222a', muted: '#5a6b77', border: '#d6dfe5', btnBg: '#223847', btnText: '#ffffff' },
+      { id: 'champagne', name: '18. Modern · Champagne Silk', bg: '#f9f4eb', surface: '#fffdf9', text: '#2b241d', muted: '#7a6c5d', border: '#e8dcc9', btnBg: '#6e5841', btnText: '#fffdf9' },
+      { id: 'parchment', name: '19. Modern · Antique Parchment', bg: '#f3ece0', surface: '#fbf7f0', text: '#261f18', muted: '#6f6153', border: '#dfd2be', btnBg: '#261f18', btnText: '#f3ece0' },
+      { id: 'blush', name: '20. Modern · Dusty Blush', bg: '#f8f0ef', surface: '#fffaf9', text: '#2e1f20', muted: '#7d6264', border: '#e8d7d6', btnBg: '#8c5a5c', btnText: '#ffffff' },
+      { id: 'olive', name: '21. Modern · Mediterranean Olive', bg: '#f4f3ec', surface: '#fcfbf7', text: '#26291e', muted: '#646952', border: '#dcdbc8', btnBg: '#555d3b', btnText: '#fcfbf7' },
+      { id: 'nordic', name: '22. Modern · Nordic Mist', bg: '#eef1f3', surface: '#f9fafb', text: '#1d242b', muted: '#5d6974', border: '#d4dbe0', btnBg: '#374857', btnText: '#ffffff' },
+      { id: 'burgundy', name: '23. Modern · Bordeaux Editorial', bg: '#f8f3f2', surface: '#ffffff', text: '#2b1518', muted: '#745357', border: '#e5d4d5', btnBg: '#5e1f28', btnText: '#ffffff' },
+      { id: 'eucalyptus', name: '24. Modern · Eucalyptus Dew', bg: '#ebf2f0', surface: '#f7fbfa', text: '#182a27', muted: '#4f6d68', border: '#cde0dc', btnBg: '#275951', btnText: '#ffffff' }
+    ];
+
+    const TEMPLATES = {
+      hero: { type: 'hero', tone: 'base', align: 'center', heading: 'Spaces shaped by quiet light and tactile craft.', body: 'An editorial practice designing residences, objects, and digital flagships with enduring proportion.', cta: 'Explore Selected Work', ctaHref: '#work' },
+      split: { type: 'split', tone: 'surface', align: 'left', heading: 'Materiality over ornament.', body: 'Every commission begins with raw timber, lime plaster, and natural daylight—balancing calm restraint with everyday utility.', cta: 'Read Philosophy', ctaHref: '#contact', image: 'https://placehold.co/900x650/e6e1d6/2c2a26?text=Editorial+Study' },
+      gallery: { type: 'gallery', tone: 'base', align: 'left', heading: 'Selected Commissions', cards: [
+        { title: 'Harbor Pavilion', caption: 'Coastal Residence · 2025', img: 'https://placehold.co/600x420/ded8cb/2a2824?text=01+Pavilion' },
+        { title: 'Kanso Archive', caption: 'Exhibition Identity · 2025', img: 'https://placehold.co/600x420/d4d9d2/1f2e26?text=02+Archive' },
+        { title: 'Cedar Bathhouse', caption: 'Hospitality · 2026', img: 'https://placehold.co/600x420/e8dfd5/3b2c22?text=03+Bathhouse' }
+      ]},
+      features: { type: 'features', tone: 'surface', align: 'left', heading: 'Capabilities', items: [
+        { title: 'Architecture', body: 'Residential and cultural spaces grounded in site and climate.' },
+        { title: 'Interiors', body: 'Custom millwork, stone detailing, and quiet natural lighting.' },
+        { title: 'Digital Craft', body: 'Editorial websites and design systems built for longevity.' }
+      ]},
+      pricing: { type: 'pricing', tone: 'base', align: 'center', heading: 'Advisory Retainers', plans: [
+        { name: 'Consultation', price: '$1,200', detail: 'Site walk, concept brief & feasibility review.' },
+        { name: 'Full Commission', price: 'Custom', detail: 'End-to-end architecture, interiors & build oversight.' },
+        { name: 'Brand & Web', price: '$4,800', detail: 'Visual identity paired with a bespoke editorial site.' }
+      ]},
+      stats: { type: 'stats', tone: 'dark', align: 'center', heading: 'In Numbers', stats: [
+        { value: '14+', label: 'Years in Practice' },
+        { value: '48', label: 'Built Commissions' },
+        { value: '11', label: 'Design Awards' }
+      ]},
+      faq: { type: 'faq', tone: 'base', align: 'left', heading: 'Frequently Asked Questions', faqs: [
+        { q: 'How long does a typical commission take?', a: 'Most residential and digital projects span 3 to 9 months depending on scope.' },
+        { q: 'Do you work internationally?', a: 'Yes—we collaborate with clients and craftspeople across North America and Europe.' }
+      ]},
+      team: { type: 'team', tone: 'surface', align: 'left', heading: 'The Studio', members: [
+        { name: 'Soren Lind', role: 'Principal Architect', img: 'https://placehold.co/480x480/ded8cb/2a2824?text=Soren' },
+        { name: 'Hana Sato', role: 'Creative Director', img: 'https://placehold.co/480x480/d4d9d2/1f2e26?text=Hana' },
+        { name: 'Claire Moreau', role: 'Lead Designer', img: 'https://placehold.co/480x480/e8dfd5/3b2c22?text=Claire' }
+      ]},
+      timeline: { type: 'timeline', tone: 'base', align: 'left', heading: 'Our Process', steps: [
+        { step: '01', title: 'Discovery', body: 'Site study, client dialogue, and defining spatial priorities.' },
+        { step: '02', title: 'Concept', body: 'Material palettes, proportion studies, and architectural sketches.' },
+        { step: '03', title: 'Realization', body: 'Detailed drawings, craft coordination, and final handover.' }
+      ]},
+      logos: { type: 'logos', tone: 'surface', align: 'center', heading: 'Featured In', brands: [
+        { name: 'Kinfolk' }, { name: 'Wallpaper*' }, { name: 'Ark Journal' }, { name: 'Cereal' }
+      ]},
+      quote: { type: 'quote', tone: 'dark', align: 'center', heading: '“Simplicity is about subtracting the obvious and adding the meaningful.”', body: '— Studio Notes, Issue 04' },
+      cta: { type: 'cta', tone: 'dark', align: 'center', heading: 'Start a conversation.', body: 'Currently booking select residential and digital commissions for late 2026.', cta: 'Book an Intro Call', ctaHref: '#contact' },
+      newsletter: { type: 'newsletter', tone: 'surface', align: 'center', heading: 'Notes from the studio', body: 'Seasonal dispatches on architecture, monographs, and open commissions.' },
+      contact: { type: 'contact', tone: 'base', align: 'left', heading: 'Get in touch', body: 'Tell us about your project, timeline, and location.' },
+      map: { type: 'map', tone: 'surface', align: 'left', heading: 'Visit the Studio', body: '720 Yates Street · Victoria, BC' },
+      social: {
+        type: 'social',
+        tone: 'surface',
+        align: 'center',
+        heading: 'Follow & Connect',
+        body: 'Find us across platforms for daily studio notes and new releases.',
+        socials: [
+          { platform: 'instagram', label: 'Instagram', href: 'https://instagram.com' },
+          { platform: 'x', label: 'X / Twitter', href: 'https://x.com' },
+          { platform: 'linkedin', label: 'LinkedIn', href: 'https://linkedin.com' },
+          { platform: 'youtube', label: 'YouTube', href: 'https://youtube.com' },
+          { platform: 'email', label: 'Email', href: 'mailto:hello@ateliernord.example' }
+        ]
+      },
+      footer: {
+        type: 'footer',
+        tone: 'dark',
+        align: 'left',
+        design: 'columns',
+        heading: 'Atelier Nord',
+        body: 'Designing residences, objects, and digital flagships with enduring proportion.',
+        copyright: '© 2026 Atelier Nord · Copenhagen & Vancouver',
+        email: 'hello@ateliernord.example',
+        links: [
+          { label: 'Work', href: '#work' },
+          { label: 'Journal', href: '#journal' },
+          { label: 'About', href: '#about' },
+          { label: 'Contact', href: '#contact' }
+        ]
+      }
+    };
+
+    const COLLECTION_META = {
+      gallery: { key: 'cards', blank: () => ({ title: 'New Project', caption: 'Category · 2026', img: 'https://placehold.co/600x420/ded8cb/2a2824?text=New+Card' }) },
+      features: { key: 'items', blank: () => ({ title: 'New Feature', body: 'Short description.' }) },
+      pricing: { key: 'plans', blank: () => ({ name: 'New Plan', price: '$2,400', detail: 'Plan details here.' }) },
+      stats: { key: 'stats', blank: () => ({ value: '99%', label: 'New Metric' }) },
+      faq: { key: 'faqs', blank: () => ({ q: 'New question?', a: 'Clear answer here.' }) },
+      team: { key: 'members', blank: () => ({ name: 'New Member', role: 'Role', img: 'https://placehold.co/480x480/ded8cb/2a2824?text=Member' }) },
+      timeline: { key: 'steps', blank: () => ({ step: '04', title: 'Next Step', body: 'Step description.' }) },
+      logos: { key: 'brands', blank: () => ({ name: 'Partner' }) },
+      social: { key: 'socials', blank: () => ({ platform: 'instagram', label: 'Instagram', href: 'https://' }) },
+      footer: { key: 'links', blank: () => ({ label: 'Link', href: '#' }) }
+    };
+
+    const SOCIAL_ICONS = {
+      instagram: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>',
+      x: '<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2H21l-6.52 7.455L22 22h-6.828l-5.35-6.99L3.7 22H1l6.97-7.97L2 2h7l4.84 6.4L18.244 2Zm-1.2 18h1.52L7.02 3.9H5.4L17.044 20Z"/></svg>',
+      linkedin: '<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9h4v12H3V9Zm7 0h3.8v1.7h.05c.53-.95 1.82-1.95 3.75-1.95 4 0 4.75 2.63 4.75 6.05V21h-4v-5.5c0-1.3-.02-3-1.82-3-1.82 0-2.1 1.43-2.1 2.9V21h-4V9Z"/></svg>',
+      youtube: '<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M21.8 8s-.2-1.4-.8-2c-.8-.8-1.6-.8-2-.9C16.2 5 12 5 12 5h0s-4.2 0-7 .1c-.4.1-1.2.1-2 .9-.6.6-.8 2-.8 2S2 9.6 2 11.2v1.5C2 14.4 2.2 16 2.2 16s.2 1.4.8 2c.8.8 1.8.8 2.2.9 1.6.1 6.8.1 6.8.1s4.2 0 7-.1c.4-.1 1.2-.1 2-.9.6-.6.8-2 .8-2s.2-1.6.2-3.3v-1.5C22 9.6 21.8 8 21.8 8ZM10 15V9l5.2 3L10 15Z"/></svg>',
+      facebook: '<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M13.5 22v-8h2.7l.4-3h-3.1V9.1c0-.9.3-1.5 1.5-1.5h1.6V4.9c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1V11H7.5v3h2.7v8h3.3Z"/></svg>',
+      tiktok: '<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M19.6 6.7a4.8 4.8 0 0 1-3-1.1 4.9 4.9 0 0 1-1.8-3.4h-3.3v13.2a2.8 2.8 0 1 1-2-2.7V9.3a6.1 6.1 0 1 0 5.3 6V8.8a8.1 8.1 0 0 0 4.8 1.5V6.7Z"/></svg>',
+      github: '<svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.85-2.34 4.7-4.57 4.95.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>',
+      email: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path stroke-linecap="round" d="m3 7 9 6 9-6"/></svg>',
+      globe: '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>'
+    };
+
+    const state = {
+      palette: PALETTES[0],
+      headingFont: "'Cormorant Garamond', Georgia, serif",
+      buttonRadius: '9999px',
+      sectionPad: 96,
+      animation: 'rise',
+      selectedId: null,
+      dragSectionId: null,
+      nav: {
+        visible: true,
+        glass: false,
+        styleMode: 'solid',
+        bgColor: '',
+        textColor: '',
+        hoverColor: '',
+        hoverBg: '',
+        logoUrl: '',
+        logoHeight: 32,
+        brand: 'Atelier Nord',
+        ctaLabel: 'Inquire',
+        ctaHref: '#contact',
+        links: [
+          { label: 'Work', href: '#work' },
+          { label: 'Journal', href: '#journal' },
+          { label: 'About', href: '#about' }
+        ]
+      },
+      sections: [
+        { id: 's1', ...structuredClone(TEMPLATES.hero) },
+        { id: 's2', ...structuredClone(TEMPLATES.split) },
+        { id: 's3', ...structuredClone(TEMPLATES.gallery) }
+      ]
+    };
+
+    const pageEl = document.getElementById('sq-page');
+    const sectionsEl = document.getElementById('sq-sections');
+    const headerEl = document.getElementById('sq-header');
+
+    function showToast(msg) {
+      const t = document.getElementById('sq-toast');
+      t.textContent = msg;
+      t.classList.remove('opacity-0');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => t.classList.add('opacity-0'), 1800);
+    }
+
+    function applyStyles() {
+      const p = state.palette;
+      pageEl.style.setProperty('--sq-bg', p.bg);
+      pageEl.style.setProperty('--sq-surface', p.surface);
+      pageEl.style.setProperty('--sq-text', p.text);
+      pageEl.style.setProperty('--sq-muted', p.muted);
+      pageEl.style.setProperty('--sq-border', p.border);
+      pageEl.style.setProperty('--sq-button-bg', p.btnBg);
+      pageEl.style.setProperty('--sq-button-text', p.btnText);
+      pageEl.style.setProperty('--sq-font-heading', state.headingFont);
+      pageEl.style.setProperty('--sq-radius', state.buttonRadius);
+      pageEl.style.setProperty('--sq-section-pad', `${state.sectionPad}px`);
+    }
+
+    function renderHeader() {
+      headerEl.classList.toggle('hidden', !state.nav.visible);
+      headerEl.classList.toggle('is-glass', state.nav.glass || state.nav.styleMode === 'glass');
+      headerEl.classList.toggle('is-transparent', state.nav.styleMode === 'transparent');
+      if (state.nav.styleMode === 'transparent') {
+        headerEl.style.background = 'transparent';
+      } else if (state.nav.bgColor && !(state.nav.glass || state.nav.styleMode === 'glass')) {
+        headerEl.style.background = state.nav.bgColor;
+      } else if (state.nav.bgColor && (state.nav.glass || state.nav.styleMode === 'glass')) {
+        headerEl.style.background = `color-mix(in srgb, ${state.nav.bgColor} 58%, transparent)`;
+      } else {
+        headerEl.style.background = '';
+      }
+      headerEl.style.color = state.nav.textColor || '';
+      if (state.nav.textColor) {
+        headerEl.style.setProperty('--nav-text', state.nav.textColor);
+      } else {
+        headerEl.style.removeProperty('--nav-text');
+      }
+      if (state.nav.hoverColor) {
+        headerEl.style.setProperty('--nav-hover', state.nav.hoverColor);
+      } else {
+        headerEl.style.removeProperty('--nav-hover');
+      }
+      if (state.nav.hoverBg) {
+        headerEl.style.setProperty('--nav-hover-bg', state.nav.hoverBg);
+        document.getElementById('hdr-mobile-menu')?.style.setProperty('--nav-hover-bg', state.nav.hoverBg);
+      } else {
+        headerEl.style.removeProperty('--nav-hover-bg');
+        document.getElementById('hdr-mobile-menu')?.style.removeProperty('--nav-hover-bg');
+      }
+      const logoEl = document.getElementById('hdr-logo');
+      if (state.nav.logoUrl) {
+        logoEl.src = state.nav.logoUrl;
+        logoEl.style.height = `${state.nav.logoHeight}px`;
+        logoEl.classList.remove('hidden');
+      } else {
+        logoEl.removeAttribute('src');
+        logoEl.classList.add('hidden');
+      }
+      document.getElementById('hdr-brand').textContent = state.nav.brand;
+      const cta = document.getElementById('hdr-cta');
+      cta.textContent = state.nav.ctaLabel;
+      cta.setAttribute('href', state.nav.ctaHref || '#contact');
+      const linksHtml = state.nav.links.map(l =>
+        `<a href="${l.href || '#'}" class="transition-colors">${l.label}</a>`
+      ).join('');
+      document.getElementById('hdr-nav').innerHTML = linksHtml;
+
+      const mobMenu = document.getElementById('hdr-mobile-menu');
+      if (mobMenu) {
+        mobMenu.innerHTML =
+          state.nav.links.map(l =>
+            `<a href="${l.href || '#'}" class="mob-nav-link transition-colors">${l.label}</a>`
+          ).join('') +
+          `<a href="${state.nav.ctaHref || '#contact'}" class="sq-btn inline-block w-fit px-5 py-2 text-xs font-medium mt-1">${state.nav.ctaLabel}</a>`;
+        mobMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+          setMobileMenuOpen(false);
+        }));
+      }
+      const btn = document.getElementById('btn-toggle-header');
+      if (btn) btn.textContent = state.nav.visible ? 'Hide Header' : 'Show Header';
+    }
+
+    function setMobileMenuOpen(open) {
+      const mobMenu = document.getElementById('hdr-mobile-menu');
+      const burgerBtn = document.getElementById('hdr-burger');
+      const openIcon = document.getElementById('hdr-burger-open');
+      const closeIcon = document.getElementById('hdr-burger-close');
+      if (!mobMenu || !burgerBtn) return;
+      mobMenu.classList.toggle('is-open', open);
+      burgerBtn.setAttribute('aria-expanded', String(open));
+      if (openIcon) openIcon.classList.toggle('hidden', open);
+      if (closeIcon) closeIcon.classList.toggle('hidden', !open);
+    }
+
+    function syncNavEditor() {
+      document.getElementById('nav-glass-toggle').checked = state.nav.glass || state.nav.styleMode === 'glass';
+      document.getElementById('nav-bg-color').value = state.nav.bgColor || state.palette.bg;
+      document.getElementById('nav-text-color').value = state.nav.textColor || state.palette.text;
+      document.getElementById('nav-hover-color').value = state.nav.hoverColor || '#2563eb';
+      document.getElementById('nav-hover-bg-color').value = state.nav.hoverBg || '#e5e7eb';
+      document.querySelectorAll('.nav-preset-btn').forEach(btn => {
+        btn.classList.toggle('ring-1', btn.dataset.navPreset === state.nav.styleMode);
+        btn.classList.toggle('ring-white', btn.dataset.navPreset === state.nav.styleMode);
+      });
+      document.getElementById('nav-logo-url').value = state.nav.logoUrl.startsWith('data:') ? '' : state.nav.logoUrl;
+      document.getElementById('nav-logo-height').value = state.nav.logoHeight;
+      document.getElementById('nav-logo-height-val').textContent = `${state.nav.logoHeight}px`;
+      document.getElementById('btn-remove-logo').classList.toggle('hidden', !state.nav.logoUrl);
+      document.getElementById('nav-brand-input').value = state.nav.brand;
+      document.getElementById('nav-cta-label').value = state.nav.ctaLabel;
+      document.getElementById('nav-cta-href').value = state.nav.ctaHref;
+      const list = document.getElementById('nav-links-editor');
+      list.innerHTML = state.nav.links.map((l, i) => `
+        <div class="flex items-center gap-1.5 bg-white/5 p-2 rounded-lg border border-white/10">
+          <input data-idx="${i}" data-k="label" type="text" value="${l.label}" placeholder="Label" class="nav-link-inp w-20 bg-[#121211] border border-white/15 rounded px-1.5 py-1 text-[11px] text-white" />
+          <input data-idx="${i}" data-k="href" type="text" value="${l.href}" placeholder="#url" class="nav-link-inp flex-1 min-w-0 bg-[#121211] border border-white/15 rounded px-1.5 py-1 text-[11px] text-white" />
+          <button data-idx="${i}" type="button" class="nav-link-del px-1.5 py-1 text-rose-300 hover:bg-white/10 rounded">✕</button>
+        </div>`).join('');
+      list.querySelectorAll('.nav-link-inp').forEach(inp => inp.addEventListener('input', () => {
+        state.nav.links[Number(inp.dataset.idx)][inp.dataset.k] = inp.value;
+        renderHeader();
+      }));
+      list.querySelectorAll('.nav-link-del').forEach(btn => btn.addEventListener('click', () => {
+        state.nav.links.splice(Number(btn.dataset.idx), 1);
+        renderHeader();
+        syncNavEditor();
+      }));
+    }
+
+    function toneStyle(sec) {
+      let s = 'background: var(--sq-bg); color: var(--sq-text);';
+      if (sec.tone === 'surface') s = 'background: var(--sq-surface); color: var(--sq-text);';
+      if (sec.tone === 'dark') s = 'background: #161615; color: #f5f3ed; --sq-muted: #b8b4a9; --sq-button-bg: #f5f3ed; --sq-button-text: #161615;';
+      if (sec.textColor) s += ` color: ${sec.textColor}; --sq-text: ${sec.textColor};`;
+      return s;
+    }
+
+    function renderSectionBody(sec) {
+      const alignCls = sec.align === 'center' ? 'text-center mx-auto' : 'text-left';
+      const colorAttr = (c) => c ? `style="color:${c}"` : '';
+
+      if (sec.type === 'hero') return `
+        <div class="max-w-3xl ${alignCls} space-y-6">
+          <h1 class="sq-editable text-4xl sm:text-6xl font-normal leading-[1.06] tracking-tight" contenteditable="true" data-prop="heading">${sec.heading}</h1>
+          <p class="sq-editable text-base sm:text-lg text-[var(--sq-muted)] max-w-xl ${sec.align === 'center' ? 'mx-auto' : ''}" contenteditable="true" data-prop="body">${sec.body}</p>
+          <div class="pt-2"><a href="${sec.ctaHref || '#work'}" class="sq-btn inline-block px-7 py-3 text-sm font-medium">${sec.cta || 'Learn More'}</a></div>
+        </div>`;
+
+      if (sec.type === 'split') return `
+        <div class="grid md:grid-cols-2 gap-10 items-center ${alignCls}">
+          <div class="space-y-5">
+            <h2 class="sq-editable text-3xl sm:text-5xl font-normal leading-tight" contenteditable="true" data-prop="heading">${sec.heading}</h2>
+            <p class="sq-editable text-sm sm:text-base leading-relaxed text-[var(--sq-muted)]" contenteditable="true" data-prop="body">${sec.body}</p>
+            <a href="${sec.ctaHref || '#contact'}" class="sq-btn inline-block px-6 py-2.5 text-xs font-medium">${sec.cta || 'Learn More'}</a>
+          </div>
+          <img src="${sec.image || 'https://placehold.co/900x650/e6e1d6/2c2a26?text=Image'}" alt="${sec.heading}" class="w-full aspect-[4/3] object-cover rounded-xl border border-[var(--sq-border)]" />
+        </div>`;
+
+      if (sec.type === 'gallery') return `
+        <div class="space-y-8 ${alignCls}">
+          <h2 class="sq-editable text-3xl sm:text-4xl font-normal" contenteditable="true" data-prop="heading">${sec.heading}</h2>
+          <div class="grid sm:grid-cols-3 gap-7">${(sec.cards || []).map(c => `
+            <article class="space-y-3" ${colorAttr(c.color)}>
+              <img src="${c.img}" alt="${c.title}" class="w-full aspect-[4/3] object-cover rounded-lg border border-[var(--sq-border)]" />
+              <div class="sq-editable sq-serif text-xl" contenteditable="true">${c.title}</div>
+              <div class="sq-editable text-xs text-[var(--sq-muted)]" contenteditable="true">${c.caption}</div>
+            </article>`).join('')}</div>
+        </div>`;
+
+      if (sec.type === 'features') return `
+        <div class="space-y-8 ${alignCls}">
+          <h2 class="sq-editable text-3xl sm:text-4xl font-normal" contenteditable="true" data-prop="heading">${sec.heading}</h2>
+          <div class="grid sm:grid-cols-3 gap-7">${(sec.items || []).map(it => `
+            <div class="p-6 rounded-xl border border-[var(--sq-border)] space-y-2" ${colorAttr(it.color)}>
+              <h3 class="sq-editable text-2xl font-normal" contenteditable="true">${it.title}</h3>
+              <p class="sq-editable text-sm text-[var(--sq-muted)]" contenteditable="true">${it.body}</p>
+            </div>`).join('')}</div>
+        </div>`;
+
+      if (sec.type === 'pricing') return `
+        <div class="space-y-8 ${alignCls}">
+          <h2 class="sq-editable text-3xl sm:text-4xl font-normal" contenteditable="true" data-prop="heading">${sec.heading}</h2>
+          <div class="grid sm:grid-cols-3 gap-6">${(sec.plans || []).map(pl => `
+            <div class="p-7 rounded-2xl border border-[var(--sq-border)] space-y-3" ${colorAttr(pl.color)}>
+              <div class="sq-editable text-xs uppercase tracking-widest text-[var(--sq-muted)]" contenteditable="true">${pl.name}</div>
+              <div class="sq-editable sq-serif text-4xl" contenteditable="true">${pl.price}</div>
+              <p class="sq-editable text-sm text-[var(--sq-muted)]" contenteditable="true">${pl.detail}</p>
+            </div>`).join('')}</div>
+        </div>`;
+
+      if (sec.type === 'stats') return `
+        <div class="space-y-8 ${alignCls}">
+          <h2 class="sq-editable text-2xl sm:text-3xl font-normal opacity-80" contenteditable="true" data-prop="heading">${sec.heading}</h2>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-8">${(sec.stats || []).map(st => `
+            <div ${colorAttr(st.color)}>
+              <div class="sq-editable sq-serif text-5xl sm:text-6xl" contenteditable="true">${st.value}</div>
+              <div class="sq-editable text-xs uppercase tracking-widest text-[var(--sq-muted)] mt-2" contenteditable="true">${st.label}</div>
+            </div>`).join('')}</div>
+        </div>`;
+
+      if (sec.type === 'faq') return `
+        <div class="max-w-3xl space-y-6 ${alignCls}">
+          <h2 class="sq-editable text-3xl sm:text-4xl font-normal" contenteditable="true" data-prop="heading">${sec.heading}</h2>
+          <div class="divide-y divide-[var(--sq-border)]">${(sec.faqs || []).map(f => `
+            <div class="py-5 space-y-2" ${colorAttr(f.color)}>
+              <div class="sq-editable text-lg font-medium" contenteditable="true">${f.q}</div>
+              <p class="sq-editable text-sm text-[var(--sq-muted)]" contenteditable="true">${f.a}</p>
+            </div>`).join('')}</div>
+        </div>`;
+
+      if (sec.type === 'team') return `
+        <div class="space-y-8 ${alignCls}">
+          <h2 class="sq-editable text-3xl sm:text-4xl font-normal" contenteditable="true" data-prop="heading">${sec.heading}</h2>
+          <div class="grid sm:grid-cols-3 gap-7">${(sec.members || []).map(m => `
+            <div class="space-y-3" ${colorAttr(m.color)}>
+              <img src="${m.img}" alt="${m.name}" class="w-full aspect-square object-cover rounded-xl border border-[var(--sq-border)]" />
+              <div class="sq-editable sq-serif text-2xl" contenteditable="true">${m.name}</div>
+              <div class="sq-editable text-xs uppercase tracking-widest text-[var(--sq-muted)]" contenteditable="true">${m.role}</div>
+            </div>`).join('')}</div>
+        </div>`;
+
+      if (sec.type === 'timeline') return `
+        <div class="space-y-8 ${alignCls}">
+          <h2 class="sq-editable text-3xl sm:text-4xl font-normal" contenteditable="true" data-prop="heading">${sec.heading}</h2>
+          <div class="grid sm:grid-cols-3 gap-7">${(sec.steps || []).map(st => `
+            <div class="space-y-2 border-t border-[var(--sq-border)] pt-5" ${colorAttr(st.color)}>
+              <div class="sq-editable font-mono text-xs text-[var(--sq-muted)]" contenteditable="true">${st.step}</div>
+              <h3 class="sq-editable text-2xl font-normal" contenteditable="true">${st.title}</h3>
+              <p class="sq-editable text-sm text-[var(--sq-muted)]" contenteditable="true">${st.body}</p>
+            </div>`).join('')}</div>
+        </div>`;
+
+      if (sec.type === 'logos') return `
+        <div class="space-y-6 ${alignCls}">
+          <div class="sq-editable text-xs uppercase tracking-widest text-[var(--sq-muted)]" contenteditable="true" data-prop="heading">${sec.heading}</div>
+          <div class="flex flex-wrap ${sec.align === 'center' ? 'justify-center' : ''} gap-x-12 gap-y-4">
+            ${(sec.brands || []).map(b => `<span class="sq-editable sq-serif text-2xl sm:text-3xl opacity-80" contenteditable="true" ${colorAttr(b.color)}>${b.name}</span>`).join('')}
+          </div>
+        </div>`;
+
+      if (sec.type === 'quote') return `
+        <div class="max-w-3xl mx-auto text-center space-y-4">
+          <blockquote class="sq-editable sq-serif italic text-3xl sm:text-4xl leading-snug" contenteditable="true" data-prop="heading">${sec.heading}</blockquote>
+          <div class="sq-editable text-xs uppercase tracking-widest text-[var(--sq-muted)]" contenteditable="true" data-prop="body">${sec.body}</div>
+        </div>`;
+
+      if (sec.type === 'cta') return `
+        <div class="max-w-2xl ${alignCls} space-y-5">
+          <h2 class="sq-editable text-4xl sm:text-5xl font-normal" contenteditable="true" data-prop="heading">${sec.heading}</h2>
+          <p class="sq-editable text-sm sm:text-base text-[var(--sq-muted)]" contenteditable="true" data-prop="body">${sec.body}</p>
+          <a href="${sec.ctaHref || '#contact'}" class="sq-btn inline-block px-7 py-3 text-sm font-medium">${sec.cta || 'Get Started'}</a>
+        </div>`;
+
+      if (sec.type === 'newsletter') return `
+        <form class="max-w-xl mx-auto text-center space-y-4" onsubmit="event.preventDefault(); this.querySelector('input').value=''; showToast('Subscribed!');">
+          <h2 class="sq-editable text-3xl sm:text-4xl font-normal" contenteditable="true" data-prop="heading">${sec.heading}</h2>
+          <p class="sq-editable text-sm text-[var(--sq-muted)]" contenteditable="true" data-prop="body">${sec.body}</p>
+          <div class="flex flex-col sm:flex-row gap-2.5 pt-2">
+            <input type="email" required placeholder="Email address" class="flex-1 px-4 py-3 rounded-full bg-[var(--sq-bg)] border border-[var(--sq-border)] text-sm text-[var(--sq-text)]" />
+            <button type="submit" class="sq-btn px-6 py-3 text-sm font-medium">Subscribe</button>
+          </div>
+        </form>`;
+
+      if (sec.type === 'social') return `
+        <div class="max-w-3xl space-y-6 ${alignCls}">
+          <h2 class="sq-editable text-3xl sm:text-4xl font-normal" contenteditable="true" data-prop="heading">${sec.heading}</h2>
+          <p class="sq-editable text-sm text-[var(--sq-muted)]" contenteditable="true" data-prop="body">${sec.body || ''}</p>
+          <div class="flex flex-wrap ${sec.align === 'center' ? 'justify-center' : ''} gap-3 pt-2">
+            ${(sec.socials || []).map(item => `
+              <a href="${item.href || '#'}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full border border-[var(--sq-border)] hover:opacity-80 transition-opacity text-xs font-medium" ${colorAttr(item.color)}>
+                ${SOCIAL_ICONS[(item.platform || 'globe').toLowerCase()] || SOCIAL_ICONS.globe}
+                <span>${item.label || item.platform}</span>
+              </a>`).join('')}
+          </div>
+        </div>`;
+
+      if (sec.type === 'footer') {
+        const linksHtml = (sec.links || []).map(l =>
+          `<a href="${l.href || '#'}" class="hover:opacity-75 transition-opacity">${l.label}</a>`
+        ).join('');
+        const design = sec.design || 'columns';
+
+        if (design === 'minimal') return `
+          <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs">
+            <div class="sq-editable sq-serif text-lg" contenteditable="true" data-prop="heading">${sec.heading}</div>
+            <div class="flex flex-wrap gap-5 text-[var(--sq-muted)]">${linksHtml}</div>
+            <div class="sq-editable text-[var(--sq-muted)]" contenteditable="true" data-prop="copyright">${sec.copyright || '© 2026 Studio'}</div>
+          </div>`;
+
+        if (design === 'centered') return `
+          <div class="max-w-2xl mx-auto text-center space-y-5">
+            <div class="sq-editable sq-serif text-3xl" contenteditable="true" data-prop="heading">${sec.heading}</div>
+            <p class="sq-editable text-sm text-[var(--sq-muted)]" contenteditable="true" data-prop="body">${sec.body}</p>
+            <div class="flex flex-wrap justify-center gap-6 text-xs uppercase tracking-widest">${linksHtml}</div>
+            <div class="pt-4 border-t border-[var(--sq-border)]/40 text-xs text-[var(--sq-muted)] flex flex-col sm:flex-row justify-center gap-4">
+              <span class="sq-editable" contenteditable="true" data-prop="email">${sec.email || ''}</span>
+              <span class="sq-editable" contenteditable="true" data-prop="copyright">${sec.copyright || ''}</span>
+            </div>
+          </div>`;
+
+        if (design === 'editorial') return `
+          <div class="space-y-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-[var(--sq-border)]/40 pb-8">
+              <div class="sq-editable sq-serif text-5xl sm:text-6xl leading-none tracking-tight" contenteditable="true" data-prop="heading">${sec.heading}</div>
+              <a href="mailto:${sec.email || ''}" class="sq-editable text-sm underline underline-offset-4" contenteditable="true" data-prop="email">${sec.email || 'hello@example.com'}</a>
+            </div>
+            <div class="flex flex-col sm:flex-row justify-between gap-4 text-xs text-[var(--sq-muted)]">
+              <div class="flex flex-wrap gap-6">${linksHtml}</div>
+              <div class="sq-editable" contenteditable="true" data-prop="copyright">${sec.copyright || ''}</div>
+            </div>
+          </div>`;
+
+        // Default: columns
+        return `
+          <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-8 text-sm">
+            <div class="lg:col-span-2 space-y-3">
+              <div class="sq-editable sq-serif text-2xl" contenteditable="true" data-prop="heading">${sec.heading}</div>
+              <p class="sq-editable text-xs leading-relaxed text-[var(--sq-muted)] max-w-sm" contenteditable="true" data-prop="body">${sec.body}</p>
+            </div>
+            <div class="space-y-2.5">
+              <div class="text-[11px] uppercase tracking-widest text-[var(--sq-muted)]">Navigation</div>
+              <div class="flex flex-col gap-2 text-xs">${linksHtml}</div>
+            </div>
+            <div class="space-y-2.5">
+              <div class="text-[11px] uppercase tracking-widest text-[var(--sq-muted)]">Contact</div>
+              <div class="sq-editable text-xs" contenteditable="true" data-prop="email">${sec.email || ''}</div>
+              <div class="sq-editable text-xs text-[var(--sq-muted)]" contenteditable="true" data-prop="copyright">${sec.copyright || ''}</div>
+            </div>
+          </div>`;
+      }
+
+      return `
+        <div class="space-y-5 ${alignCls}">
+          <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 class="sq-editable text-3xl sm:text-4xl font-normal" contenteditable="true" data-prop="heading">${sec.heading}</h2>
+            <span class="sq-editable text-xs text-[var(--sq-muted)]" contenteditable="true" data-prop="body">${sec.body}</span>
+          </div>
+          <iframe title="Studio location map" src="https://www.openstreetmap.org/export/embed.html?bbox=-123.42%2C48.40%2C-123.31%2C48.46&layer=mapnik" class="w-full h-72 rounded-xl border border-[var(--sq-border)]" loading="lazy"></iframe>
+        </div>`;
+    }
+
+    function renderSections() {
+      sectionsEl.innerHTML = state.sections.map((sec, i) => `
+        <section id="${sec.id}" draggable="true" class="sq-section ${state.selectedId === sec.id ? 'is-selected' : ''}" style="${toneStyle(sec)}">
+          <div class="sq-section-bar">
+            <span class="px-2 py-1 text-[11px] cursor-grab text-neutral-300" title="Drag to reorder">⋮⋮</span>
+            <button type="button" class="act-up px-2 py-1 text-[11px] hover:bg-white/10 rounded-full" data-id="${sec.id}" ${i === 0 ? 'disabled' : ''}>↑</button>
+            <button type="button" class="act-down px-2 py-1 text-[11px] hover:bg-white/10 rounded-full" data-id="${sec.id}" ${i === state.sections.length - 1 ? 'disabled' : ''}>↓</button>
+            <button type="button" class="act-del px-2 py-1 text-[11px] text-rose-300 hover:bg-white/10 rounded-full" data-id="${sec.id}">✕</button>
+          </div>
+          ${renderSectionBody(sec)}
+        </section>
+        <div class="sq-add-between">
+          <button type="button" data-at="${i + 1}" class="add-between-btn px-3 py-1 rounded-full bg-[#161615] text-white text-[11px] border border-white/20 shadow">+ Section</button>
+        </div>
+      `).join('');
+
+      sectionsEl.querySelectorAll('.sq-section').forEach(el => {
+        el.addEventListener('click', (e) => {
+          if (e.target.closest('.sq-section-bar')) return;
+          if (state.selectedId !== el.id) {
+            state.selectedId = el.id;
+            syncSectionInspector();
+            sectionsEl.querySelectorAll('.sq-section').forEach(s => s.classList.toggle('is-selected', s.id === el.id));
+          }
+        });
+        el.addEventListener('dragstart', (e) => {
+          if (e.target.closest('[contenteditable="true"]')) { e.preventDefault(); return; }
+          state.dragSectionId = el.id;
+          e.dataTransfer.effectAllowed = 'move';
+        });
+        el.addEventListener('dragover', (e) => {
+          if (!state.dragSectionId || state.dragSectionId === el.id) return;
+          e.preventDefault();
+          const rect = el.getBoundingClientRect();
+          const before = e.clientY < rect.top + rect.height / 2;
+          el.classList.toggle('is-drop-before', before);
+          el.classList.toggle('is-drop-after', !before);
+        });
+        el.addEventListener('dragleave', () => el.classList.remove('is-drop-before', 'is-drop-after'));
+        el.addEventListener('drop', (e) => {
+          if (!state.dragSectionId || state.dragSectionId === el.id) return;
+          e.preventDefault();
+          const rect = el.getBoundingClientRect();
+          const before = e.clientY < rect.top + rect.height / 2;
+          el.classList.remove('is-drop-before', 'is-drop-after');
+          const fromIdx = state.sections.findIndex(s => s.id === state.dragSectionId);
+          const toIdx = state.sections.findIndex(s => s.id === el.id);
+          if (fromIdx < 0 || toIdx < 0) return;
+          const [moved] = state.sections.splice(fromIdx, 1);
+          const insertAt = before ? (fromIdx < toIdx ? toIdx - 1 : toIdx) : (fromIdx < toIdx ? toIdx : toIdx + 1);
+          state.sections.splice(insertAt, 0, moved);
+          state.dragSectionId = null;
+          renderSections();
+        });
+        el.addEventListener('dragend', () => {
+          state.dragSectionId = null;
+          sectionsEl.querySelectorAll('.sq-section').forEach(s => s.classList.remove('is-drop-before', 'is-drop-after'));
+        });
+      });
+
+      sectionsEl.querySelectorAll('.act-up').forEach(btn => btn.addEventListener('click', () => {
+        const i = state.sections.findIndex(s => s.id === btn.dataset.id);
+        if (i > 0) { [state.sections[i - 1], state.sections[i]] = [state.sections[i], state.sections[i - 1]]; renderSections(); }
+      }));
+      sectionsEl.querySelectorAll('.act-down').forEach(btn => btn.addEventListener('click', () => {
+        const i = state.sections.findIndex(s => s.id === btn.dataset.id);
+        if (i < state.sections.length - 1) { [state.sections[i], state.sections[i + 1]] = [state.sections[i + 1], state.sections[i]]; renderSections(); }
+      }));
+      sectionsEl.querySelectorAll('.act-del').forEach(btn => btn.addEventListener('click', () => {
+        state.sections = state.sections.filter(s => s.id !== btn.dataset.id);
+        if (state.selectedId === btn.dataset.id) state.selectedId = null;
+        syncSectionInspector();
+        renderSections();
+      }));
+      sectionsEl.querySelectorAll('.add-between-btn').forEach(btn => btn.addEventListener('click', () => {
+        insertSection('split', Number(btn.dataset.at));
+      }));
+
+      setupScrollAnimations();
+    }
+
+    let scrollObserver = null;
+    function setupScrollAnimations() {
+      if (scrollObserver) scrollObserver.disconnect();
+      const secs = sectionsEl.querySelectorAll('.sq-section');
+      secs.forEach(s => s.classList.remove('sq-reveal', 'sq-anim-fade', 'sq-anim-zoom', 'is-visible'));
+      if (state.animation === 'none') return;
+
+      const rootEl = document.querySelector('.sq-canvas-wrap');
+      scrollObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            scrollObserver.unobserve(entry.target);
+          }
+        });
+      }, { root: rootEl, threshold: 0.12 });
+
+      secs.forEach((sec, idx) => {
+        sec.classList.add('sq-reveal');
+        if (state.animation === 'fade') sec.classList.add('sq-anim-fade');
+        if (state.animation === 'zoom') sec.classList.add('sq-anim-zoom');
+        if (idx === 0) {
+          requestAnimationFrame(() => sec.classList.add('is-visible'));
+        } else {
+          scrollObserver.observe(sec);
+        }
+      });
+    }
+
+    function insertSection(type, index = state.sections.length) {
+      const tpl = TEMPLATES[type] || TEMPLATES.hero;
+      const next = { id: `sec_${Date.now().toString(36)}`, ...structuredClone(tpl) };
+      state.sections.splice(index, 0, next);
+      state.selectedId = next.id;
+      syncSectionInspector();
+      renderSections();
+      showToast(`Added ${type.toUpperCase()} section`);
+    }
+
+    function setDrawerTab(name) {
+      ['sections', 'styles', 'nav', 'section'].forEach(t => {
+        const panel = document.getElementById(`panel-${t}`);
+        if (panel) panel.classList.toggle('hidden', t !== name);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (btn) {
+          btn.classList.toggle('text-white', t === name);
+          btn.classList.toggle('border-white', t === name);
+          btn.classList.toggle('text-neutral-400', t !== name);
+          btn.classList.toggle('border-transparent', t !== name);
+        }
+      });
+      if (name === 'nav') syncNavEditor();
+    }
+
+    function syncSectionInspector() {
+      const sec = state.sections.find(s => s.id === state.selectedId);
+      document.getElementById('section-empty').classList.toggle('hidden', Boolean(sec));
+      document.getElementById('section-controls').classList.toggle('hidden', !sec);
+      if (!sec) return;
+
+      document.getElementById('section-label').textContent = `${sec.type.toUpperCase()} Section`;
+      document.getElementById('sec-tone').value = sec.tone || 'base';
+      document.getElementById('sec-align').value = sec.align || 'left';
+      document.getElementById('sec-color').value = sec.textColor || state.palette.text;
+
+      const fieldsWrap = document.getElementById('sec-fields');
+      const fieldDefs = [
+        { k: 'heading', label: 'Heading' },
+        { k: 'body', label: 'Body', area: true },
+        { k: 'cta', label: 'Button Label' },
+        { k: 'ctaHref', label: 'Button URL' },
+        { k: 'image', label: 'Image URL' },
+        { k: 'email', label: 'Email' },
+        { k: 'copyright', label: 'Copyright' }
+      ].filter(f => f.k in sec);
+
+      const designPickerHtml = sec.type === 'footer' ? `
+        <div>
+          <label class="block text-neutral-300 mb-1">Footer Design</label>
+          <select id="sec-footer-design" class="w-full bg-[#121211] border border-white/15 rounded-lg px-2 py-1.5 text-white">
+            <option value="columns" ${sec.design === 'columns' ? 'selected' : ''}>4-Column Studio</option>
+            <option value="minimal" ${sec.design === 'minimal' ? 'selected' : ''}>Minimal Bar</option>
+            <option value="centered" ${sec.design === 'centered' ? 'selected' : ''}>Centered Classic</option>
+            <option value="editorial" ${sec.design === 'editorial' ? 'selected' : ''}>Editorial Oversized</option>
+          </select>
+        </div>` : '';
+
+      fieldsWrap.innerHTML = designPickerHtml + fieldDefs.map(f => `
+        <div>
+          <label class="block text-neutral-300 mb-1">${f.label}</label>
+          ${f.area
+            ? `<textarea data-field="${f.k}" rows="2" class="sec-field-inp w-full bg-[#121211] border border-white/15 rounded-lg px-2 py-1.5 text-white">${sec[f.k] || ''}</textarea>`
+            : `<input data-field="${f.k}" type="text" value="${sec[f.k] || ''}" class="sec-field-inp w-full bg-[#121211] border border-white/15 rounded-lg px-2 py-1.5 text-white" />`}
+        </div>`).join('');
+
+      const footerDesignSel = document.getElementById('sec-footer-design');
+      if (footerDesignSel) {
+        footerDesignSel.addEventListener('change', () => {
+          sec.design = footerDesignSel.value;
+          renderSections();
+        });
+      }
+
+      fieldsWrap.querySelectorAll('.sec-field-inp').forEach(inp => inp.addEventListener('input', () => {
+        sec[inp.dataset.field] = inp.value;
+        renderSections();
+      }));
+
+      const meta = COLLECTION_META[sec.type];
+      const elWrap = document.getElementById('sec-elements-wrap');
+      const elList = document.getElementById('sec-elements-list');
+      elWrap.classList.toggle('hidden', !meta);
+      if (meta) {
+        const arr = sec[meta.key] || [];
+        elList.innerHTML = arr.map((item, idx) => `
+          <div class="p-2.5 rounded-lg bg-white/5 border border-white/10 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] text-neutral-400 uppercase">Item ${idx + 1}</span>
+              <div class="flex items-center gap-1.5">
+                <input type="color" data-idx="${idx}" data-k="color" value="${item.color || state.palette.text}" class="el-inp w-5 h-5 rounded bg-transparent border border-white/20 cursor-pointer" title="Element color" />
+                <button type="button" data-idx="${idx}" class="el-del px-1.5 py-0.5 text-rose-300 hover:bg-white/10 rounded">✕</button>
+              </div>
+            </div>
+            ${Object.keys(item).filter(k => k !== 'color').map(k => `
+              <input data-idx="${idx}" data-k="${k}" type="text" value="${item[k]}" placeholder="${k}" class="el-inp w-full bg-[#121211] border border-white/15 rounded px-2 py-1 text-[11px] text-white" />`).join('')}
+          </div>`).join('');
+
+        elList.querySelectorAll('.el-inp').forEach(inp => inp.addEventListener('input', () => {
+          sec[meta.key][Number(inp.dataset.idx)][inp.dataset.k] = inp.value;
+          renderSections();
+        }));
+        elList.querySelectorAll('.el-del').forEach(btn => btn.addEventListener('click', () => {
+          sec[meta.key].splice(Number(btn.dataset.idx), 1);
+          renderSections();
+          syncSectionInspector();
+        }));
+      }
+
+      setDrawerTab('section');
+    }
+
+    function renderPalettes() {
+      const sel = document.getElementById('palette-select');
+      if (sel) {
+        sel.innerHTML = PALETTES.map(p =>
+          `<option value="${p.id}" ${state.palette.id === p.id ? 'selected' : ''}>${p.name}</option>`
+        ).join('');
+        sel.onchange = () => {
+          const base = PALETTES.find(p => p.id === sel.value) || PALETTES[0];
+          state.palette = { ...base };
+          applyStyles();
+          renderHeader();
+          renderPalettes();
+          syncPaletteEditor();
+          showToast(`Palette: ${base.name}`);
+        };
+      }
+      const wrap = document.getElementById('palette-list');
+      if (!wrap) return;
+      wrap.innerHTML = PALETTES.map(p => `
+        <button type="button" data-pal="${p.id}" class="pal-btn p-2.5 rounded-xl border text-left ${state.palette.id === p.id ? 'border-white ring-1 ring-white' : 'border-white/15'}" style="background:${p.bg};color:${p.text}">
+          <div class="text-[11px] font-semibold truncate">${p.name}</div>
+          <div class="flex gap-1 mt-1.5">
+            <span class="w-3 h-3 rounded-full border border-black/15" style="background:${p.surface}"></span>
+            <span class="w-3 h-3 rounded-full" style="background:${p.btnBg}"></span>
+          </div>
+        </button>
+      `).join('');
+      wrap.querySelectorAll('.pal-btn').forEach(btn => btn.addEventListener('click', () => {
+        const base = PALETTES.find(p => p.id === btn.dataset.pal) || PALETTES[0];
+        state.palette = { ...base };
+        applyStyles();
+        renderHeader();
+        renderPalettes();
+        syncPaletteEditor();
+        showToast(`Palette: ${base.name}`);
+      }));
+    }
+
+    function syncPaletteEditor() {
+      const p = state.palette;
+      document.getElementById('pal-bg').value = p.bg;
+      document.getElementById('pal-surface').value = p.surface;
+      document.getElementById('pal-text').value = p.text;
+      document.getElementById('pal-muted').value = p.muted;
+      document.getElementById('pal-border').value = p.border;
+      document.getElementById('pal-btn-bg').value = p.btnBg;
+      document.getElementById('pal-btn-text').value = p.btnText;
+    }
+
+    function setPreviewMode(enabled) {
+      document.body.classList.toggle('is-preview', enabled);
+      document.getElementById('btn-preview').textContent = enabled ? 'Exit Preview' : 'Preview';
+    }
+
+    // Drawer & Topbar Wiring
+    document.querySelectorAll('.insert-sec').forEach(btn => btn.addEventListener('click', () => insertSection(btn.dataset.insert)));
+    document.getElementById('tab-btn-sections').addEventListener('click', () => setDrawerTab('sections'));
+    document.getElementById('tab-btn-styles').addEventListener('click', () => setDrawerTab('styles'));
+    document.getElementById('tab-btn-nav').addEventListener('click', () => setDrawerTab('nav'));
+    document.getElementById('tab-btn-section').addEventListener('click', () => setDrawerTab('section'));
+    document.getElementById('btn-drawer-sections').addEventListener('click', () => setDrawerTab('sections'));
+    document.getElementById('btn-drawer-styles').addEventListener('click', () => setDrawerTab('styles'));
+
+    document.getElementById('hdr-open-nav').addEventListener('click', () => setDrawerTab('nav'));
+    document.getElementById('hdr-hide-btn').addEventListener('click', () => { state.nav.visible = false; setMobileMenuOpen(false); renderHeader(); showToast('Header hidden (restore in Nav tab)'); });
+
+    const defaultFooterEl = document.getElementById('contact');
+    const toggleDefaultFooterBtn = document.getElementById('btn-toggle-default-footer');
+    function setDefaultFooterVisible(visible) {
+      if (!defaultFooterEl) return;
+      defaultFooterEl.classList.toggle('hidden', !visible);
+      if (toggleDefaultFooterBtn) {
+        toggleDefaultFooterBtn.textContent = visible ? 'Hide Default Bottom Bar' : 'Show Default Bottom Bar';
+      }
+    }
+    document.getElementById('ftr-hide-btn')?.addEventListener('click', () => {
+      setDefaultFooterVisible(false);
+      showToast('Default footer removed (restore in Styles tab)');
+    });
+    toggleDefaultFooterBtn?.addEventListener('click', () => {
+      const isHidden = defaultFooterEl?.classList.contains('hidden');
+      setDefaultFooterVisible(isHidden);
+    });
+    document.getElementById('hdr-burger').addEventListener('click', () => {
+      const mobMenu = document.getElementById('hdr-mobile-menu');
+      setMobileMenuOpen(!mobMenu.classList.contains('is-open'));
+    });
+    document.getElementById('btn-toggle-header').addEventListener('click', () => { state.nav.visible = !state.nav.visible; renderHeader(); });
+    document.getElementById('nav-glass-toggle').addEventListener('change', (e) => {
+      state.nav.glass = e.target.checked;
+      state.nav.styleMode = e.target.checked ? 'glass' : 'solid';
+      renderHeader();
+      syncNavEditor();
+    });
+    document.querySelectorAll('.nav-preset-btn').forEach(btn => btn.addEventListener('click', () => {
+      const preset = btn.dataset.navPreset;
+      state.nav.styleMode = preset === 'reset' ? 'solid' : preset;
+      state.nav.glass = preset === 'glass';
+      if (preset === 'transparent') {
+        state.nav.bgColor = '';
+      } else if (preset === 'dark') {
+        state.nav.bgColor = '#161615';
+        state.nav.textColor = '#f5f3ed';
+        state.nav.hoverColor = '#93c5fd';
+      } else if (preset === 'accent') {
+        state.nav.bgColor = '#244232';
+        state.nav.textColor = '#f7faf7';
+        state.nav.hoverColor = '#a7f3d0';
+      } else if (preset === 'reset') {
+        state.nav.bgColor = '';
+        state.nav.textColor = '';
+        state.nav.hoverColor = '';
+        state.nav.hoverBg = '';
+      }
+      renderHeader();
+      syncNavEditor();
+      showToast(`Nav style: ${preset}`);
+    }));
+    document.getElementById('nav-bg-color').addEventListener('input', (e) => {
+      state.nav.bgColor = e.target.value;
+      if (state.nav.styleMode === 'transparent') state.nav.styleMode = 'solid';
+      renderHeader();
+    });
+    document.getElementById('nav-text-color').addEventListener('input', (e) => {
+      state.nav.textColor = e.target.value;
+      renderHeader();
+    });
+    document.getElementById('nav-hover-color').addEventListener('input', (e) => {
+      state.nav.hoverColor = e.target.value;
+      renderHeader();
+    });
+    document.getElementById('nav-hover-bg-color').addEventListener('input', (e) => {
+      state.nav.hoverBg = e.target.value;
+      renderHeader();
+    });
+    document.getElementById('nav-logo-url').addEventListener('input', (e) => {
+      state.nav.logoUrl = e.target.value.trim();
+      renderHeader();
+      document.getElementById('btn-remove-logo').classList.toggle('hidden', !state.nav.logoUrl);
+    });
+    document.getElementById('nav-logo-file').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.nav.logoUrl = String(reader.result || '');
+        document.getElementById('nav-logo-url').value = '';
+        renderHeader();
+        syncNavEditor();
+        showToast('Logo uploaded');
+      };
+      reader.readAsDataURL(file);
+    });
+    document.getElementById('nav-logo-height').addEventListener('input', (e) => {
+      state.nav.logoHeight = Number(e.target.value);
+      document.getElementById('nav-logo-height-val').textContent = `${state.nav.logoHeight}px`;
+      renderHeader();
+    });
+    document.getElementById('btn-remove-logo').addEventListener('click', () => {
+      state.nav.logoUrl = '';
+      document.getElementById('nav-logo-file').value = '';
+      renderHeader();
+      syncNavEditor();
+      showToast('Logo removed');
+    });
+    document.getElementById('nav-brand-input').addEventListener('input', (e) => { state.nav.brand = e.target.value; renderHeader(); });
+    document.getElementById('nav-cta-label').addEventListener('input', (e) => { state.nav.ctaLabel = e.target.value; renderHeader(); });
+    document.getElementById('nav-cta-href').addEventListener('input', (e) => { state.nav.ctaHref = e.target.value; renderHeader(); });
+    document.getElementById('btn-add-nav-link').addEventListener('click', () => { state.nav.links.push({ label: 'New Link', href: '#' }); renderHeader(); syncNavEditor(); });
+
+    document.getElementById('style-heading-font').addEventListener('change', (e) => { state.headingFont = e.target.value; applyStyles(); });
+    document.getElementById('style-button-radius').addEventListener('change', (e) => { state.buttonRadius = e.target.value; applyStyles(); });
+    document.getElementById('style-pad').addEventListener('input', (e) => {
+      state.sectionPad = Number(e.target.value);
+      document.getElementById('style-pad-val').textContent = `${state.sectionPad}px`;
+      applyStyles();
+    });
+    document.getElementById('style-anim').addEventListener('change', (e) => {
+      state.animation = e.target.value;
+      setupScrollAnimations();
+      showToast(`Animation: ${state.animation}`);
+    });
+
+    [
+      ['pal-bg', 'bg'],
+      ['pal-surface', 'surface'],
+      ['pal-text', 'text'],
+      ['pal-muted', 'muted'],
+      ['pal-border', 'border'],
+      ['pal-btn-bg', 'btnBg'],
+      ['pal-btn-text', 'btnText']
+    ].forEach(([id, key]) => {
+      document.getElementById(id).addEventListener('input', (e) => {
+        state.palette = { ...state.palette, [key]: e.target.value };
+        applyStyles();
+        renderHeader();
+      });
+    });
+    document.getElementById('btn-reset-palette').addEventListener('click', () => {
+      const base = PALETTES.find(p => p.id === state.palette.id) || PALETTES[0];
+      state.palette = { ...base };
+      applyStyles();
+      renderHeader();
+      syncPaletteEditor();
+      showToast(`Reset ${base.name} palette`);
+    });
+
+    document.getElementById('sec-tone').addEventListener('change', (e) => {
+      const sec = state.sections.find(s => s.id === state.selectedId);
+      if (sec) { sec.tone = e.target.value; renderSections(); }
+    });
+    document.getElementById('sec-align').addEventListener('change', (e) => {
+      const sec = state.sections.find(s => s.id === state.selectedId);
+      if (sec) { sec.align = e.target.value; renderSections(); }
+    });
+    document.getElementById('sec-color-apply').addEventListener('click', () => {
+      const sec = state.sections.find(s => s.id === state.selectedId);
+      if (!sec) return;
+      sec.textColor = document.getElementById('sec-color').value;
+      renderSections();
+      showToast('Applied color to section');
+    });
+    document.getElementById('btn-add-element').addEventListener('click', () => {
+      const sec = state.sections.find(s => s.id === state.selectedId);
+      const meta = sec && COLLECTION_META[sec.type];
+      if (!meta) return;
+      sec[meta.key] = sec[meta.key] || [];
+      sec[meta.key].push(meta.blank());
+      renderSections();
+      syncSectionInspector();
+    });
+
+    // Rich Text Ribbon
+    document.querySelectorAll('.rte-btn').forEach(btn => btn.addEventListener('click', () => {
+      document.execCommand(btn.dataset.cmd, false, null);
+    }));
+    document.getElementById('rte-font').addEventListener('change', (e) => {
+      if (e.target.value) document.execCommand('fontName', false, e.target.value);
+    });
+    document.getElementById('rte-size').addEventListener('change', (e) => {
+      if (e.target.value) document.execCommand('fontSize', false, e.target.value);
+    });
+    document.querySelectorAll('.rte-style').forEach(btn => btn.addEventListener('click', () => {
+      const sec = document.getElementById(state.selectedId);
+      const target = sec && sec.querySelector('.sq-editable');
+      if (!target) return;
+      if (btn.dataset.style === 'title') target.style.fontSize = 'clamp(2.5rem, 6vw, 4.5rem)';
+      if (btn.dataset.style === 'subtitle') target.style.fontStyle = 'italic';
+      if (btn.dataset.style === 'h2') target.style.fontSize = '2.25rem';
+      if (btn.dataset.style === 'h3') target.style.fontSize = '1.5rem';
+      if (btn.dataset.style === 'normal') { target.style.fontSize = ''; target.style.fontStyle = ''; }
+    }));
+
+    // Hyperlink Actions
+    document.getElementById('rte-link-apply').addEventListener('click', () => {
+      const url = document.getElementById('rte-link-url').value.trim();
+      const blank = document.getElementById('rte-link-blank').checked;
+      if (!url) return showToast('Enter a URL first');
+      const sel = window.getSelection();
+      if (sel && !sel.isCollapsed) {
+        document.execCommand('createLink', false, url);
+        const a = sel.anchorNode?.parentElement?.closest('a');
+        if (a && blank) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+        return showToast('Link applied to selection');
+      }
+      const sec = state.sections.find(s => s.id === state.selectedId);
+      if (sec) {
+        sec.ctaHref = url;
+        renderSections();
+        syncSectionInspector();
+        return showToast('Link applied to section CTA');
+      }
+      showToast('Select text or a section first');
+    });
+    document.getElementById('rte-link-all').addEventListener('click', () => {
+      const url = document.getElementById('rte-link-url').value.trim();
+      const blank = document.getElementById('rte-link-blank').checked;
+      if (!url) return showToast('Enter a URL first');
+      state.sections.forEach(s => { if ('ctaHref' in s) s.ctaHref = url; });
+      state.nav.ctaHref = url;
+      state.nav.links.forEach(l => l.href = url);
+      renderHeader();
+      renderSections();
+      if (blank) pageEl.querySelectorAll('a').forEach(a => { a.target = '_blank'; a.rel = 'noopener noreferrer'; });
+      showToast('Link applied to all CTAs & nav links');
+    });
+    document.getElementById('rte-link-remove').addEventListener('click', () => {
+      document.execCommand('unlink', false, null);
+      showToast('Removed link from selection');
+    });
+
+    // Viewport & Preview
+    document.querySelectorAll('.vp-btn').forEach(btn => btn.addEventListener('click', () => {
+      document.querySelectorAll('.vp-btn').forEach(b => b.className = 'vp-btn px-3 py-1 rounded-full text-xs font-medium text-neutral-300 hover:text-white');
+      btn.className = 'vp-btn px-3 py-1 rounded-full text-xs font-medium bg-white text-[#141413]';
+      pageEl.style.maxWidth = btn.dataset.vp;
+      const isCompact = btn.dataset.vp !== '100%';
+      pageEl.classList.toggle('is-compact-nav', isCompact);
+      if (!isCompact) setMobileMenuOpen(false);
+    }));
+    document.getElementById('btn-preview').addEventListener('click', () => setPreviewMode(!document.body.classList.contains('is-preview')));
+    document.getElementById('sq-exit-preview-fab').addEventListener('click', () => setPreviewMode(false));
+
+    // Export Modal
+    const exportModal = document.getElementById('export-modal');
+    const exportCode = document.getElementById('export-code');
+    document.getElementById('btn-export').addEventListener('click', () => {
+      const clone = pageEl.cloneNode(true);
+      clone.querySelectorAll('.sq-section-bar, .sq-header-bar, .sq-footer-bar, .sq-add-between').forEach(n => n.remove());
+      clone.querySelectorAll('.is-selected').forEach(n => n.classList.remove('is-selected'));
+      clone.querySelectorAll('[contenteditable]').forEach(n => n.removeAttribute('contenteditable'));
+      clone.querySelectorAll('[draggable]').forEach(n => n.removeAttribute('draggable'));
+      const escapedScriptClose = '<' + '/script>';
+      exportCode.textContent = [
+        '<!DOCTYPE html>',
+        '<html lang="en">',
+        '<head>',
+        '<meta charset="UTF-8" />',
+        '<meta name="viewport" content="width=device-width, initial-scale=1.0" />',
+        `<title>${state.nav.brand}</title>`,
+        '<script src="https://cdn.tailwindcss.com">' + escapedScriptClose,
+        `<style>:root{--sq-bg:${state.palette.bg};--sq-surface:${state.palette.surface};--sq-text:${state.palette.text};--sq-muted:${state.palette.muted};--sq-border:${state.palette.border};--sq-button-bg:${state.palette.btnBg};--sq-button-text:${state.palette.btnText};--sq-radius:${state.buttonRadius};--sq-font-heading:${state.headingFont};--sq-section-pad:${state.sectionPad}px;}body{margin:0;background:var(--sq-bg);color:var(--sq-text);}.sq-btn{background:var(--sq-button-bg);color:var(--sq-button-text);border-radius:var(--sq-radius);}.sq-section{padding:var(--sq-section-pad) clamp(24px,6vw,88px);}</style>`,
+        '</head>',
+        `<body>${clone.outerHTML}</body>`,
+        '</html>'
+      ].join('\n');
+      exportModal.classList.remove('hidden');
+      exportModal.classList.add('flex');
+    });
+    document.getElementById('btn-close-export').addEventListener('click', () => {
+      exportModal.classList.add('hidden');
+      exportModal.classList.remove('flex');
+    });
+    document.getElementById('btn-copy-export').addEventListener('click', () => {
+      const ta = document.createElement('textarea');
+      ta.value = exportCode.textContent;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast('HTML copied to clipboard');
+    });
+    document.getElementById('btn-download-export').addEventListener('click', () => {
+      const url = URL.createObjectURL(new Blob([exportCode.textContent], { type: 'text/html' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'index.html';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('Downloaded index.html');
+    });
+
+    // Boot
+    headerEl.classList.add('sq-anim-load');
+    applyStyles();
+    renderHeader();
+    renderPalettes();
+    syncPaletteEditor();
+    renderSections();
+    setPreviewMode(false);
+  </script>
+
+</body></html>
