@@ -352,6 +352,13 @@
                 <span id="val-accent" class="font-mono text-slate-400">#06b6d4</span>
               </div>
             </div>
+            <div class="flex items-center justify-between">
+              <label class="text-slate-300">Text Color</label>
+              <div class="flex items-center gap-2">
+                <input type="color" id="ctrl-text" value="#0f172a" class="w-7 h-7 bg-transparent border-0">
+                <span id="val-text" class="font-mono text-slate-400">#0f172a</span>
+              </div>
+            </div>
             <div>
               <label class="text-slate-300 block mb-1">Font Family</label>
               <select id="ctrl-font" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-slate-200">
@@ -896,14 +903,18 @@
       canvas.style.setProperty('--sc-radius', `${t.radius}px`);
       const ctrlPrimary = document.getElementById('ctrl-primary');
       const ctrlAccent = document.getElementById('ctrl-accent');
+      const ctrlText = document.getElementById('ctrl-text');
       const ctrlFont = document.getElementById('ctrl-font');
       const ctrlRadius = document.getElementById('ctrl-radius');
       if (ctrlPrimary) ctrlPrimary.value = t.primary;
       if (ctrlAccent) ctrlAccent.value = t.accent;
+      if (ctrlText) ctrlText.value = t.text;
       if (ctrlFont) ctrlFont.value = t.font;
       if (ctrlRadius) ctrlRadius.value = String(t.radius);
       document.getElementById('val-primary').textContent = t.primary;
       document.getElementById('val-accent').textContent = t.accent;
+      const valText = document.getElementById('val-text');
+      if (valText) valText.textContent = t.text;
       document.getElementById('val-radius').textContent = `${t.radius}px`;
     }
 
@@ -1633,6 +1644,7 @@
 
     document.getElementById('ctrl-primary').addEventListener('input', e => { state.theme.primary = e.target.value; applyThemeVariables(); });
     document.getElementById('ctrl-accent').addEventListener('input', e => { state.theme.accent = e.target.value; applyThemeVariables(); });
+    document.getElementById('ctrl-text').addEventListener('input', e => { state.theme.text = e.target.value; applyThemeVariables(); });
     document.getElementById('ctrl-font').addEventListener('change', e => { state.theme.font = e.target.value; applyThemeVariables(); });
     document.getElementById('ctrl-radius').addEventListener('input', e => { state.theme.radius = Number(e.target.value); applyThemeVariables(); });
 
