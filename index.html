@@ -610,11 +610,26 @@
       <div class="p-5 overflow-y-auto space-y-4 text-xs">
         <div class="flex gap-2">
           <input id="an-url" type="url" placeholder="Optional: https://example.com" class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white">
+          <button id="an-fetch-url" type="button" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 font-semibold">Load URL</button>
           <button id="an-run" type="button" class="px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-bold">Run Audit</button>
         </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[10.5px] text-slate-400">
+          <span>Tip: Direct browser fetches often fail due to CORS. Load URL tries a proxy automatically, or paste HTML below.</span>
+          <button id="an-copy-bookmarklet" type="button" class="text-cyan-300 hover:text-cyan-200 underline">Copy HTML Bookmarklet</button>
+        </div>
         <textarea id="an-html" rows="4" placeholder="Optional: Paste existing website HTML to inspect headings, images, and SEO..." class="w-full bg-slate-950 border border-slate-700 rounded-lg p-3 font-mono text-[11px] text-cyan-200"></textarea>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="an-load-preview" type="button" class="px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold">Load HTML to Preview</button>
+          <button id="an-apply-rec" type="button" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold">Apply Recommendation</button>
+        </div>
         <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-2">
-          <div class="font-bold text-white">Readiness Score: <span id="an-score" class="text-amber-400">-- / 100</span></div>
+          <div class="flex items-center justify-between">
+            <div class="font-bold text-white">Readiness Score: <span id="an-score" class="text-amber-400">-- / 100</span></div>
+            <span id="an-target-label" class="text-[10px] font-mono text-slate-400">Target: Live Canvas</span>
+          </div>
+          <div id="an-recommendation" class="rounded-lg bg-amber-500/10 border border-amber-500/30 px-3 py-2 text-amber-200">
+            <strong>Recommendation:</strong> Run an audit to get your top next step.
+          </div>
           <ul id="an-findings" class="list-disc pl-5 space-y-1 text-slate-300">
             <li>Click <strong>Run Audit</strong> to inspect your page.</li>
           </ul>
@@ -1288,24 +1303,347 @@
 
     // Analyzer Modal
     const anModal = document.getElementById('analyzer-modal');
-    document.getElementById('btn-analyzer').addEventListener('click', () => { anModal.classList.remove('hidden'); anModal.classList.add('flex'); });
-    document.getElementById('an-close').addEventListener('click', () => { anModal.classList.add('hidden'); anModal.classList.remove('flex'); });
-    document.getElementById('an-run').addEventListener('click', () => {
-      const findings = [];
-      let score = 50;
-      const types = state.blocks.map(b => b.type);
-      if (types.includes('navbar')) { score += 10; findings.push('Navbar block detected.'); } else findings.push('Suggestion: Add a Navbar block.');
-      if (types.includes('hero')) { score += 15; findings.push('Hero section detected.'); } else findings.push('Suggestion: Add a Hero section.');
-      if (types.includes('footer')) { score += 10; findings.push('Footer block detected.'); } else findings.push('Suggestion: Add a Footer block.');
-      if (state.siteInfo.logo) score += 10; else findings.push('Suggestion: Upload or link a Company Logo in Site Info.');
-      if (state.siteInfo.website) score += 5;
-      const pasted = document.getElementById('an-html').value.trim();
-      if (pasted) {
-        findings.push(/<h1[\s>]/i.test(pasted) ? 'Existing HTML: <h1> found.' : 'Existing HTML suggestion: Add an <h1> heading.');
-        findings.push(/name=["']description["']/i.test(pasted) ? 'Existing HTML: Meta description found.' : 'Existing HTML suggestion: Add a meta description.');
+    const on = (id, ev, fn) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener(ev, fn);
+    };
+    on('btn-analyzer', 'click', () => {
+      if (!anModal) return;
+      anModal.classList.remove('hidden');
+      anModal.classList.add('flex');
+      runWebsiteAudit();
+    });
+    on('an-close', 'click', () => {
+      if (!anModal) return;
+      anModal.classList.add('hidden');
+      anModal.classList.remove('flex');
+    });
+
+    on('an-fetch-url', 'click', async () => {
+      const urlInput = document.getElementById('an-url');
+      const htmlArea = document.getElementById('an-html');
+      const rawUrl = (urlInput && urlInput.value || '').trim();
+      if (!rawUrl) {
+        showToast('Enter a URL first to load HTML.', 'info');
+        return;
       }
-      document.getElementById('an-score').textContent = `${Math.min(100, score)} / 100`;
-      document.getElementById('an-findings').innerHTML = findings.map(f => `<li>${f}</li>`).join('');
+      let normalizedUrl = rawUrl;
+      if (!/^https?:\/\//i.test(normalizedUrl)) normalizedUrl = 'https://' + normalizedUrl;
+      urlInput.value = normalizedUrl;
+
+      const fetchWithTimeout = async (target, timeoutMs = 8000) => {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+        try {
+          const r = await fetch(target, { mode: 'cors', signal: ctrl.signal });
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          return await r.text();
+        } finally {
+          clearTimeout(timer);
+        }
+      };
+
+      const proxies = [
+        normalizedUrl,
+        `https://api.allorigins.win/raw?url=${encodeURIComponent(normalizedUrl)}`,
+        `https://r.jina.ai/${encodeURIComponent(normalizedUrl)}`
+      ];
+
+      showToast('Fetching URL...', 'info');
+      for (let i = 0; i < proxies.length; i++) {
+        try {
+          const text = await fetchWithTimeout(proxies[i]);
+          if (text && text.trim().length > 20) {
+            if (htmlArea) htmlArea.value = text.slice(0, 120000);
+            showToast(i === 0 ? 'Loaded HTML directly!' : 'Loaded page via proxy fallback!', 'success');
+            runWebsiteAudit();
+            return;
+          }
+        } catch (_) {
+          // Try next fallback
+        }
+      }
+
+      showToast('Site blocked direct & proxy fetch (CORS/auth). Paste HTML below to audit.', 'info');
+      runWebsiteAudit(normalizedUrl, true);
+    });
+
+    on('an-copy-bookmarklet', 'click', () => {
+      const bm = `javascript:void(prompt('Copy HTML:',document.documentElement.outerHTML))`;
+      const ta = document.createElement('textarea');
+      ta.value = bm;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast('Copied HTML bookmarklet! Paste it in a browser address bar on any site.', 'success');
+    });
+
+    function runWebsiteAudit(forcedUrl = '', corsBlocked = false) {
+      const findings = [];
+      let score = 40;
+
+      const urlInput = document.getElementById('an-url');
+      const htmlArea = document.getElementById('an-html');
+      const scoreEl = document.getElementById('an-score');
+      const recEl = document.getElementById('an-recommendation');
+      const listEl = document.getElementById('an-findings');
+      const targetEl = document.getElementById('an-target-label');
+
+      const targetUrl = (forcedUrl || (urlInput && urlInput.value) || '').trim();
+      const pasted = (htmlArea && htmlArea.value || '').trim();
+      let recommendation = 'Your page structure looks solid. Review your live preview and export when ready.';
+      let recAction = 'none';
+
+      if (pasted) {
+        if (targetEl) targetEl.textContent = 'Target: Pasted HTML';
+        try {
+          const doc = new DOMParser().parseFromString(pasted, 'text/html');
+          const h1s = doc.querySelectorAll('h1');
+          const imgs = doc.querySelectorAll('img');
+          const imgsNoAlt = Array.from(imgs).filter(i => !(i.getAttribute('alt') || '').trim());
+          const links = doc.querySelectorAll('a[href]');
+          const title = (doc.querySelector('title')?.textContent || '').trim();
+          const metaDesc = doc.querySelector('meta[name="description"]')?.getAttribute('content') || '';
+
+          if (title) { score += 10; findings.push(`Title found: "${title}".`); }
+          else { findings.push('Suggestion: Add a descriptive <title> tag.'); recommendation = 'Add a descriptive <title> tag to improve search indexing and browser tabs.'; recAction = 'add-title'; }
+
+          if (metaDesc.trim()) { score += 10; findings.push('Meta description found.'); }
+          else { findings.push('Suggestion: Add a <meta name="description"> tag.'); if (score < 70) { recommendation = 'Add a <meta name="description"> tag to summarize the page for search results.'; recAction = 'add-meta'; } }
+
+          if (h1s.length === 1) { score += 15; findings.push('Single <h1> heading detected (good SEO hierarchy).'); }
+          else if (h1s.length > 1) { score += 5; findings.push(`Suggestion: Found ${h1s.length} <h1> tags; prefer one primary <h1>.`); recommendation = 'Consolidate multiple <h1> tags into one main headline.'; recAction = 'fix-h1'; }
+          else { findings.push('Suggestion: Add an <h1> heading.'); recommendation = 'Add a single primary <h1> heading above the fold.'; recAction = 'add-h1'; }
+
+          if (imgs.length > 0) {
+            if (imgsNoAlt.length === 0) { score += 15; findings.push(`All ${imgs.length} images have alt text.`); }
+            else { score += 5; findings.push(`Suggestion: ${imgsNoAlt.length} of ${imgs.length} images are missing alt text.`); recommendation = `Add descriptive alt text to ${imgsNoAlt.length} image(s) for accessibility.`; recAction = 'fix-alt'; }
+          } else {
+            findings.push('Suggestion: Add visual media (<img>) to improve engagement.');
+          }
+
+          if (links.length > 0) { score += 10; findings.push(`${links.length} navigation/content links detected.`); }
+        } catch (e) {
+          findings.push('Could not parse pasted HTML. Check for malformed tags.');
+          recommendation = 'Fix malformed HTML tags and re-run the audit.';
+        }
+      } else {
+        if (targetEl) targetEl.textContent = targetUrl ? `Target: ${targetUrl} + Canvas` : 'Target: Live Canvas';
+        const types = state.blocks.map(b => b.type);
+        const canvas = document.getElementById('site-canvas');
+        const renderedImgs = canvas ? Array.from(canvas.querySelectorAll('img')) : [];
+        const brokenImgs = renderedImgs.filter(i => !(i.getAttribute('src') || '').trim());
+
+        if (!state.blocks.length) {
+          findings.push('Canvas is empty: add Navbar, Hero, and Footer blocks.');
+          recommendation = 'Add a Navbar, Hero, and Footer block from the Blocks tab to build your core page.';
+          recAction = 'add-core-blocks';
+        } else {
+          score += Math.min(15, state.blocks.length * 5);
+          findings.push(`${state.blocks.length} block(s) on canvas: ${types.join(', ')}.`);
+        }
+        if (types.includes('navbar')) { score += 10; findings.push('Navbar block detected.'); }
+        else { findings.push('Suggestion: Add a Navbar block for navigation.'); recommendation = 'Insert a Glass Animated Navbar so visitors can navigate easily.'; recAction = 'add-navbar'; }
+
+        if (types.includes('hero')) { score += 10; findings.push('Hero section detected.'); }
+        else { findings.push('Suggestion: Add a Hero section above the fold.'); recommendation = 'Add a Hero section with a clear value proposition and CTA.'; recAction = 'add-hero'; }
+
+        if (types.includes('footer')) { score += 10; findings.push('Footer block detected.'); }
+        else { findings.push('Suggestion: Add a Footer block with contact/legal info.'); if (types.includes('navbar') && types.includes('hero')) { recommendation = 'Add a Footer block with your website URL and contact email.'; recAction = 'add-footer'; } }
+
+        if (state.siteInfo.logo) { score += 10; findings.push('Company logo configured in Site Info.'); }
+        else { findings.push('Suggestion: Upload or link a Company Logo in Site Info.'); if (types.includes('navbar') && types.includes('hero') && types.includes('footer')) { recommendation = 'Upload or link your Company Logo in Site Info to strengthen brand recall.'; recAction = 'open-site-info'; } }
+
+        if (state.siteInfo.website && /^https:\/\//i.test(state.siteInfo.website)) {
+          score += 5;
+          findings.push(`HTTPS website configured (${state.siteInfo.website}).`);
+        } else {
+          findings.push('Suggestion: Use an HTTPS URL for your Company Website.');
+        }
+
+        if (brokenImgs.length > 0) {
+          findings.push(`Warning: ${brokenImgs.length} image(s) have an empty src.`);
+          recommendation = 'Replace or remove images with empty src attributes before publishing.';
+        }
+
+        if (targetUrl) {
+          const isHttps = /^https:\/\//i.test(targetUrl);
+          findings.push(isHttps ? `URL check: ${targetUrl} uses HTTPS.` : `URL suggestion: Switch ${targetUrl} to HTTPS.`);
+          if (corsBlocked) {
+            findings.push('Note: External sites often block browser fetches (CORS). Paste that page’s HTML above for a full SEO/heading/alt audit.');
+          }
+        }
+      }
+
+      const finalScore = Math.max(0, Math.min(100, score));
+      if (scoreEl) scoreEl.textContent = `${finalScore} / 100`;
+      if (recEl) recEl.innerHTML = `<strong>Recommendation:</strong> ${recommendation}`;
+      if (listEl) listEl.innerHTML = findings.map(f => `<li>${f}</li>`).join('');
+      state.lastAudit = { finalScore, recommendation, recAction };
+      return { finalScore, recommendation, recAction };
+    }
+
+    function loadHtmlIntoPreview(rawHtml) {
+      const cleaned = (rawHtml || '').trim();
+      if (!cleaned) {
+        showToast('Paste or load HTML first.', 'info');
+        return;
+      }
+      pushHistory();
+      const doc = new DOMParser().parseFromString(cleaned, 'text/html');
+      const bodyHtml = doc.body && doc.body.innerHTML.trim() ? doc.body.innerHTML : cleaned;
+      const titleText = (doc.querySelector('title')?.textContent || '').trim();
+      if (titleText) state.siteInfo.company = titleText.slice(0, 60);
+
+      state.blocks = [
+        {
+          id: uid('imported'),
+          type: 'custom',
+          data: {
+            title: titleText || 'Imported Website',
+            customHtml: `<section class="sc-imported-site" style="padding:24px;background:var(--sc-bg);color:var(--sc-text);">${bodyHtml}</section>`
+          }
+        }
+      ];
+      state.selectedBlockId = state.blocks[0].id;
+      renderCanvas();
+      navigateToPreview();
+      showToast('Loaded HTML into Preview! You can now apply recommendations or edit.', 'success');
+    }
+
+    function applyAuditRecommendation() {
+      const audit = state.lastAudit || runWebsiteAudit();
+      const htmlArea = document.getElementById('an-html');
+      const pasted = (htmlArea && htmlArea.value || '').trim();
+
+      if (pasted) {
+        const doc = new DOMParser().parseFromString(pasted, 'text/html');
+        const company = state.siteInfo.company || 'SiteCraft';
+        const tagline = state.siteInfo.tagline || 'Build modern websites in minutes, not weeks.';
+
+        if (!doc.querySelector('title')) {
+          const t = doc.createElement('title');
+          t.textContent = `${company} — ${tagline}`;
+          doc.head.appendChild(t);
+        }
+        if (!doc.querySelector('meta[name="description"]')) {
+          const m = doc.createElement('meta');
+          m.setAttribute('name', 'description');
+          m.setAttribute('content', tagline);
+          doc.head.appendChild(m);
+        }
+        const h1s = doc.querySelectorAll('h1');
+        if (h1s.length === 0) {
+          const h1 = doc.createElement('h1');
+          h1.textContent = tagline;
+          doc.body.prepend(h1);
+        } else if (h1s.length > 1) {
+          Array.from(h1s).slice(1).forEach(extra => {
+            const h2 = doc.createElement('h2');
+            h2.innerHTML = extra.innerHTML;
+            extra.replaceWith(h2);
+          });
+        }
+        doc.querySelectorAll('img').forEach((img, idx) => {
+          if (!(img.getAttribute('alt') || '').trim()) {
+            img.setAttribute('alt', `${company} visual ${idx + 1}`);
+          }
+        });
+
+        const updatedHtml = `<!DOCTYPE html>\n<html lang="en">\n<head>\n${doc.head.innerHTML}\n</head>\n<body>\n${doc.body.innerHTML}\n</body>\n</html>`;
+        htmlArea.value = updatedHtml;
+        loadHtmlIntoPreview(updatedHtml);
+        runWebsiteAudit();
+        showToast('Applied SEO, heading & alt-text recommendations to HTML and Preview!', 'success');
+        return;
+      }
+
+      pushHistory();
+      const types = state.blocks.map(b => b.type);
+      if (!types.includes('navbar')) state.blocks.unshift({ id: uid('navbar'), type: 'navbar', data: {} });
+      if (!types.includes('hero')) {
+        const navIdx = state.blocks.findIndex(b => b.type === 'navbar');
+        state.blocks.splice(navIdx + 1, 0, { id: uid('hero'), type: 'hero', data: {} });
+      }
+      if (!types.includes('footer')) state.blocks.push({ id: uid('footer'), type: 'footer', data: {} });
+
+      if (state.siteInfo.website && !/^https:\/\//i.test(state.siteInfo.website)) {
+        state.siteInfo.website = 'https://' + state.siteInfo.website.replace(/^http:\/\//i, '');
+      }
+
+      renderCanvas();
+      runWebsiteAudit();
+      navigateToPreview();
+      showToast('Applied canvas recommendations & navigated to Preview!', 'success');
+    }
+
+    on('an-load-preview', 'click', () => {
+      const htmlArea = document.getElementById('an-html');
+      loadHtmlIntoPreview(htmlArea ? htmlArea.value : '');
+    });
+    on('an-apply-rec', 'click', applyAuditRecommendation);
+
+    function navigateToPreview() {
+      if (document.body.classList.contains('preview-mode')) {
+        document.body.classList.remove('preview-mode');
+        const lbl = document.getElementById('live-preview-label');
+        if (lbl) lbl.textContent = 'Live Preview';
+      }
+      if (anModal) {
+        anModal.classList.add('hidden');
+        anModal.classList.remove('flex');
+      }
+      const viewport = document.getElementById('preview-viewport');
+      const canvas = document.getElementById('site-canvas');
+      if (viewport) viewport.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (canvas && canvas.parentElement) canvas.parentElement.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function loadHtmlIntoPreview(rawHtml) {
+      const cleaned = (rawHtml || '').trim();
+      if (!cleaned) {
+        showToast('Paste or load HTML first.', 'info');
+        const recEl = document.getElementById('an-recommendation');
+        if (recEl) recEl.innerHTML = '<strong>Notice:</strong> Paste or load HTML into the box above before clicking <em>Load HTML to Preview</em>.';
+        return;
+      }
+      pushHistory();
+      const doc = new DOMParser().parseFromString(cleaned, 'text/html');
+      const stylesHtml = Array.from(doc.querySelectorAll('style'))
+        .map(s => `<style>${s.textContent || ''}</style>`)
+        .join('\n');
+      const bodyHtml = doc.body && doc.body.innerHTML.trim() ? doc.body.innerHTML : cleaned;
+      const titleText = (doc.querySelector('title')?.textContent || '').trim();
+      if (titleText) state.siteInfo.company = titleText.slice(0, 60);
+
+      state.blocks = [
+        {
+          id: uid('imported'),
+          type: 'custom',
+          data: {
+            title: titleText || 'Imported Website',
+            customHtml: `${stylesHtml}<section class="sc-imported-site" style="padding:24px;background:var(--sc-bg);color:var(--sc-text);">${bodyHtml}</section>`
+          }
+        }
+      ];
+      state.selectedBlockId = state.blocks[0].id;
+      renderCanvas();
+      navigateToPreview();
+      showToast('Loaded HTML into Preview! You can now apply recommendations or edit.', 'success');
+    }
+    on('an-run', 'click', () => {
+      const { finalScore, recommendation } = runWebsiteAudit();
+      const htmlArea = document.getElementById('an-html');
+      const hasPastedHtml = Boolean(htmlArea && htmlArea.value.trim());
+      showToast(`Audit complete (${finalScore}/100) — ${recommendation}`, 'success');
+      if (!hasPastedHtml) {
+        setTimeout(navigateToPreview, 900);
+      } else {
+        const recEl = document.getElementById('an-recommendation');
+        if (recEl) {
+          recEl.innerHTML = `<strong>Recommendation:</strong> ${recommendation} <span class="text-cyan-300">(Click <strong>Load HTML to Preview</strong> or <strong>Apply Recommendation</strong> to open it on the canvas.)</span>`;
+        }
+      }
     });
 
     // Block Editor Modal
@@ -1712,10 +2050,6 @@
       editingId = null;
       beTempRoot = null;
       beContentModified = false;
-    };
-    const on = (id, ev, fn) => {
-      const el = document.getElementById(id);
-      if (el) el.addEventListener(ev, fn);
     };
     on('be-close', 'click', closeBe);
     on('be-cancel', 'click', closeBe);
