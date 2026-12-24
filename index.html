@@ -681,6 +681,16 @@
                   <div class="text-[10px] text-slate-400">Add news, attach files &amp; preview</div>
                 </div>
               </button>
+
+              <button data-add="rsvp" class="add-block-btn flex items-center gap-3 p-3 rounded-xl bg-slate-950/80 hover:bg-slate-800 border border-slate-800 hover:border-emerald-500/60 transition-all text-left group" draggable="true">
+                <span class="w-9 h-9 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+                </span>
+                <div>
+                  <div class="text-xs font-semibold text-white">RSVP &amp; Event Sign Up</div>
+                  <div class="text-[10px] text-slate-400">Guest attendance, party size &amp; list</div>
+                </div>
+              </button>
             </div>
           </div>
         </div>
@@ -1897,6 +1907,81 @@
           </section>`;
       }
 
+      if (type === 'rsvp') {
+        const company = state.siteInfo.company || 'SiteCraft';
+        if (!data.guests) {
+          data.guests = [
+            { id: 'g1', name: 'Elena Rostova', status: 'Attending', guests: 2, notes: 'Vegetarian' },
+            { id: 'g2', name: 'Marcus Chen', status: 'Attending', guests: 1, notes: '' }
+          ];
+        }
+        const totalAttending = data.guests
+          .filter(g => g.status === 'Attending')
+          .reduce((sum, g) => sum + (Number(g.guests) || 1), 0);
+        const heading = data.title || `${company} Event RSVP`;
+
+        return `
+          <section style="padding:52px 28px;background:var(--sc-bg);border-top:${border};border-bottom:${border};">
+            <div style="max-width:960px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:24px;align-items:start;">
+              <form class="sc-rsvp-form" data-block-id="${id}" style="background:var(--sc-surface);border:${border};border-radius:${r};padding:28px;display:flex;flex-direction:column;gap:12px;">
+                <div>
+                  <span style="display:inline-block;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700;background:var(--sc-surface-2);color:var(--sc-primary);margin-bottom:8px;">EVENT SIGN UP</span>
+                  <h2 style="font-size:24px;font-weight:800;margin:0 0 4px 0;" contenteditable="true">${heading}</h2>
+                  <p style="font-size:13.5px;color:var(--sc-muted);margin:0;" contenteditable="true">Reserve your spot and let us know if you're bringing guests.</p>
+                </div>
+                <div>
+                  <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Full Name</label>
+                  <input type="text" name="name" required placeholder="Alex Mercer" style="width:100%;padding:10px 12px;border-radius:calc(${r} * 0.65);border:${border};background:var(--sc-bg);color:var(--sc-text);font-size:13.5px;" />
+                </div>
+                <div>
+                  <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Email Address</label>
+                  <input type="email" name="email" required placeholder="alex@company.com" style="width:100%;padding:10px 12px;border-radius:calc(${r} * 0.65);border:${border};background:var(--sc-bg);color:var(--sc-text);font-size:13.5px;" />
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                  <div>
+                    <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Attendance</label>
+                    <select name="status" style="width:100%;padding:10px 12px;border-radius:calc(${r} * 0.65);border:${border};background:var(--sc-bg);color:var(--sc-text);font-size:13.5px;">
+                      <option value="Attending">Attending</option>
+                      <option value="Maybe">Maybe</option>
+                      <option value="Declined">Can't Make It</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Guests (incl. you)</label>
+                    <input type="number" name="guests" min="1" max="10" value="1" style="width:100%;padding:10px 12px;border-radius:calc(${r} * 0.65);border:${border};background:var(--sc-bg);color:var(--sc-text);font-size:13.5px;" />
+                  </div>
+                </div>
+                <div>
+                  <label style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Dietary / Notes (optional)</label>
+                  <input type="text" name="notes" placeholder="Allergies, seating preference..." style="width:100%;padding:10px 12px;border-radius:calc(${r} * 0.65);border:${border};background:var(--sc-bg);color:var(--sc-text);font-size:13.5px;" />
+                </div>
+                <button type="submit" style="margin-top:4px;width:100%;padding:11px 18px;border:none;border-radius:calc(${r} * 0.65);background:var(--sc-primary);color:#fff;font-size:14px;font-weight:700;cursor:pointer;">Confirm RSVP</button>
+              </form>
+
+              <div style="background:var(--sc-surface);border:${border};border-radius:${r};padding:24px;display:flex;flex-direction:column;gap:14px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+                  <div>
+                    <h3 style="font-size:17px;font-weight:800;margin:0;" contenteditable="true">Guest List</h3>
+                    <div style="font-size:12px;color:var(--sc-muted);">${data.guests.length} responses</div>
+                  </div>
+                  <span style="padding:5px 12px;border-radius:999px;font-size:12px;font-weight:800;background:var(--sc-surface-2);color:var(--sc-primary);">${totalAttending} Attending</span>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:8px;">
+                  ${data.guests.map(g => `
+                    <div style="background:var(--sc-bg);border:${border};border-radius:calc(${r} * 0.65);padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+                      <div style="min-width:0;">
+                        <div style="font-size:13.5px;font-weight:700;">${g.name} <span style="font-size:11.5px;font-weight:600;color:var(--sc-muted);">(${g.guests || 1})</span></div>
+                        <div style="font-size:11.5px;color:var(--sc-muted);">${g.status}${g.notes ? ' · ' + g.notes : ''}</div>
+                      </div>
+                      <button type="button" class="sc-rsvp-del" data-block-id="${id}" data-guest-id="${g.id}" style="background:transparent;border:none;color:#f43f5e;font-size:13px;font-weight:700;cursor:pointer;padding:4px 6px;" title="Remove RSVP">✕</button>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          </section>`;
+      }
+
       return '';
     }
 
@@ -2232,6 +2317,36 @@
           const item = blk && blk.data && blk.data.items ? blk.data.items.find(it => it.id === btn.dataset.itemId) : null;
           if (!item || !item.fileData) return;
           openFilePreview(item.fileName, item.fileType, item.fileData);
+        });
+      });
+
+      canvas.querySelectorAll('.sc-rsvp-form').forEach(form => {
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const blk = state.blocks.find(b => b.id === form.dataset.blockId);
+          if (!blk) return;
+          const name = form.querySelector('[name="name"]').value.trim();
+          const status = form.querySelector('[name="status"]').value;
+          const guests = Number(form.querySelector('[name="guests"]').value) || 1;
+          const notes = form.querySelector('[name="notes"]').value.trim();
+          if (!name) return;
+          pushHistory();
+          blk.data = blk.data || {};
+          blk.data.guests = blk.data.guests || [];
+          blk.data.guests.unshift({ id: uid('rsvp'), name, status, guests, notes });
+          renderCanvas();
+          showToast(`RSVP saved for ${name}!`, 'success');
+        });
+      });
+
+      canvas.querySelectorAll('.sc-rsvp-del').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const blk = state.blocks.find(b => b.id === btn.dataset.blockId);
+          if (!blk || !blk.data || !blk.data.guests) return;
+          pushHistory();
+          blk.data.guests = blk.data.guests.filter(g => g.id !== btn.dataset.guestId);
+          renderCanvas();
+          showToast('RSVP removed');
         });
       });
 
