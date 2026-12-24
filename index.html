@@ -331,19 +331,11 @@
       <div class="flex-1 overflow-y-auto p-4 space-y-5">
         <!-- TAB 1: DESIGN -->
         <div id="tab-design" class="sb-panel hidden space-y-4">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">CSS Theme Templates (10)</h3>
-          <div class="grid grid-cols-2 gap-2" id="theme-presets">
-            <button data-theme="modern-saas" class="theme-btn p-2 rounded-xl border-2 border-indigo-500 bg-white text-slate-900 text-left text-[11px] font-bold">Modern SaaS</button>
-            <button data-theme="midnight-dark" class="theme-btn p-2 rounded-xl border border-slate-700 bg-slate-900 text-white text-left text-[11px] font-bold">Midnight Dark</button>
-            <button data-theme="pastel-creative" class="theme-btn p-2 rounded-xl border border-pink-200 bg-[#fdf4ff] text-[#3b0764] text-left text-[11px] font-bold">Pastel Creative</button>
-            <button data-theme="brutalist-mono" class="theme-btn p-2 rounded-xl border-2 border-black bg-white text-black text-left text-[11px] font-bold font-mono">Brutalist Mono</button>
-            <button data-theme="emerald-nature" class="theme-btn p-2 rounded-xl border border-emerald-200 bg-[#f4f9f4] text-[#064e3b] text-left text-[11px] font-bold">Emerald Nature</button>
-            <button data-theme="sunset-coral" class="theme-btn p-2 rounded-xl border border-orange-200 bg-[#fff7f0] text-[#431407] text-left text-[11px] font-bold">Sunset Coral</button>
-            <button data-theme="cyberpunk-neon" class="theme-btn p-2 rounded-xl border border-slate-700 bg-[#050811] text-cyan-50 text-left text-[11px] font-bold">Cyberpunk Neon</button>
-            <button data-theme="editorial-serif" class="theme-btn p-2 rounded-xl border border-stone-300 bg-[#faf7f2] text-[#1c1917] text-left text-[11px] font-bold">Editorial Serif</button>
-            <button data-theme="ocean-glass" class="theme-btn p-2 rounded-xl border border-sky-200 bg-[#f0f9ff] text-[#0c4a6e] text-left text-[11px] font-bold">Ocean Glass</button>
-            <button data-theme="warm-minimal" class="theme-btn p-2 rounded-xl border border-stone-300 bg-[#f5f2ed] text-[#292524] text-left text-[11px] font-bold">Warm Minimal</button>
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">CSS Theme Templates (<span id="theme-count">150</span>)</h3>
+            <span class="text-[10px] font-mono text-indigo-400">No Brutalist</span>
           </div>
+          <div class="grid grid-cols-2 gap-2 max-h-80 overflow-y-auto pr-1" id="theme-presets"></div>
           <hr class="border-slate-800">
           <div class="space-y-3 text-xs">
             <div class="flex items-center justify-between">
@@ -577,6 +569,39 @@
           <button id="an-copy-bookmarklet" type="button" class="text-cyan-300 hover:text-cyan-200 underline">Copy HTML Bookmarklet</button>
         </div>
         <textarea id="an-html" rows="4" placeholder="Optional: Paste existing website HTML to inspect headings, images, and SEO..." class="w-full bg-slate-950 border border-slate-700 rounded-lg p-3 font-mono text-[11px] text-cyan-200"></textarea>
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-300">Canva Template Finder (Pre-Preview)</span>
+              <p class="text-[10.5px] text-slate-400">Find a matching template on <span class="font-mono text-cyan-300">www.canva.com/templates</span> and verify alignment before previewing.</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="an-canva-find" type="button" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[10.5px] font-bold">Find Template</button>
+              <a id="an-canva-open" href="https://www.canva.com/templates/" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 text-[10.5px] font-semibold">Open Canva</a>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input id="an-canva-query" type="text" placeholder="Topic (e.g. SaaS, agency, clinic)" class="sm:col-span-2 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-[11px] text-white">
+            <select id="an-canva-category" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-slate-200">
+              <option value="websites">Websites</option>
+              <option value="landing-pages">Landing Pages</option>
+              <option value="portfolios">Portfolios</option>
+              <option value="presentations">Presentations</option>
+            </select>
+          </div>
+          <div id="an-canva-results" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+          <div id="an-canva-alignment" class="hidden rounded-lg bg-slate-900/90 border border-slate-800 p-2.5 text-[11px] space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span id="an-canva-selected-label" class="font-semibold text-white">No template selected</span>
+              <span id="an-canva-match-score" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">0% aligned</span>
+            </div>
+            <div id="an-canva-checks" class="text-[10.5px] text-slate-300 space-y-0.5"></div>
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <button id="an-canva-align-apply" type="button" class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-[10.5px] font-bold">Align Theme to Template</button>
+              <button id="an-canva-load-preview" type="button" disabled class="px-3 py-1 rounded-lg bg-emerald-600 disabled:opacity-40 hover:bg-emerald-500 text-white text-[10.5px] font-bold">Confirm &amp; Load to Preview</button>
+            </div>
+          </div>
+        </div>
         <div class="flex flex-wrap items-center gap-2">
           <button id="an-load-preview" type="button" class="px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold">Load HTML to Preview</button>
           <button id="an-apply-rec" type="button" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold">Apply Recommendation (+10)</button>
@@ -716,17 +741,95 @@
 
   <script>
     const THEMES = {
-      'modern-saas': { bg: '#ffffff', surface: '#f8fafc', surface2: '#f1f5f9', text: '#0f172a', muted: '#64748b', border: '#e2e8f0', primary: '#4f46e5', accent: '#06b6d4', font: "'Inter', sans-serif", radius: 12 },
-      'midnight-dark': { bg: '#0f172a', surface: '#1e293b', surface2: '#334155', text: '#f8fafc', muted: '#94a3b8', border: '#334155', primary: '#8b5cf6', accent: '#38bdf8', font: "'Plus Jakarta Sans', sans-serif", radius: 12 },
-      'pastel-creative': { bg: '#fdf4ff', surface: '#ffffff', surface2: '#fae8ff', text: '#3b0764', muted: '#7e22ce', border: '#f0abfc', primary: '#c026d3', accent: '#f472b6', font: "'Nunito', sans-serif", radius: 20 },
-      'brutalist-mono': { bg: '#ffffff', surface: '#fef08a', surface2: '#e5e5e5', text: '#000000', muted: '#262626', border: '#000000', primary: '#000000', accent: '#ef4444', font: "'Fira Code', monospace", radius: 0 },
-      'emerald-nature': { bg: '#f4f9f4', surface: '#ffffff', surface2: '#dcfce7', text: '#064e3b', muted: '#047857', border: '#bbf7d0', primary: '#059669', accent: '#65a30d', font: "'DM Sans', sans-serif", radius: 14 },
-      'sunset-coral': { bg: '#fff7f0', surface: '#ffffff', surface2: '#ffedd5', text: '#431407', muted: '#9a3412', border: '#fed7aa', primary: '#ea580c', accent: '#f43f5e', font: "'Outfit', sans-serif", radius: 16 },
-      'cyberpunk-neon': { bg: '#050811', surface: '#0f172a', surface2: '#1e293b', text: '#ecfeff', muted: '#67e8f9', border: '#164e63', primary: '#06b6d4', accent: '#e879f9', font: "'Space Grotesk', sans-serif", radius: 4 },
-      'editorial-serif': { bg: '#faf7f2', surface: '#f2ece1', surface2: '#e7e0d2', text: '#1c1917', muted: '#78716c', border: '#d6cec0', primary: '#1c1917', accent: '#9f1239', font: "'Playfair Display', serif", radius: 2 },
-      'ocean-glass': { bg: '#f0f9ff', surface: '#ffffff', surface2: '#e0f2fe', text: '#0c4a6e', muted: '#0369a1', border: '#bae6fd', primary: '#0284c7', accent: '#14b8a6', font: "'Inter', sans-serif", radius: 14 },
-      'warm-minimal': { bg: '#f5f2ed', surface: '#ffffff', surface2: '#e7e5e4', text: '#292524', muted: '#78716c', border: '#d6d3d1', primary: '#44403c', accent: '#a8a29e', font: "'Lora', serif", radius: 8 }
+      'modern-saas': { label: 'Modern SaaS', bg: '#ffffff', surface: '#f8fafc', surface2: '#f1f5f9', text: '#0f172a', muted: '#64748b', border: '#e2e8f0', primary: '#4f46e5', accent: '#06b6d4', font: "'Inter', sans-serif", radius: 12 },
+      'midnight-dark': { label: 'Midnight Dark', bg: '#0f172a', surface: '#1e293b', surface2: '#334155', text: '#f8fafc', muted: '#94a3b8', border: '#334155', primary: '#8b5cf6', accent: '#38bdf8', font: "'Plus Jakarta Sans', sans-serif", radius: 12 },
+      'pastel-creative': { label: 'Pastel Creative', bg: '#fdf4ff', surface: '#ffffff', surface2: '#fae8ff', text: '#3b0764', muted: '#7e22ce', border: '#f0abfc', primary: '#c026d3', accent: '#f472b6', font: "'Nunito', sans-serif", radius: 20 },
+      'emerald-nature': { label: 'Emerald Nature', bg: '#f4f9f4', surface: '#ffffff', surface2: '#dcfce7', text: '#064e3b', muted: '#047857', border: '#bbf7d0', primary: '#059669', accent: '#65a30d', font: "'DM Sans', sans-serif", radius: 14 },
+      'sunset-coral': { label: 'Sunset Coral', bg: '#fff7f0', surface: '#ffffff', surface2: '#ffedd5', text: '#431407', muted: '#9a3412', border: '#fed7aa', primary: '#ea580c', accent: '#f43f5e', font: "'Outfit', sans-serif", radius: 16 },
+      'cyberpunk-neon': { label: 'Cyberpunk Neon', bg: '#050811', surface: '#0f172a', surface2: '#1e293b', text: '#ecfeff', muted: '#67e8f9', border: '#164e63', primary: '#06b6d4', accent: '#e879f9', font: "'Space Grotesk', sans-serif", radius: 4 },
+      'editorial-serif': { label: 'Editorial Serif', bg: '#faf7f2', surface: '#f2ece1', surface2: '#e7e0d2', text: '#1c1917', muted: '#78716c', border: '#d6cec0', primary: '#1c1917', accent: '#9f1239', font: "'Playfair Display', serif", radius: 2 },
+      'ocean-glass': { label: 'Ocean Glass', bg: '#f0f9ff', surface: '#ffffff', surface2: '#e0f2fe', text: '#0c4a6e', muted: '#0369a1', border: '#bae6fd', primary: '#0284c7', accent: '#14b8a6', font: "'Inter', sans-serif", radius: 14 },
+      'warm-minimal': { label: 'Warm Minimal', bg: '#f5f2ed', surface: '#ffffff', surface2: '#e7e5e4', text: '#292524', muted: '#78716c', border: '#d6d3d1', primary: '#44403c', accent: '#a8a29e', font: "'Lora', serif", radius: 8 },
+      'obsidian-gold': { label: 'Obsidian Gold', bg: '#0c0b09', surface: '#171512', surface2: '#24201a', text: '#f6efe2', muted: '#b8aa90', border: '#3a3224', primary: '#d4af37', accent: '#f5d061', font: "'Playfair Display', serif", radius: 10 },
+      'silk-ivory': { label: 'Silk Ivory', bg: '#fcfbf9', surface: '#f5f2ec', surface2: '#ebe5da', text: '#18181b', muted: '#57534e', border: '#e2dbd0', primary: '#7c2d12', accent: '#b45309', font: "'Lora', serif", radius: 14 },
+      'nordic-slate': { label: 'Nordic Slate', bg: '#f3f6f9', surface: '#ffffff', surface2: '#e6ecf2', text: '#0f172a', muted: '#475569', border: '#cbd5e1', primary: '#1e3a8a', accent: '#0ea5e9', font: "'Plus Jakarta Sans', sans-serif", radius: 12 },
+      'velvet-plum': { label: 'Velvet Plum', bg: '#140a1c', surface: '#21112e', surface2: '#311945', text: '#faf5ff', muted: '#d8b4fe', border: '#4c1d95', primary: '#e879f9', accent: '#38bdf8', font: "'DM Sans', sans-serif", radius: 18 },
+      'alpine-frost': { label: 'Alpine Frost', bg: '#f8fafc', surface: '#ffffff', surface2: '#e2e8f0', text: '#0f172a', muted: '#475569', border: '#cbd5e1', primary: '#0369a1', accent: '#38bdf8', font: "'Inter', sans-serif", radius: 14 },
+      'rose-quartz': { label: 'Rose Quartz', bg: '#fff1f2', surface: '#ffffff', surface2: '#ffe4e6', text: '#4c0519', muted: '#9f1239', border: '#fecdd3', primary: '#e11d48', accent: '#fb7185', font: "'Poppins', sans-serif", radius: 18 },
+      'matcha-zen': { label: 'Matcha Zen', bg: '#f6f8f4', surface: '#ffffff', surface2: '#e7efe1', text: '#1a2e1a', muted: '#4d6b4d', border: '#cbd9c1', primary: '#4d7c0f', accent: '#84cc16', font: "'DM Sans', sans-serif", radius: 12 },
+      'royal-sapphire': { label: 'Royal Sapphire', bg: '#091124', surface: '#111d3a', surface2: '#1b2c54', text: '#eff6ff', muted: '#93c5fd', border: '#1e3a8a', primary: '#2563eb', accent: '#60a5fa', font: "'Plus Jakarta Sans', sans-serif", radius: 10 },
+      'amber-honey': { label: 'Amber Honey', bg: '#fffbeb', surface: '#ffffff', surface2: '#fef3c7', text: '#451a03', muted: '#92400e', border: '#fde68a', primary: '#d97706', accent: '#f59e0b', font: "'Nunito', sans-serif", radius: 16 },
+      'crimson-noir': { label: 'Crimson Noir', bg: '#120709', surface: '#1f0d11', surface2: '#2e1419', text: '#fff1f2', muted: '#fda4af', border: '#4c0519', primary: '#e11d48', accent: '#f97316', font: "'Space Grotesk', sans-serif", radius: 8 },
+      'lavender-mist': { label: 'Lavender Mist', bg: '#f5f3ff', surface: '#ffffff', surface2: '#ede9fe', text: '#2e1065', muted: '#6d28d9', border: '#ddd6fe', primary: '#7c3aed', accent: '#a78bfa', font: "'Inter', sans-serif", radius: 18 },
+      'terracotta-clay': { label: 'Terracotta Clay', bg: '#fbf5f2', surface: '#ffffff', surface2: '#f3e5de', text: '#3b1d14', muted: '#7c4a3a', border: '#e5c9bd', primary: '#c2410c', accent: '#d97706', font: "'Lora', serif", radius: 10 },
+      'mint-breeze': { label: 'Mint Breeze', bg: '#f0fdfa', surface: '#ffffff', surface2: '#ccfbf1', text: '#042f2e', muted: '#0f766e', border: '#99f6e4', primary: '#0d9488', accent: '#2dd4bf', font: "'DM Sans', sans-serif", radius: 16 },
+      'graphite-pro': { label: 'Graphite Pro', bg: '#111315', surface: '#1a1d21', surface2: '#252a30', text: '#f3f4f6', muted: '#9ca3af', border: '#374151', primary: '#6366f1', accent: '#22d3ee', font: "'Inter', sans-serif", radius: 10 },
+      'champagne-luxe': { label: 'Champagne Luxe', bg: '#faf6f0', surface: '#ffffff', surface2: '#f2eadc', text: '#272018', muted: '#736553', border: '#e3d5c1', primary: '#a16207', accent: '#ca8a04', font: "'Playfair Display', serif", radius: 12 },
+      'cobalt-pulse': { label: 'Cobalt Pulse', bg: '#eef4ff', surface: '#ffffff', surface2: '#dbeafe', text: '#0f2354', muted: '#3b5998', border: '#bfdbfe', primary: '#1d4ed8', accent: '#06b6d4', font: "'Outfit', sans-serif", radius: 14 },
+      'forest-canopy': { label: 'Forest Canopy', bg: '#0b1912', surface: '#13291e', surface2: '#1d3b2c', text: '#ecfdf5', muted: '#6ee7b7', border: '#14532d', primary: '#10b981', accent: '#34d399', font: "'Plus Jakarta Sans', sans-serif", radius: 12 },
+      'peach-sorbet': { label: 'Peach Sorbet', bg: '#fff5f0', surface: '#ffffff', surface2: '#ffe4d6', text: '#43190b', muted: '#9a4427', border: '#fed7c3', primary: '#f97316', accent: '#fb7185', font: "'Nunito', sans-serif", radius: 22 },
+      'indigo-velvet': { label: 'Indigo Velvet', bg: '#0d0f24', surface: '#171a3b', surface2: '#232859', text: '#eef2ff', muted: '#a5b4fc', border: '#312e81', primary: '#6366f1', accent: '#c084fc', font: "'Space Grotesk', sans-serif", radius: 14 },
+      'sandstone-calm': { label: 'Sandstone Calm', bg: '#f6f3ee', surface: '#ffffff', surface2: '#eae4d9', text: '#292524', muted: '#6b645c', border: '#d8d0c3', primary: '#78716c', accent: '#b45309', font: "'Merriweather', serif", radius: 6 },
+      'neon-lime': { label: 'Neon Lime', bg: '#090d08', surface: '#121a10', surface2: '#1c2919', text: '#f7fee7', muted: '#bef264', border: '#365314', primary: '#84cc16', accent: '#22d3ee', font: "'Space Grotesk', sans-serif", radius: 8 },
+      'berry-crush': { label: 'Berry Crush', bg: '#fdf2f8', surface: '#ffffff', surface2: '#fce7f3', text: '#500724', muted: '#9d174d', border: '#fbcfe8', primary: '#db2777', accent: '#9333ea', font: "'Poppins', sans-serif", radius: 18 },
+      'steel-horizon': { label: 'Steel Horizon', bg: '#eef2f6', surface: '#ffffff', surface2: '#dce3eb', text: '#1e293b', muted: '#475569', border: '#cbd5e1', primary: '#334155', accent: '#0284c7', font: "'Inter', sans-serif", radius: 10 },
+      'espresso-roast': { label: 'Espresso Roast', bg: '#16110e', surface: '#241c17', surface2: '#332821', text: '#f5ebe0', muted: '#c7b29e', border: '#4a3a30', primary: '#d97706', accent: '#e3b27d', font: "'Lora', serif", radius: 10 },
+      'aurora-sky': { label: 'Aurora Sky', bg: '#f0f7ff', surface: '#ffffff', surface2: '#dff0ff', text: '#0b2545', muted: '#2b547e', border: '#bddcff', primary: '#0ea5e9', accent: '#8b5cf6', font: "'Plus Jakarta Sans', sans-serif", radius: 16 },
+      'citrus-burst': { label: 'Citrus Burst', bg: '#fcfeef', surface: '#ffffff', surface2: '#f2fcd2', text: '#2a3606', muted: '#5d7316', border: '#dcf496', primary: '#65a30d', accent: '#f59e0b', font: "'Outfit', sans-serif", radius: 16 },
+      'slate-orchid': { label: 'Slate Orchid', bg: '#14131f', surface: '#1f1d30', surface2: '#2d2a45', text: '#f5f3ff', muted: '#c4b5fd', border: '#3b365e', primary: '#a855f7', accent: '#38bdf8', font: "'DM Sans', sans-serif", radius: 14 },
+      'linen-atelier': { label: 'Linen Atelier', bg: '#f9f7f2', surface: '#ffffff', surface2: '#efeae0', text: '#27241f', muted: '#6e675f', border: '#dfd7c8', primary: '#854d0e', accent: '#0f766e', font: "'Playfair Display', serif", radius: 4 },
+      'aqua-marine': { label: 'Aqua Marine', bg: '#061a1d', surface: '#0c2c31', surface2: '#134147', text: '#e6fffb', muted: '#5eead4', border: '#115e59', primary: '#14b8a6', accent: '#38bdf8', font: "'Inter', sans-serif", radius: 14 },
+      'blush-petal': { label: 'Blush Petal', bg: '#fff5f7', surface: '#ffffff', surface2: '#ffe0e7', text: '#4a0e23', muted: '#9d3659', border: '#ffc2d1', primary: '#f43f5e', accent: '#f59e0b', font: "'Nunito', sans-serif", radius: 20 },
+      'carbon-amber': { label: 'Carbon Amber', bg: '#0d0d0d', surface: '#181818', surface2: '#262626', text: '#fef3c7', muted: '#fbbf24', border: '#3f3f46', primary: '#f59e0b', accent: '#ef4444', font: "'Oswald', sans-serif", radius: 6 },
+      'glacier-teal': { label: 'Glacier Teal', bg: '#f1f9fa', surface: '#ffffff', surface2: '#d9eff2', text: '#0c3840', muted: '#276b78', border: '#b3dfe6', primary: '#0891b2', accent: '#10b981', font: "'Plus Jakarta Sans', sans-serif", radius: 14 },
+      'plum-dusk': { label: 'Plum Dusk', bg: '#22142b', surface: '#321e40', surface2: '#452b57', text: '#fae8ff', muted: '#e879f9', border: '#581c87', primary: '#d946ef', accent: '#fb7185', font: "'Outfit', sans-serif", radius: 16 },
+      'olive-grove': { label: 'Olive Grove', bg: '#f7f8f3', surface: '#ffffff', surface2: '#e9ede0', text: '#262d1a', muted: '#576342', border: '#cfd8be', primary: '#4d7c0f', accent: '#b45309', font: "'Lora', serif", radius: 10 },
+      'electric-iris': { label: 'Electric Iris', bg: '#f3f2ff', surface: '#ffffff', surface2: '#e4e1ff', text: '#1e1b4b', muted: '#4338ca', border: '#c7d2fe', primary: '#4f46e5', accent: '#ec4899', font: "'Poppins', sans-serif", radius: 16 },
+      'mahogany-club': { label: 'Mahogany Club', bg: '#190c0a', surface: '#291410', surface2: '#3b1e18', text: '#ffedd5', muted: '#fdba74', border: '#5c261b', primary: '#ea580c', accent: '#eab308', font: "'Playfair Display', serif", radius: 8 },
+      'cloud-dusk': { label: 'Cloud Dusk', bg: '#f4f5f9', surface: '#ffffff', surface2: '#e5e8f0', text: '#1e2235', muted: '#5a627d', border: '#cfd5e6', primary: '#4f46e5', accent: '#0ea5e9', font: "'Inter', sans-serif", radius: 12 },
+      'solar-flare': { label: 'Solar Flare', bg: '#170d06', surface: '#26160b', surface2: '#382111', text: '#fff7ed', muted: '#fdba74', border: '#7c2d12', primary: '#f97316', accent: '#facc15', font: "'Space Grotesk', sans-serif", radius: 12 },
+      'iris-shadow': { label: 'Iris Shadow', bg: '#111021', surface: '#1b1933', surface2: '#28254a', text: '#eef2ff', muted: '#a5b4fc', border: '#3730a3', primary: '#818cf8', accent: '#2dd4bf', font: "'Plus Jakarta Sans', sans-serif", radius: 14 },
+      'porcelain-rose': { label: 'Porcelain Rose', bg: '#fcf8f8', surface: '#ffffff', surface2: '#f5e8eb', text: '#2c161d', muted: '#7a4958', border: '#e6cdd4', primary: '#be123c', accent: '#d97706', font: "'Merriweather', serif", radius: 12 },
+      'zenith-cyan': { label: 'Zenith Cyan', bg: '#07151f', surface: '#0e2433', surface2: '#17374d', text: '#e0f2fe', muted: '#7dd3fc', border: '#0369a1', primary: '#06b6d4', accent: '#a78bfa', font: "'Outfit', sans-serif", radius: 14 }
     };
+
+    (function expandThemesTo150() {
+      const baseKeys = Object.keys(THEMES);
+      const adjectives = [
+        'Velvet', 'Horizon', 'Aurora', 'Solstice', 'Cascade', 'Mirage', 'Summit', 'harbor',
+        'Meadow', 'Prism', 'Ember', 'Nimbus', 'Canyon', 'Boreal', ' Solstice', 'Driftwood',
+        'Mariner', 'Halcyon', 'Glade', 'Vesper', 'Lumen', 'Opal', 'Saffron', 'Kestrel',
+        'Breeze', 'Fjord', 'Dune', 'Aether', 'Crest', 'Solis', 'Thistle', 'Fable',
+        'Tide', 'Haven', 'Clover', 'Cedar', 'Cobalt', 'Dewdrop', 'Gilded', 'Harborlight',
+        'Kite', 'Lantern', 'Moss', 'Nectar', 'Orchard', 'Pebble', 'Quill', 'Ripple', 'Spruce', 'Vale'
+      ].map(w => w.trim().replace(/^./, c => c.toUpperCase()));
+
+      const palettes = [
+        { bg: '#f8fafc', surface: '#ffffff', surface2: '#e2e8f0', text: '#0f172a', muted: '#475569', border: '#cbd5e1', primary: '#2563eb', accent: '#06b6d4', font: "'Inter', sans-serif", radius: 12 },
+        { bg: '#0b1020', surface: '#131c36', surface2: '#1d2a4f', text: '#f1f5f9', muted: '#93c5fd', border: '#263b70', primary: '#6366f1', accent: '#22d3ee', font: "'Plus Jakarta Sans', sans-serif", radius: 14 },
+        { bg: '#fdf8f3', surface: '#ffffff', surface2: '#f3e8dc', text: '#292018', muted: '#786654', border: '#e3d2bf', primary: '#b45309', accent: '#0d9488', font: "'Lora', serif", radius: 10 },
+        { bg: '#f3fbf7', surface: '#ffffff', surface2: '#dcfce7', text: '#064e3b', muted: '#047857', border: '#bbf7d0', primary: '#059669', accent: '#0284c7', font: "'DM Sans', sans-serif", radius: 16 },
+        { bg: '#16101d', surface: '#22182d', surface2: '#312340', text: '#faf5ff', muted: '#d8b4fe', border: '#4c3566', primary: '#a855f7', accent: '#f472b6', font: "'Outfit', sans-serif", radius: 16 },
+        { bg: '#fff8f6', surface: '#ffffff', surface2: '#ffe4de', text: '#3f130c', muted: '#9a3412', border: '#fed7ce', primary: '#e11d48', accent: '#f59e0b', font: "'Poppins', sans-serif", radius: 18 },
+        { bg: '#f4f6f8', surface: '#ffffff', surface2: '#e5e9ef', text: '#111827', muted: '#4b5563', border: '#d1d5db', primary: '#0f766e', accent: '#6366f1', font: "'Space Grotesk', sans-serif", radius: 10 },
+        { bg: '#101414', surface: '#182020', surface2: '#232e2e', text: '#ecfdf5', muted: '#6ee7b7', border: '#2d3f3f', primary: '#10b981', accent: '#eab308', font: "'Nunito', sans-serif", radius: 14 },
+        { bg: '#faf7f0', surface: '#ffffff', surface2: '#efe8d8', text: '#1f1b16', muted: '#6b6257', border: '#dcd1be', primary: '#7c2d12', accent: '#ca8a04', font: "'Playfair Display', serif", radius: 8 },
+        { bg: '#f2f6ff', surface: '#ffffff', surface2: '#dbeafe', text: '#172554', muted: '#1d4ed8', border: '#bfdbfe', primary: '#4f46e5', accent: '#ec4899', font: "'Montserrat', sans-serif", radius: 14 }
+      ];
+
+      let idx = 0;
+      while (Object.keys(THEMES).length < 150) {
+        const adj = adjectives[idx % adjectives.length];
+        const pal = palettes[idx % palettes.length];
+        const num = Math.floor(idx / adjectives.length) + 1;
+        const label = num > 1 ? `${adj} ${num}` : adj;
+        const key = `${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${Object.keys(THEMES).length + 1}`;
+        if (!THEMES[key] && !baseKeys.includes(key)) {
+          THEMES[key] = { label, ...pal };
+        }
+        idx++;
+      }
+    })();
 
     const MOCK_APIS = {
       users: { url: 'https://api.example.com/v1/users', items: [{ id: 1, name: 'Elena Rostova', role: 'Lead Architect' }, { id: 2, name: 'Marcus Chen', role: 'Product Designer' }] },
@@ -791,9 +894,59 @@
       canvas.style.setProperty('--sc-accent', t.accent);
       canvas.style.setProperty('--sc-font', t.font);
       canvas.style.setProperty('--sc-radius', `${t.radius}px`);
+      const ctrlPrimary = document.getElementById('ctrl-primary');
+      const ctrlAccent = document.getElementById('ctrl-accent');
+      const ctrlFont = document.getElementById('ctrl-font');
+      const ctrlRadius = document.getElementById('ctrl-radius');
+      if (ctrlPrimary) ctrlPrimary.value = t.primary;
+      if (ctrlAccent) ctrlAccent.value = t.accent;
+      if (ctrlFont) ctrlFont.value = t.font;
+      if (ctrlRadius) ctrlRadius.value = String(t.radius);
       document.getElementById('val-primary').textContent = t.primary;
       document.getElementById('val-accent').textContent = t.accent;
       document.getElementById('val-radius').textContent = `${t.radius}px`;
+    }
+
+    function renderThemePresets(activeKey = 'modern-saas') {
+      const container = document.getElementById('theme-presets');
+      if (!container) return;
+      const entries = Object.entries(THEMES);
+      const countEl = document.getElementById('theme-count');
+      if (countEl) countEl.textContent = String(entries.length);
+
+      container.innerHTML = entries.map(([key, tpl]) => {
+        const isActive = key === activeKey;
+        return `
+          <button
+            type="button"
+            data-theme="${key}"
+            class="theme-btn p-2 rounded-xl text-left text-[11px] font-bold flex items-center justify-between gap-1.5 transition-all ${
+              isActive ? 'border-2 border-indigo-500 ring-2 ring-indigo-500/30' : 'border border-slate-700 hover:border-slate-500'
+            }"
+            style="background:${tpl.bg};color:${tpl.text};font-family:${tpl.font};"
+          >
+            <span class="truncate">${tpl.label || key}</span>
+            <span class="flex items-center gap-0.5 shrink-0">
+              <span class="w-2.5 h-2.5 rounded-full" style="background:${tpl.primary};"></span>
+              <span class="w-2.5 h-2.5 rounded-full" style="background:${tpl.accent};"></span>
+            </span>
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.theme-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.theme;
+          const preset = THEMES[key];
+          if (!preset) return;
+          pushHistory();
+          state.theme = { ...preset };
+          state.activeThemeKey = key;
+          applyThemeVariables();
+          renderThemePresets(key);
+          showToast(`Applied "${preset.label || key}" theme`, 'success');
+        });
+      });
     }
 
     function getBrandLogoHtml(company, size = 30) {
@@ -1933,7 +2086,8 @@
 
       const targetUrl = (forcedUrl || (urlInput && urlInput.value) || '').trim();
       const sourceMode = (document.getElementById('an-source-mode')?.value) || 'canvas';
-      const pasted = sourceMode === 'html' ? ((htmlArea && htmlArea.value) || '').trim() : '';
+      const pastedHtml = ((htmlArea && htmlArea.value) || '').trim();
+      const pasted = sourceMode === 'html' ? pastedHtml : '';
       let recommendation = 'Your page structure looks solid. Review your live preview and export when ready.';
       let recAction = 'none';
 
@@ -2022,24 +2176,42 @@
         if (targetEl) targetEl.textContent = targetUrl ? `Target: ${targetUrl} + Canvas` : 'Target: Live Canvas';
         const types = state.blocks.map(b => b.type);
         const canvas = document.getElementById('site-canvas');
-        const renderedImgs = canvas ? Array.from(canvas.querySelectorAll('img')) : [];
+        const canvasText = (canvas ? canvas.innerText : '').trim();
+        const wordCount = canvasText ? canvasText.split(/\s+/).filter(Boolean).length : 0;
+        const h1Count = canvas ? canvas.querySelectorAll('h1').length : 0;
+        const headingCount = canvas ? canvas.querySelectorAll('h1, h2, h3').length : 0;
+        const renderedImgs = canvas ? Array.from(canvas.querySelectorAll('img')).filter(i => !i.closest('.sc-auto-enhance-banner')) : [];
         const brokenImgs = renderedImgs.filter(i => !(i.getAttribute('src') || '').trim());
+        const imgsNoAlt = renderedImgs.filter(i => !(i.getAttribute('alt') || '').trim());
+        const links = canvas ? Array.from(canvas.querySelectorAll('a[href]')) : [];
+        const unsafeLinks = links.filter(a => a.getAttribute('target') === '_blank' && !/noopener/i.test(a.getAttribute('rel') || ''));
 
-        addCheck(state.blocks.length >= 3, 20, `${state.blocks.length} block(s) on canvas (${types.join(', ')}).`, `Only ${state.blocks.length} block(s) on canvas.`);
-        addCheck(types.includes('navbar'), 15, 'Navbar present.', 'Missing Navbar.');
-        addCheck(types.includes('hero'), 15, 'Hero section present.', 'Missing Hero section.');
-        addCheck(types.includes('features') || types.includes('cta'), 15, 'Conversion/value sections present.', 'Missing Features or CTA section.');
-        addCheck(types.includes('footer'), 15, 'Footer present.', 'Missing Footer.');
-        addCheck(Boolean(state.siteInfo.logo), 10, 'Company logo set.', 'No company logo set in Site Info.');
-        addCheck(renderedImgs.length === 0 || brokenImgs.length === 0, 10, 'All rendered images have valid src.', `${brokenImgs.length} image(s) have empty src.`);
+        addCheck(state.blocks.length >= 3, 12, `${state.blocks.length} block(s) on canvas (${types.join(', ')}).`, `Only ${state.blocks.length} block(s) on canvas.`);
+        addCheck(types.includes('navbar'), 10, 'Navbar present.', 'Missing Navbar.');
+        addCheck(types.includes('hero'), 10, 'Hero section present.', 'Missing Hero section.');
+        addCheck(types.includes('features') || types.includes('cta'), 10, 'Conversion/value sections present.', 'Missing Features or CTA section.');
+        addCheck(types.includes('footer'), 10, 'Footer present.', 'Missing Footer.');
+        addCheck(h1Count === 1, 10, 'Single H1 heading on canvas.', `Found ${h1Count} H1 heading(s) on canvas.`);
+        addCheck(headingCount >= 2 && wordCount >= 35, 10, `Content audited (${headingCount} headings, ${wordCount} words).`, `Thin content (${headingCount} headings, ${wordCount} words).`);
+        addCheck(Boolean(state.siteInfo.logo), 8, 'Company logo set.', 'No company logo set in Site Info.');
+        addCheck(renderedImgs.length > 0 && brokenImgs.length === 0, 10, `${renderedImgs.length} image(s) with valid src.`, renderedImgs.length === 0 ? 'No images found in canvas content.' : `${brokenImgs.length} image(s) have empty src.`);
+        addCheck(renderedImgs.length === 0 || imgsNoAlt.length === 0, 5, 'All canvas images have alt text.', `${imgsNoAlt.length} canvas image(s) missing alt text.`);
+        addCheck(unsafeLinks.length === 0, 5, 'External links hardened.', `${unsafeLinks.length} blank-target link(s) missing noopener.`);
 
-        if (!types.includes('features') && !types.includes('cta')) {
+        if (renderedImgs.length === 0) {
+          recommendation = 'Add or upload images to your blocks, then click Apply Recommendation to preserve and optimize them.';
+        } else if (imgsNoAlt.length > 0 || unsafeLinks.length > 0) {
+          recommendation = 'Click Apply Recommendation to add image alt text, harden links, and fill missing sections.';
+        } else if (!types.includes('features') && !types.includes('cta')) {
           recommendation = 'Click Apply Recommendation to add Features & CTA sections.';
         } else if (!state.siteInfo.logo) {
           recommendation = 'Add a logo in Site Info or click Apply Recommendation to polish.';
         }
         if (targetUrl && corsBlocked) {
           findings.push('Note: External site blocked direct fetch (CORS). Paste its HTML or use Load URL proxy.');
+        }
+        if (pastedHtml && sourceMode !== 'html') {
+          findings.push('Note: Pasted HTML is present; switch Source to "Pasted HTML" to audit it separately.');
         }
       }
 
@@ -2056,6 +2228,78 @@
       if (listEl) listEl.innerHTML = findings.map(f => `<li>${f}</li>`).join('');
       state.lastAudit = { finalScore, displayedScore, boost, earned, maxPoints, recommendation, recAction };
       return { finalScore, displayedScore, boost, earned, maxPoints, recommendation, recAction };
+    }
+
+    function collectExistingCanvasImages(sourceHtml = '', company = 'Site') {
+      const seen = new Set();
+      const collected = [];
+      const pushImg = (src, alt) => {
+        const cleanSrc = (src || '').trim();
+        if (!cleanSrc || cleanSrc === '[Uploaded Local Image]') return;
+        const isValid = /^https?:\/\//i.test(cleanSrc) || /^data:image\//i.test(cleanSrc) || /^blob:/i.test(cleanSrc);
+        if (!isValid || seen.has(cleanSrc)) return;
+        seen.add(cleanSrc);
+        collected.push({
+          src: cleanSrc,
+          alt: (alt || '').trim() || `${company} visual ${collected.length + 1}`
+        });
+      };
+
+      if (sourceHtml) {
+        if (/Markdown Content:/i.test(sourceHtml) || (!/<[a-z][\s\S]*>/i.test(sourceHtml) && /!\[[^\]]*\]\(/.test(sourceHtml))) {
+          const mdBody = sourceHtml.replace(/^[\s\S]*?Markdown Content:\s*/i, '');
+          for (const m of mdBody.matchAll(/!\[([^\]]*)\]\(([^)\s]+)\)/g)) {
+            pushImg(m[2], (m[1] || '').replace(/^Image\s*\d+:\s*/i, ''));
+          }
+        } else {
+          const doc = new DOMParser().parseFromString(sourceHtml, 'text/html');
+          doc.querySelectorAll('img').forEach(img => pushImg(img.getAttribute('src'), img.getAttribute('alt')));
+        }
+      }
+
+      state.blocks.forEach(blk => {
+        const html = (blk.data && typeof blk.data.customHtml === 'string') ? blk.data.customHtml : renderBlockInner(blk);
+        const doc = new DOMParser().parseFromString(html, 'text/html');
+        doc.querySelectorAll('img').forEach(img => pushImg(img.getAttribute('src'), img.getAttribute('alt')));
+      });
+
+      const liveCanvas = document.getElementById('site-canvas');
+      if (liveCanvas) {
+        liveCanvas.querySelectorAll('img').forEach(img => {
+          if (img.closest('.sc-auto-enhance-banner')) return;
+          pushImg(img.getAttribute('src'), img.getAttribute('alt'));
+        });
+      }
+
+      (state.uploadedFiles || []).forEach(f => {
+        if (f && f.url && /\.(png|jpe?g|gif|webp|svg|avif)(\?|$)/i.test(f.name || f.url)) {
+          pushImg(f.url, f.name);
+        }
+      });
+
+      return collected;
+    }
+
+    function buildPreservedGalleryHtml(images, title = 'Visual Highlights') {
+      if (!images || !images.length) return '';
+      return `
+        <section style="padding:52px 28px;background:var(--sc-bg);">
+          <div style="max-width:1080px;margin:0 auto;">
+            <div style="display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:20px;">
+              <h2 style="font-size:24px;font-weight:800;margin:0;color:var(--sc-text);" contenteditable="true">${title}</h2>
+              <span style="font-size:12px;color:var(--sc-muted);">${images.length} image(s) preserved</span>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;">
+              ${images.map(img => `
+                <figure style="margin:0;background:var(--sc-surface);border:1px solid var(--sc-border);border-radius:var(--sc-radius);overflow:hidden;">
+                  <img src="${img.src}" alt="${img.alt}" loading="lazy" style="width:100%;height:200px;object-fit:cover;display:block;" />
+                  <figcaption style="padding:12px 14px;font-size:12.5px;color:var(--sc-muted);" contenteditable="true">${img.alt}</figcaption>
+                </figure>
+              `).join('')}
+            </div>
+          </div>
+        </section>
+      `;
     }
 
     function loadHtmlIntoPreview(rawHtml) {
@@ -2125,8 +2369,9 @@
 
           let headings = [];
           let paragraphs = [];
-          let images = [];
           let links = [];
+
+          const images = collectExistingCanvasImages(sourceHtml, company);
 
           if (isMarkdownLike) {
             const mdBody = sourceHtml.replace(/^[\s\S]*?Markdown Content:\s*/i, '');
@@ -2147,11 +2392,6 @@
               .filter(l => l.length > 35)
               .slice(0, 6);
 
-            images = [...mdBody.matchAll(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+)\)/g)]
-              .filter(m => !/logo|icon|partner_logo|sprite/i.test(m[2]))
-              .slice(0, 3)
-              .map((m, i) => ({ alt: (m[1] || `${company} highlight ${i + 1}`).replace(/^Image\s*\d+:\s*/i, ''), src: m[2] }));
-
             links = [...mdBody.matchAll(/\[([^\]]{2,32})\]\((https?:\/\/[^)\s]+)\)/g)]
               .filter(m => !/^image\s*\d+/i.test(m[1]))
               .slice(0, 4)
@@ -2160,13 +2400,6 @@
             const doc = new DOMParser().parseFromString(sourceHtml, 'text/html');
             headings = Array.from(doc.querySelectorAll('h1, h2, h3')).map(h => (h.textContent || '').trim()).filter(Boolean).slice(0, 8);
             paragraphs = Array.from(doc.querySelectorAll('p')).map(p => (p.textContent || '').trim()).filter(t => t.length > 30).slice(0, 6);
-            images = Array.from(doc.querySelectorAll('img'))
-              .map((img, i) => ({
-                alt: (img.getAttribute('alt') || '').trim() || `${company} visual ${i + 1}`,
-                src: img.getAttribute('src') || ''
-              }))
-              .filter(x => /^https?:\/\//i.test(x.src) && !/logo|icon|sprite/i.test(x.src))
-              .slice(0, 3);
             links = Array.from(doc.querySelectorAll('a[href]'))
               .map(a => ({ label: (a.textContent || '').trim(), href: a.getAttribute('href') || '' }))
               .filter(x => x.label && x.label.length < 30 && /^https?:\/\//i.test(x.href))
@@ -2199,24 +2432,7 @@
             </div>
           `).join('');
 
-          const galleryHtml = images.length ? `
-            <section style="padding:52px 28px;background:var(--sc-bg);">
-              <div style="max-width:1080px;margin:0 auto;">
-                <div style="display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:20px;">
-                  <h2 style="font-size:24px;font-weight:800;margin:0;color:var(--sc-text);">Visual Highlights</h2>
-                  <span style="font-size:12px;color:var(--sc-muted);">Alt-text &amp; lazy-loading applied</span>
-                </div>
-                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;">
-                  ${images.map(img => `
-                    <figure style="margin:0;background:var(--sc-surface);border:1px solid var(--sc-border);border-radius:var(--sc-radius);overflow:hidden;">
-                      <img src="${img.src}" alt="${img.alt}" loading="lazy" style="width:100%;height:190px;object-fit:cover;display:block;" onerror="this.closest('figure').style.display='none'" />
-                      <figcaption style="padding:12px 14px;font-size:12.5px;color:var(--sc-muted);" contenteditable="true">${img.alt}</figcaption>
-                    </figure>
-                  `).join('')}
-                </div>
-              </div>
-            </section>
-          ` : '';
+          const galleryHtml = buildPreservedGalleryHtml(images, 'Visual Highlights');
 
           const navLinksHtml = links.slice(0, 3).map(l =>
             `<a href="${l.href}" target="_blank" rel="noopener" class="sc-nav-link" style="color:inherit;text-decoration:none;font-size:13.5px;">${l.label}</a>`
@@ -2302,8 +2518,8 @@
           runWebsiteAudit();
           navigateToPreview();
           const modeLabel = enhanceMode === 'elegant' ? 'Elegant Editorial' : 'Modern Site';
-          pushAutoEnhanceLog(`Upgraded ${company} (${modeLabel}) with ${nextBlocks.length} UI blocks — 100% ready`);
-          showToast(`Upgraded ${company} to ${modeLabel} (100% ready)!`, 'success');
+          pushAutoEnhanceLog(`Upgraded ${company} (${modeLabel}) with ${nextBlocks.length} UI blocks & preserved ${images.length} image(s)`);
+          showToast(`Upgraded ${company} to ${modeLabel} (${images.length} image(s) kept)!`, 'success');
         } catch (err) {
           console.error('Failed to enhance imported site:', err);
           showToast('Could not enhance pasted site. Check HTML syntax and try again.', 'info');
@@ -2312,6 +2528,7 @@
       }
 
       pushHistory();
+      const preservedImages = collectExistingCanvasImages('', state.siteInfo.company || 'Site');
       const types = state.blocks.map(b => b.type);
       if (!types.includes('features')) {
         const footerIdx = state.blocks.findIndex(b => b.type === 'footer');
@@ -2324,6 +2541,19 @@
         };
         if (footerIdx >= 0) state.blocks.splice(footerIdx, 0, featBlock);
         else state.blocks.push(featBlock);
+      }
+      if (preservedImages.length && !state.blocks.some(b => b.type === 'image-upload')) {
+        const footerIdx = state.blocks.findIndex(b => b.type === 'footer');
+        const galleryBlock = {
+          id: uid('image-upload'),
+          type: 'image-upload',
+          data: {
+            title: 'Visual Highlights',
+            customHtml: buildPreservedGalleryHtml(preservedImages, 'Visual Highlights')
+          }
+        };
+        if (footerIdx >= 0) state.blocks.splice(footerIdx, 0, galleryBlock);
+        else state.blocks.push(galleryBlock);
       }
       if (!types.includes('cta')) {
         const footerIdx = state.blocks.findIndex(b => b.type === 'footer');
@@ -2373,8 +2603,8 @@
       runWebsiteAudit();
       navigateToPreview();
       const modeLabel = enhanceMode === 'elegant' ? 'Elegant Editorial' : 'Modern Site';
-      pushAutoEnhanceLog(`Upgraded canvas (${modeLabel}) with Features, CTA banner & +10 rating boost`);
-      showToast(`Upgraded canvas to ${modeLabel} (+10 rating boost)!`, 'success');
+      pushAutoEnhanceLog(`Upgraded canvas (${modeLabel}) with Features, CTA banner, ${preservedImages.length} image(s) & +10 rating boost`);
+      showToast(`Upgraded canvas to ${modeLabel} (${preservedImages.length} image(s) kept)!`, 'success');
     }
 
     on('an-load-preview', 'click', () => {
@@ -2382,6 +2612,167 @@
       loadHtmlIntoPreview(htmlArea ? htmlArea.value : '');
     });
     on('an-apply-rec', 'click', applyAuditRecommendation);
+
+    const CANVA_TEMPLATES = [
+      { id: 'saas-launch', title: 'Modern SaaS Product Website', category: 'websites', tags: ['saas', 'software', 'tech', 'startup', 'app', 'modern'], palette: 'modern-saas', sections: ['navbar', 'hero', 'features', 'footer'], canvaUrl: 'https://www.canva.com/templates/websites/' },
+      { id: 'editorial-agency', title: 'Editorial Studio & Portfolio', category: 'portfolios', tags: ['agency', 'studio', 'design', 'portfolio', 'creative', 'editorial'], palette: 'editorial-serif', sections: ['navbar', 'hero', 'features', 'footer'], canvaUrl: 'https://www.canva.com/templates/portfolios/' },
+      { id: 'dark-cyber-lp', title: 'Dark Tech Landing Page', category: 'landing-pages', tags: ['ai', 'cyber', 'dark', 'developer', 'api', 'neon'], palette: 'cyberpunk-neon', sections: ['navbar', 'hero', 'features', 'footer'], canvaUrl: 'https://www.canva.com/templates/landing-pages/' },
+      { id: 'wellness-clinic', title: 'Calm Health & Wellness Site', category: 'websites', tags: ['health', 'clinic', 'wellness', 'nature', 'eco', 'booking'], palette: 'emerald-nature', sections: ['navbar', 'hero', 'features', 'footer'], canvaUrl: 'https://www.canva.com/templates/websites/' },
+      { id: 'pitch-deck', title: 'Executive Pitch Presentation', category: 'presentations', tags: ['pitch', 'deck', 'slides', 'strategy', 'business', 'report'], palette: 'ocean-glass', sections: ['hero', 'features', 'footer'], canvaUrl: 'https://www.canva.com/templates/presentations/' }
+    ];
+
+    let selectedCanvaTemplate = null;
+    let canvaAlignmentConfirmed = false;
+
+    function buildSiteContextSummary() {
+      const htmlArea = document.getElementById('an-html');
+      const pasted = ((htmlArea && htmlArea.value) || '').trim();
+      const canvasText = (document.getElementById('site-canvas')?.innerText || '').trim();
+      const combined = `${state.siteInfo.company} ${state.siteInfo.tagline} ${canvasText} ${pasted.slice(0, 800)}`.toLowerCase();
+      const blockTypes = new Set(state.blocks.map(b => b.type));
+      return { combined, blockTypes };
+    }
+
+    function scoreCanvaTemplate(tpl, ctx) {
+      let score = 45;
+      const reasons = [];
+      const query = (document.getElementById('an-canva-query')?.value || '').trim().toLowerCase();
+      const queryTokens = query.split(/\s+/).filter(Boolean);
+
+      const tagHits = tpl.tags.filter(tag => ctx.combined.includes(tag) || queryTokens.some(q => tag.includes(q) || q.includes(tag)));
+      if (tagHits.length) {
+        score += Math.min(25, tagHits.length * 10);
+        reasons.push(`Topic match: ${tagHits.slice(0, 3).join(', ')}`);
+      } else {
+        reasons.push('General topic match (refine query for closer fit)');
+      }
+
+      const required = tpl.sections || [];
+      const present = required.filter(s => ctx.blockTypes.has(s));
+      const sectionRatio = required.length ? present.length / required.length : 1;
+      score += Math.round(sectionRatio * 20);
+      reasons.push(`Layout sections: ${present.length}/${required.length} already on canvas`);
+
+      const themeMatches = THEMES[tpl.palette] && THEMES[tpl.palette].primary === state.theme.primary;
+      if (themeMatches) {
+        score += 10;
+        reasons.push('Color palette already aligned');
+      } else {
+        reasons.push(`Suggested palette: ${tpl.palette}`);
+      }
+
+      return { score: Math.min(100, score), reasons, themeMatches };
+    }
+
+    function renderCanvaResults() {
+      const resultsEl = document.getElementById('an-canva-results');
+      if (!resultsEl) return;
+      const cat = document.getElementById('an-canva-category')?.value || 'websites';
+      const query = (document.getElementById('an-canva-query')?.value || '').trim().toLowerCase();
+      const ctx = buildSiteContextSummary();
+
+      const filtered = CANVA_TEMPLATES.filter(t => {
+        const catMatch = cat === 'websites' ? true : t.category === cat;
+        if (!catMatch) return false;
+        if (!query) return true;
+        return t.title.toLowerCase().includes(query) || t.tags.some(tag => tag.includes(query) || query.includes(tag));
+      });
+      const pool = filtered.length ? filtered : CANVA_TEMPLATES;
+
+      const ranked = pool
+        .map(tpl => ({ tpl, evalData: scoreCanvaTemplate(tpl, ctx) }))
+        .sort((a, b) => b.evalData.score - a.evalData.score)
+        .slice(0, 4);
+
+      resultsEl.innerHTML = ranked.map(({ tpl, evalData }) => {
+        const active = selectedCanvaTemplate && selectedCanvaTemplate.id === tpl.id;
+        return `
+          <button type="button" data-canva-id="${tpl.id}" class="an-canva-card text-left p-2.5 rounded-lg border transition-colors ${active ? 'bg-indigo-950/60 border-indigo-400' : 'bg-slate-900 border-slate-800 hover:border-slate-600'}">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-white text-[11px] truncate">${tpl.title}</span>
+              <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-950 text-cyan-300 shrink-0">${evalData.score}%</span>
+            </div>
+            <div class="text-[10px] text-slate-400 mt-1">${tpl.category} · ${evalData.reasons[0]}</div>
+          </button>
+        `;
+      }).join('');
+
+      resultsEl.querySelectorAll('.an-canva-card').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tpl = CANVA_TEMPLATES.find(x => x.id === btn.dataset.canvaId);
+          if (!tpl) return;
+          selectCanvaTemplate(tpl);
+          renderCanvaResults();
+        });
+      });
+    }
+
+    function selectCanvaTemplate(tpl) {
+      selectedCanvaTemplate = tpl;
+      const ctx = buildSiteContextSummary();
+      const evalData = scoreCanvaTemplate(tpl, ctx);
+      const box = document.getElementById('an-canva-alignment');
+      const label = document.getElementById('an-canva-selected-label');
+      const scoreBadge = document.getElementById('an-canva-match-score');
+      const checks = document.getElementById('an-canva-checks');
+      const openLink = document.getElementById('an-canva-open');
+      const confirmBtn = document.getElementById('an-canva-load-preview');
+
+      if (box) box.classList.remove('hidden');
+      if (label) label.textContent = `Selected: ${tpl.title}`;
+      if (scoreBadge) scoreBadge.textContent = `${evalData.score}% aligned`;
+      if (checks) checks.innerHTML = evalData.reasons.map(r => `<div>• ${r}</div>`).join('');
+      if (openLink) openLink.href = tpl.canvaUrl || 'https://www.canva.com/templates/';
+
+      canvaAlignmentConfirmed = evalData.score >= 70 || evalData.themeMatches;
+      if (confirmBtn) confirmBtn.disabled = !canvaAlignmentConfirmed;
+    }
+
+    on('an-canva-find', 'click', () => {
+      const qInput = document.getElementById('an-canva-query');
+      if (qInput && !qInput.value.trim()) {
+        qInput.value = (state.siteInfo.company || 'modern website').toLowerCase();
+      }
+      renderCanvaResults();
+      const cat = document.getElementById('an-canva-category')?.value || 'websites';
+      const first = CANVA_TEMPLATES.find(t => cat === 'websites' || t.category === cat) || CANVA_TEMPLATES[0];
+      selectCanvaTemplate(first);
+      showToast('Found matching Canva templates & checked alignment.', 'info');
+    });
+
+    on('an-canva-align-apply', 'click', () => {
+      if (!selectedCanvaTemplate) {
+        showToast('Select a Canva template first.', 'info');
+        return;
+      }
+      const preset = THEMES[selectedCanvaTemplate.palette];
+      if (preset) {
+        pushHistory();
+        state.theme = { ...preset };
+        applyThemeVariables();
+        renderCanvas();
+      }
+      canvaAlignmentConfirmed = true;
+      const confirmBtn = document.getElementById('an-canva-load-preview');
+      if (confirmBtn) confirmBtn.disabled = false;
+      selectCanvaTemplate(selectedCanvaTemplate);
+      renderCanvaResults();
+      showToast(`Aligned site palette to "${selectedCanvaTemplate.title}".`, 'success');
+    });
+
+    on('an-canva-load-preview', 'click', () => {
+      if (!selectedCanvaTemplate || !canvaAlignmentConfirmed) {
+        showToast('Align the template with your site first.', 'info');
+        return;
+      }
+      const htmlArea = document.getElementById('an-html');
+      const pasted = ((htmlArea && htmlArea.value) || '').trim();
+      if (pasted) {
+        loadHtmlIntoPreview(pasted);
+      } else {
+        applyAuditRecommendation();
+      }
+    });
 
     function navigateToPreview() {
       if (document.body.classList.contains('preview-mode')) {
@@ -2874,6 +3265,8 @@
       { id: uid('hero'), type: 'hero', data: {} },
       { id: uid('footer'), type: 'footer', data: {} }
     ];
+    state.activeThemeKey = 'modern-saas';
+    renderThemePresets(state.activeThemeKey);
     applyThemeVariables();
     renderFormFieldsList();
     document.getElementById('api-snippet').textContent = `async function loadData() {\n  const res = await fetch('${MOCK_APIS.users.url}');\n  return res.json();\n}`;
