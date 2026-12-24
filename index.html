@@ -3,20 +3,1540 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SiteCraft Exported Website</title>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fira+Code:wght@400;500;600&family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&family=Lora:wght@400;600;700&family=Merriweather:wght@400;700&family=Montserrat:wght@400;600;700;800&family=Nunito:wght@400;600;700;800&family=Oswald:wght@500;600;700&family=Outfit:wght@400;600;700;800&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Poppins:wght@400;600;700;800&family=Roboto:wght@400;500;700&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" />
+  <title>SiteCraft Builder — Modern Website Builder & Code Generator</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fira+Code:wght@400;500;600&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Lora:wght@400;600;700&family=Merriweather:wght@400;700&family=Montserrat:wght@400;600;700;800&family=Nunito:wght@400;600;700;800&family=Oswald:wght@500;600;700&family=Outfit:wght@400;600;700;800&family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Poppins:wght@400;600;700;800&family=Roboto:wght@400;500;700&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
   <style>
-:root {
-  --sc-bg: #ffffff;
-  --sc-surface: #f8fafc;
-  --sc-surface-2: #f1f5f9;
-  --sc-text: #0f172a;
-  --sc-muted: #64748b;
-  --sc-border: #e2e8f0;
-  --sc-primary: #4f46e5;
-  --sc-accent: #06b6d4;
-  --sc-font: 'Inter', sans-serif;
-  --sc-radius: 12px;
+    /* Custom scrollbars for IDE feel */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+    /* Canvas Grid Background */
+    .canvas-bg {
+      background-color: #0b1120;
+      background-image: radial-gradient(#1e293b 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    /* Preview Frame Transition */
+    #preview-viewport {
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Selected Block Highlight & Controls */
+    .sc-block {
+      position: relative;
+      transition: outline 0.15s ease, box-shadow 0.15s ease;
+    }
+    .sc-block:hover {
+      outline: 1.5px dashed rgba(99, 102, 241, 0.65);
+      outline-offset: -2px;
+    }
+    .sc-block.sc-selected {
+      outline: 2px solid #6366f1;
+      outline-offset: -2px;
+      box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+    }
+    .sc-block-toolbar {
+      display: none;
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      z-index: 40;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 3px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.45);
+      align-items: center;
+      gap: 2px;
+    }
+    .sc-block:hover .sc-block-toolbar,
+    .sc-block.sc-selected .sc-block-toolbar {
+      display: flex;
+    }
+    .sc-block-badge {
+      display: none;
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      z-index: 40;
+      background: #6366f1;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 8px;
+      border-radius: 6px;
+      pointer-events: none;
+      font-family: 'Inter', sans-serif;
+    }
+    .sc-block:hover .sc-block-badge,
+    .sc-block.sc-selected .sc-block-badge {
+      display: inline-block;
+    }
+
+    /* Inline editable cue */
+    [contenteditable="true"]:focus {
+      outline: 2px solid #6366f1;
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+
+    /* Subtle Toast Animation */
+    @keyframes slideUpFade {
+      from { opacity: 0; transform: translateY(12px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .toast-anim { animation: slideUpFade 0.2s ease forwards; }
+
+    /* Dynamic Website Theme Variables inside #site-canvas */
+    #site-canvas {
+      --sc-bg: #ffffff;
+      --sc-surface: #f8fafc;
+      --sc-surface-2: #f1f5f9;
+      --sc-text: #0f172a;
+      --sc-muted: #64748b;
+      --sc-border: #e2e8f0;
+      --sc-primary: #4f46e5;
+      --sc-accent: #06b6d4;
+      --sc-font: 'Inter', sans-serif;
+      --sc-radius: 12px;
+
+      background-color: var(--sc-bg);
+      color: var(--sc-text);
+      font-family: var(--sc-font);
+      min-height: 100%;
+      width: 100%;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 h-screen w-screen overflow-hidden flex flex-col select-none">
+
+  <!-- ==================== TOP TOOLBAR ==================== -->
+  <header class="h-14 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-3 sm:px-4 flex items-center justify-between gap-2 shrink-0 z-50">
+    <!-- Left: Logo & App Name -->
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-indigo-500/20 shrink-0">
+        <svg class="w-4.5 h-4.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+          <path d="M3 9h18"></path>
+          <path d="M9 21V9"></path>
+        </svg>
+      </div>
+      <div class="truncate">
+        <div class="text-sm font-bold tracking-tight text-white leading-tight flex items-center gap-1.5">
+          SiteCraft Builder
+          <span class="hidden sm:inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">v2.0</span>
+        </div>
+        <div class="text-[11px] text-slate-400 hidden sm:block leading-tight">Visual Web Builder &amp; Code Exporter</div>
+      </div>
+    </div>
+
+    <!-- Center: Responsive Viewport Toggles -->
+    <div class="hidden md:flex items-center bg-slate-950 border border-slate-800 rounded-lg p-1 gap-1" id="viewport-toggles">
+      <button data-viewport="desktop" class="vp-btn active flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors bg-indigo-600 text-white" title="Desktop View (100%)">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        Desktop
+      </button>
+      <button data-viewport="tablet" class="vp-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors text-slate-400 hover:text-white hover:bg-slate-800" title="Tablet View (768px)">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+        Tablet
+      </button>
+      <button data-viewport="mobile" class="vp-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors text-slate-400 hover:text-white hover:bg-slate-800" title="Mobile View (390px)">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+        Mobile
+      </button>
+    </div>
+
+    <!-- Right: Mode Toggle, Undo & Clear -->
+    <div class="flex items-center gap-1.5 sm:gap-2">
+      <!-- Undo -->
+      <button id="btn-undo" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 border border-transparent hover:border-slate-700 transition-colors disabled:opacity-40" title="Undo last change">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+      </button>
+      <!-- Clear Canvas -->
+      <button id="btn-clear" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 border border-transparent hover:border-rose-500/20 transition-colors" title="Clear all blocks">
+        Clear
+      </button>
+      <div class="w-px h-5 bg-slate-800 hidden sm:block"></div>
+      <!-- View/Copy Code Button -->
+      <button id="btn-toggle-code" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-600/25 transition-all">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        <span class="hidden sm:inline">View / Copy Code</span>
+        <span class="sm:hidden">Code</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <div class="flex-1 flex overflow-hidden">
+
+    <!-- LEFT SIDEBAR -->
+    <aside class="w-72 sm:w-80 bg-slate-900 border-r border-slate-800 flex flex-col shrink-0 z-30">
+      <!-- Sidebar Icon/Label Tabs -->
+      <div class="grid grid-cols-5 border-b border-slate-800 bg-slate-950/60" id="sidebar-tabs">
+        <button data-tab="design" class="sb-tab active flex flex-col items-center justify-center py-2.5 px-1 text-[10px] font-semibold border-b-2 border-indigo-500 text-indigo-400 bg-slate-900 transition-colors">
+          <svg class="w-4 h-4 mb-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          Design
+        </button>
+        <button data-tab="elements" class="sb-tab flex flex-col items-center justify-center py-2.5 px-1 text-[10px] font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition-colors">
+          <svg class="w-4 h-4 mb-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          Blocks
+        </button>
+        <button data-tab="forms" class="sb-tab flex flex-col items-center justify-center py-2.5 px-1 text-[10px] font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition-colors">
+          <svg class="w-4 h-4 mb-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          Forms
+        </button>
+        <button data-tab="calendar" class="sb-tab flex flex-col items-center justify-center py-2.5 px-1 text-[10px] font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition-colors">
+          <svg class="w-4 h-4 mb-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          Calendar
+        </button>
+        <button data-tab="api" class="sb-tab flex flex-col items-center justify-center py-2.5 px-1 text-[10px] font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition-colors">
+          <svg class="w-4 h-4 mb-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+          API
+        </button>
+      </div>
+
+      <!-- Sidebar Scrollable Panels -->
+      <div class="flex-1 overflow-y-auto p-4 space-y-5">
+
+        <!-- TAB 1: DESIGN & TEMPLATES -->
+        <div id="tab-design" class="sb-panel space-y-5">
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">CSS Theme Templates (10)</h3>
+            <div class="grid grid-cols-2 gap-2" id="theme-presets">
+              <button data-theme="modern-saas" class="theme-btn group text-left p-2 rounded-xl border-2 border-indigo-500 bg-white text-slate-900 transition-all shadow-sm">
+                <div class="flex items-center gap-1 mb-1.5"><span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span><span class="w-2.5 h-2.5 rounded-full bg-cyan-500"></span><span class="w-2.5 h-2.5 rounded-full bg-slate-200"></span></div>
+                <div class="text-[11px] font-bold leading-tight">Modern SaaS</div>
+                <div class="text-[9.5px] text-slate-500">Clean indigo</div>
+              </button>
+              <button data-theme="midnight-dark" class="theme-btn group text-left p-2 rounded-xl border border-slate-700 bg-slate-900 text-white hover:border-violet-400 transition-all">
+                <div class="flex items-center gap-1 mb-1.5"><span class="w-2.5 h-2.5 rounded-full bg-violet-500"></span><span class="w-2.5 h-2.5 rounded-full bg-indigo-400"></span><span class="w-2.5 h-2.5 rounded-full bg-slate-700"></span></div>
+                <div class="text-[11px] font-bold leading-tight">Midnight Dark</div>
+                <div class="text-[9.5px] text-slate-400">Slate &amp; violet</div>
+              </button>
+              <button data-theme="pastel-creative" class="theme-btn group text-left p-2 rounded-xl border border-pink-200 bg-[#fdf4ff] text-[#3b0764] hover:border-pink-400 transition-all">
+                <div class="flex items-center gap-1 mb-1.5"><span class="w-2.5 h-2.5 rounded-full bg-purple-400"></span><span class="w-2.5 h-2.5 rounded-full bg-pink-400"></span><span class="w-2.5 h-2.5 rounded-full bg-amber-100"></span></div>
+                <div class="text-[11px] font-bold leading-tight">Pastel Creative</div>
+                <div class="text-[9.5px] text-purple-600">Soft &amp; playful</div>
+              </button>
+              <button data-theme="brutalist-mono" class="theme-btn group text-left p-2 rounded-xl border-2 border-black bg-white text-black hover:bg-yellow-50 transition-all">
+                <div class="flex items-center gap-1 mb-1.5"><span class="w-2.5 h-2.5 rounded-none bg-black"></span><span class="w-2.5 h-2.5 rounded-none bg-yellow-400 border border-black"></span><span class="w-2.5 h-2.5 rounded-none bg-neutral-200 border border-black"></span></div>
+                <div class="text-[11px] font-bold leading-tight font-mono">Brutalist Mono</div>
+                <div class="text-[9.5px] text-neutral-600">Sharp &amp; bold</div>
+              </button>
+              <button data-theme="emerald-nature" class="theme-btn group text-left p-2 rounded-xl border border-emerald-200 bg-[#f4f9f4] text-[#064e3b] hover:border-emerald-500 transition-all">
+                <div class="flex items-center gap-1 mb-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span><span class="w-2.5 h-2.5 rounded-full bg-lime-600"></span><span class="w-2.5 h-2.5 rounded-full bg-emerald-100"></span></div>
+                <div class="text-[11px] font-bold leading-tight">Emerald Nature</div>
+                <div class="text-[9.5px] text-emerald-700">Fresh &amp; earthy</div>
+              </button>
+              <button data-theme="sunset-coral" class="theme-btn group text-left p-2 rounded-xl border border-orange-200 bg-[#fff7f0] text-[#431407] hover:border-orange-400 transition-all">
+                <div class="flex items-center gap-1 mb-1.5"><span class="w-2.5 h-2.5 rounded-full bg-orange-500"></span><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span><span class="w-2.5 h-2.5 rounded-full bg-amber-100"></span></div>
+                <div class="text-[11px] font-bold leading-tight">Sunset Coral</div>
+                <div class="text-[9.5px] text-orange-700">Warm &amp; vibrant</div>
+              </button>
+              <button data-theme="cyberpunk-neon" class="theme-btn group text-left p-2 rounded-xl border border-slate-700 bg-[#050811] text-cyan-50 hover:border-cyan-400 transition-all">
+                <div class="flex items-center gap-1 mb-1.5"><span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span><span class="w-2.5 h-2.5 rounded-full bg-fuchsia-500"></span><span class="w-2.5 h-2.5 rounded-full bg-slate-800"></span></div>
+                <div class="text-[11px] font-bold leading-tight">Cyberpunk Neon</div>
+                <div class="text-[9.5px] text-cyan-300">Void &amp; glow</div>
+              </button>
+              <button data-theme="editorial-serif" class="theme-btn group text-left p-2 rounded-xl border border-stone-300 bg-[#faf7f2] text-[#1c1917] hover:border-rose-800 transition-all">
+                <div class="flex items-center gap-1 mb-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#1c1917]"></span><span class="w-2.5 h-2.5 rounded-full bg-[#9f1239]"></span><span class="w-2.5 h-2.5 rounded-full bg-[#e7e2d9]"></span></div>
+                <div class="text-[11px] font-bold leading-tight" style="font-family:'Playfair Display',serif">Editorial Serif</div>
+                <div class="text-[9.5px] text-stone-500">Paper &amp; ink</div>
+              </button>
+              <button data-theme="ocean-glass" class="theme-btn group text-left p-2 rounded-xl border border-sky-200 bg-[#f0f9ff] text-[#0c4a6e] hover:border-sky-400 transition-all">
+                <div class="flex items-center gap-1 mb-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-600"></span><span class="w-2.5 h-2.5 rounded-full bg-teal-500"></span><span class="w-2.5 h-2.5 rounded-full bg-sky-100"></span></div>
+                <div class="text-[11px] font-bold leading-tight">Ocean Glass</div>
+                <div class="text-[9.5px] text-sky-700">Cool sky/teal</div>
+              </button>
+              <button data-theme="warm-minimal" class="theme-btn group text-left p-2 rounded-xl border border-stone-300 bg-[#f5f2ed] text-[#292524] hover:border-stone-500 transition-all">
+                <div class="flex items-center gap-1 mb-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#44403c]"></span><span class="w-2.5 h-2.5 rounded-full bg-[#a8a29e]"></span><span class="w-2.5 h-2.5 rounded-full bg-[#e7e5e4]"></span></div>
+                <div class="text-[11px] font-bold leading-tight">Warm Minimal</div>
+                <div class="text-[9.5px] text-stone-500">Stone neutral</div>
+              </button>
+            </div>
+          </div>
+
+          <hr class="border-slate-800" />
+
+          <div class="space-y-4">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Global CSS Variables</h3>
+
+            <!-- Primary Color -->
+            <div class="flex items-center justify-between gap-2">
+              <label class="text-xs font-medium text-slate-300">Primary Color</label>
+              <div class="flex items-center gap-2">
+                <input type="color" id="ctrl-primary" value="#4f46e5" class="w-7 h-7 rounded cursor-pointer border-0 bg-transparent" />
+                <span id="val-primary" class="text-[11px] font-mono text-slate-400 w-16">#4f46e5</span>
+              </div>
+            </div>
+
+            <!-- Accent Color -->
+            <div class="flex items-center justify-between gap-2">
+              <label class="text-xs font-medium text-slate-300">Accent Color</label>
+              <div class="flex items-center gap-2">
+                <input type="color" id="ctrl-accent" value="#06b6d4" class="w-7 h-7 rounded cursor-pointer border-0 bg-transparent" />
+                <span id="val-accent" class="text-[11px] font-mono text-slate-400 w-16">#06b6d4</span>
+              </div>
+            </div>
+
+            <!-- Font Family -->
+            <div class="space-y-1.5">
+              <label class="text-xs font-medium text-slate-300 block">Font Family (15)</label>
+              <select id="ctrl-font" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-slate-200 focus:outline-none focus:border-indigo-500">
+                <optgroup label="Sans-Serif">
+                  <option value="'Inter', sans-serif">Inter</option>
+                  <option value="'Plus Jakarta Sans', sans-serif">Plus Jakarta Sans</option>
+                  <option value="'DM Sans', sans-serif">DM Sans</option>
+                  <option value="'Poppins', sans-serif">Poppins</option>
+                  <option value="'Roboto', sans-serif">Roboto</option>
+                  <option value="'Montserrat', sans-serif">Montserrat</option>
+                  <option value="'Nunito', sans-serif">Nunito</option>
+                  <option value="'Space Grotesk', sans-serif">Space Grotesk</option>
+                  <option value="'Outfit', sans-serif">Outfit</option>
+                </optgroup>
+                <optgroup label="Serif &amp; Display">
+                  <option value="'Playfair Display', serif">Playfair Display</option>
+                  <option value="'Merriweather', serif">Merriweather</option>
+                  <option value="'Lora', serif">Lora</option>
+                  <option value="'Oswald', sans-serif">Oswald (Display)</option>
+                </optgroup>
+                <optgroup label="Monospace">
+                  <option value="'JetBrains Mono', monospace">JetBrains Mono</option>
+                  <option value="'Fira Code', monospace">Fira Code</option>
+                </optgroup>
+              </select>
+            </div>
+
+            <!-- Border Radius -->
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-xs">
+                <label class="font-medium text-slate-300">Border Radius</label>
+                <span id="val-radius" class="font-mono text-indigo-400">12px</span>
+              </div>
+              <input type="range" id="ctrl-radius" min="0" max="28" value="12" class="w-full accent-indigo-500" />
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: ELEMENTS / BLOCKS -->
+        <div id="tab-elements" class="sb-panel hidden space-y-4">
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">UI Blocks</h3>
+            <p class="text-[11px] text-slate-500 mb-3">Click any block to append it to your canvas. Click text on the canvas to edit inline.</p>
+            <div class="grid grid-cols-1 gap-2">
+              <button data-add="navbar" class="add-block-btn flex items-center gap-3 p-3 rounded-xl bg-slate-950/80 hover:bg-slate-800 border border-slate-800 hover:border-indigo-500/60 transition-all text-left group">
+                <span class="w-9 h-9 rounded-lg bg-indigo-500/15 text-indigo-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M3 12h18"/></svg>
+                </span>
+                <div>
+                  <div class="text-xs font-semibold text-white">Navigation Bar</div>
+                  <div class="text-[10px] text-slate-400">Brand logo, links &amp; CTA</div>
+                </div>
+              </button>
+
+              <button data-add="hero" class="add-block-btn flex items-center gap-3 p-3 rounded-xl bg-slate-950/80 hover:bg-slate-800 border border-slate-800 hover:border-indigo-500/60 transition-all text-left group">
+                <span class="w-9 h-9 rounded-lg bg-cyan-500/15 text-cyan-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 9h10M7 13h6"/></svg>
+                </span>
+                <div>
+                  <div class="text-xs font-semibold text-white">Hero Section</div>
+                  <div class="text-[10px] text-slate-400">Headline, subtitle &amp; buttons</div>
+                </div>
+              </button>
+
+              <button data-add="features" class="add-block-btn flex items-center gap-3 p-3 rounded-xl bg-slate-950/80 hover:bg-slate-800 border border-slate-800 hover:border-indigo-500/60 transition-all text-left group">
+                <span class="w-9 h-9 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="18" rx="1"/><rect x="14" y="3" width="7" height="18" rx="1"/></svg>
+                </span>
+                <div>
+                  <div class="text-xs font-semibold text-white">Feature Cards Grid</div>
+                  <div class="text-[10px] text-slate-400">3-column responsive grid</div>
+                </div>
+              </button>
+
+              <button data-add="pricing" class="add-block-btn flex items-center gap-3 p-3 rounded-xl bg-slate-950/80 hover:bg-slate-800 border border-slate-800 hover:border-indigo-500/60 transition-all text-left group">
+                <span class="w-9 h-9 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                </span>
+                <div>
+                  <div class="text-xs font-semibold text-white">Pricing Table</div>
+                  <div class="text-[10px] text-slate-400">Starter, Pro &amp; Enterprise tiers</div>
+                </div>
+              </button>
+
+              <button data-add="testimonial" class="add-block-btn flex items-center gap-3 p-3 rounded-xl bg-slate-950/80 hover:bg-slate-800 border border-slate-800 hover:border-indigo-500/60 transition-all text-left group">
+                <span class="w-9 h-9 rounded-lg bg-pink-500/15 text-pink-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                </span>
+                <div>
+                  <div class="text-xs font-semibold text-white">Testimonial Quote</div>
+                  <div class="text-[10px] text-slate-400">Social proof card with rating</div>
+                </div>
+              </button>
+
+              <button data-add="custom" class="add-block-btn flex items-center gap-3 p-3 rounded-xl bg-slate-950/80 hover:bg-slate-800 border border-slate-800 hover:border-indigo-500/60 transition-all text-left group">
+                <span class="w-9 h-9 rounded-lg bg-violet-500/15 text-violet-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                </span>
+                <div>
+                  <div class="text-xs font-semibold text-white">Custom Text &amp; Button</div>
+                  <div class="text-[10px] text-slate-400">Editable callout banner</div>
+                </div>
+              </button>
+
+              <button data-add="footer" class="add-block-btn flex items-center gap-3 p-3 rounded-xl bg-slate-950/80 hover:bg-slate-800 border border-slate-800 hover:border-indigo-500/60 transition-all text-left group">
+                <span class="w-9 h-9 rounded-lg bg-slate-700/40 text-slate-300 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="16" width="18" height="4" rx="1"/><path d="M3 12h18"/></svg>
+                </span>
+                <div>
+                  <div class="text-xs font-semibold text-white">Footer</div>
+                  <div class="text-[10px] text-slate-400">Links &amp; copyright bar</div>
+                </div>
+              </button>
+
+              <!-- New UI Blocks -->
+              <button data-add="stats" class="add-block-btn flex items-center gap-3 p-3 rounded-xl bg-slate-950/80 hover:bg-slate-800 border border-slate-800 hover:border-indigo-500/60 transition-all text-left group">
+                <span class="w-9 h-9 rounded-lg bg-sky-500/15 text-sky-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                </span>
+                <div>
+                  <div class="text-xs font-semibold text-white">Stats / KPI Bar</div>
+                  <div class="text-[10px] text-slate-400">4 bold metric cards</div>
+                </div>
+              </button>
+
+              <button data-add="faq" class="add-block-btn flex items-center gap-3 p-3 rounded-xl bg-slate-950/80 hover:bg-slate-800 border border-slate-800 hover:border-indigo-500/60 transition-all text-left group">
+                <span class="w-9 h-9 rounded-lg bg-teal-500/15 text-teal-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                </span>
+                <div>
+                  <div class="text-xs font-semibold text-white">FAQ Accordion</div>
+                  <div class="text-[10px] text-slate-400">Expandable Q&amp;A list</div>
+                </div>
+              </button>
+
+              <button data-add="team" class="add-block-btn flex items-center gap-3 p-3 rounded-xl bg-slate-950/80 hover:bg-slate-800 border border-slate-800 hover:border-indigo-500/60 transition-all text-left group">
+                <span class="w-9 h-9 rounded-lg bg-indigo-500/15 text-indigo-300 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                </span>
+                <div>
+                  <div class="text-xs font-semibold text-white">Team Grid</div>
+                  <div class="text-[10px] text-slate-400">Avatar initials, role &amp; bio</div>
+                </div>
+              </button>
+
+              <button data-add="newsletter" class="add-block-btn flex items-center gap-3 p-3 rounded-xl bg-slate-950/80 hover:bg-slate-800 border border-slate-800 hover:border-indigo-500/60 transition-all text-left group">
+                <span class="w-9 h-9 rounded-lg bg-rose-500/15 text-rose-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                </span>
+                <div>
+                  <div class="text-xs font-semibold text-white">Newsletter Signup</div>
+                  <div class="text-[10px] text-slate-400">Email input &amp; confirmation</div>
+                </div>
+              </button>
+
+              <button data-add="cta" class="add-block-btn flex items-center gap-3 p-3 rounded-xl bg-slate-950/80 hover:bg-slate-800 border border-slate-800 hover:border-indigo-500/60 transition-all text-left group">
+                <span class="w-9 h-9 rounded-lg bg-orange-500/15 text-orange-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                </span>
+                <div>
+                  <div class="text-xs font-semibold text-white">CTA Banner</div>
+                  <div class="text-[10px] text-slate-400">High-contrast action strip</div>
+                </div>
+              </button>
+
+              <button data-add="logos" class="add-block-btn flex items-center gap-3 p-3 rounded-xl bg-slate-950/80 hover:bg-slate-800 border border-slate-800 hover:border-indigo-500/60 transition-all text-left group">
+                <span class="w-9 h-9 rounded-lg bg-slate-500/20 text-slate-300 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="10" rx="2"/><circle cx="7" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="17" cy="12" r="1.5"/></svg>
+                </span>
+                <div>
+                  <div class="text-xs font-semibold text-white">Logo Cloud</div>
+                  <div class="text-[10px] text-slate-400">"Trusted by" brand strip</div>
+                </div>
+              </button>
+
+              <button data-add="timeline" class="add-block-btn flex items-center gap-3 p-3 rounded-xl bg-slate-950/80 hover:bg-slate-800 border border-slate-800 hover:border-indigo-500/60 transition-all text-left group">
+                <span class="w-9 h-9 rounded-lg bg-lime-500/15 text-lime-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                </span>
+                <div>
+                  <div class="text-xs font-semibold text-white">Timeline / Steps</div>
+                  <div class="text-[10px] text-slate-400">3-step "How it Works"</div>
+                </div>
+              </button>
+
+              <button data-add="contact-split" class="add-block-btn flex items-center gap-3 p-3 rounded-xl bg-slate-950/80 hover:bg-slate-800 border border-slate-800 hover:border-indigo-500/60 transition-all text-left group">
+                <span class="w-9 h-9 rounded-lg bg-purple-500/15 text-purple-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+                </span>
+                <div>
+                  <div class="text-xs font-semibold text-white">Contact Split</div>
+                  <div class="text-[10px] text-slate-400">Info + quick message card</div>
+                </div>
+              </button>
+
+              <button data-add="chatbot" class="add-block-btn flex items-center gap-3 p-3 rounded-xl bg-slate-950/80 hover:bg-slate-800 border border-slate-800 hover:border-cyan-500/60 transition-all text-left group">
+                <span class="w-9 h-9 rounded-lg bg-cyan-500/15 text-cyan-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                </span>
+                <div>
+                  <div class="text-xs font-semibold text-white">Chatbot Widget</div>
+                  <div class="text-[10px] text-slate-400">Embedded live chat preview</div>
+                </div>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: FORM GENERATOR -->
+        <div id="tab-forms" class="sb-panel hidden space-y-4">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Form Generator</h3>
+          <div class="space-y-3">
+            <div>
+              <label class="text-[11px] font-medium text-slate-300 block mb-1">Form Title</label>
+              <input id="fg-title" type="text" value="Contact Us" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-500" />
+            </div>
+            <div>
+              <label class="text-[11px] font-medium text-slate-300 block mb-1">Submit Button Label</label>
+              <input id="fg-submit" type="text" value="Send Message" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-500" />
+            </div>
+          </div>
+
+          <hr class="border-slate-800" />
+
+          <!-- Add New Field -->
+          <div class="space-y-2.5 bg-slate-950/70 p-3 rounded-xl border border-slate-800">
+            <div class="text-[11px] font-semibold text-indigo-300">Add Field</div>
+            <select id="fg-field-type" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+              <option value="text">Text Input</option>
+              <option value="email">Email Input</option>
+              <option value="textarea">Textarea</option>
+              <option value="select">Select Dropdown</option>
+              <option value="date">Date Picker</option>
+              <option value="checkbox">Checkbox</option>
+            </select>
+            <input id="fg-field-label" type="text" placeholder="Label (e.g. Full Name)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+            <input id="fg-field-placeholder" type="text" placeholder="Placeholder text..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+            <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+              <input id="fg-field-req" type="checkbox" checked class="accent-indigo-500 rounded" />
+              Required field
+            </label>
+            <button id="fg-add-field" class="w-full py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white border border-slate-700 transition-colors">
+              + Add Field to Form
+            </button>
+          </div>
+
+          <!-- Current Fields List -->
+          <div class="space-y-1.5">
+            <div class="text-[11px] font-semibold text-slate-400">Fields (<span id="fg-count">3</span>)</div>
+            <div id="fg-fields-list" class="space-y-1.5 max-h-40 overflow-y-auto pr-1"></div>
+          </div>
+
+          <button id="fg-insert" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white shadow-lg shadow-indigo-600/20 transition-all">
+            Insert Form into Canvas
+          </button>
+        </div>
+
+        <!-- TAB 4: CALENDAR WIDGET -->
+        <div id="tab-calendar" class="sb-panel hidden space-y-4">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Calendar Widget</h3>
+          <p class="text-[11px] text-slate-400 leading-relaxed">Insert a fully interactive monthly Calendar &amp; Event Booking widget. Visitors can browse months and click dates to view or add events.</p>
+
+          <div class="space-y-3">
+            <div>
+              <label class="text-[11px] font-medium text-slate-300 block mb-1">Widget Title</label>
+              <input id="cal-title" type="text" value="Upcoming Events &amp; Booking" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-500" />
+            </div>
+            <div>
+              <label class="text-[11px] font-medium text-slate-300 block mb-1">Visual Style</label>
+              <select id="cal-style" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                <option value="card">Elevated Card</option>
+                <option value="split">Split with Event Panel</option>
+              </select>
+            </div>
+          </div>
+
+          <button id="cal-insert" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white shadow-lg shadow-indigo-600/20 transition-all">
+            Insert Calendar Widget
+          </button>
+        </div>
+
+        <!-- TAB 5: API INTEGRATOR -->
+        <div id="tab-api" class="sb-panel hidden space-y-4">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">API Integrator</h3>
+          <p class="text-[11px] text-slate-400 leading-relaxed">Build a live data-fetching widget using offline-safe mock presets or a custom JSON endpoint.</p>
+
+          <div class="space-y-3">
+            <div>
+              <label class="text-[11px] font-medium text-slate-300 block mb-1">Section Title</label>
+              <input id="api-title" type="text" value="Live API Data Feed" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-500" />
+            </div>
+            <div>
+              <label class="text-[11px] font-medium text-slate-300 block mb-1">Preset Dataset</label>
+              <select id="api-preset" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                <option value="users">Users Directory (Mock JSON)</option>
+                <option value="products">Products Catalog (Mock JSON)</option>
+                <option value="weather">Weather Forecast (Mock JSON)</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[11px] font-medium text-slate-300 block mb-1">Endpoint URL</label>
+              <input id="api-url" type="text" value="https://api.example.com/v1/users" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-[11px] font-mono text-cyan-300 focus:outline-none focus:border-indigo-500" />
+            </div>
+            <div>
+              <label class="text-[11px] font-medium text-slate-300 block mb-1">Display Layout</label>
+              <div class="grid grid-cols-2 gap-2">
+                <button data-layout="cards" class="api-layout-btn active py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white border border-indigo-500">Cards</button>
+                <button data-layout="table" class="api-layout-btn py-1.5 rounded-lg text-xs font-semibold bg-slate-950 text-slate-400 border border-slate-700 hover:text-white">Table</button>
+              </div>
+            </div>
+          </div>
+
+          <button id="api-insert" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white shadow-lg shadow-indigo-600/20 transition-all">
+            Insert API Widget
+          </button>
+
+          <!-- Fetch Snippet Preview -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Generated fetch() Snippet</span>
+              <button id="api-copy-snippet" class="text-[10px] font-semibold text-indigo-400 hover:text-indigo-300">Copy</button>
+            </div>
+            <pre id="api-snippet" class="bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-[10px] font-mono text-emerald-300 overflow-x-auto leading-relaxed"></pre>
+          </div>
+        </div>
+
+      </div>
+    </aside>
+
+    <!-- CENTRAL LIVE PREVIEW CANVAS -->
+    <main class="flex-1 canvas-bg overflow-y-auto p-3 sm:p-6 flex justify-center items-start">
+      <div id="preview-viewport" class="w-full max-w-full bg-white rounded-2xl shadow-2xl shadow-black/60 border border-slate-800 overflow-hidden min-h-[calc(100vh-7rem)] flex flex-col">
+        <!-- Browser Chrome Bar -->
+        <div class="h-8 bg-slate-900 border-b border-slate-800 px-3 flex items-center justify-between shrink-0">
+          <div class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-500/80"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-400/80"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400/80"></span>
+          </div>
+          <div class="text-[10px] font-mono text-slate-400 bg-slate-950 px-3 py-0.5 rounded-full border border-slate-800">
+            preview://sitecraft.local/index.html
+          </div>
+          <div id="viewport-label" class="text-[10px] font-semibold text-slate-500">100%</div>
+        </div>
+
+        <!-- Actual Assembled Website Canvas -->
+        <div id="site-canvas" class="flex-1 select-text"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== CODE PREVIEW & EXPORT MODAL ==================== -->
+  <div id="code-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-6">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-5xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+      <!-- Modal Header -->
+      <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-7 h-7 rounded-lg bg-indigo-500/20 text-indigo-400 flex items-center justify-center">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          </div>
+          <div>
+            <h2 class="text-sm font-bold text-white">Export Generated Code</h2>
+            <p class="text-[11px] text-slate-400">Standalone HTML, CSS &amp; JavaScript ready for deployment</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-copy-code" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white border border-slate-700 transition-colors">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Copy Code
+          </button>
+          <button id="btn-download-html" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white transition-colors">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download index.html
+          </button>
+          <button id="btn-close-modal" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+      </div>
+      <!-- Modal Tabs -->
+      <div class="flex items-center gap-1 px-4 pt-2 bg-slate-950/60 border-b border-slate-800">
+        <button data-code-tab="full" class="code-tab-btn px-3 py-2 text-xs font-semibold text-indigo-400 border-b-2 border-indigo-500">Full HTML</button>
+        <button data-code-tab="css" class="code-tab-btn px-3 py-2 text-xs font-semibold text-slate-400 hover:text-slate-200 border-b-2 border-transparent">CSS Only</button>
+        <button data-code-tab="js" class="code-tab-btn px-3 py-2 text-xs font-semibold text-slate-400 hover:text-slate-200 border-b-2 border-transparent">JS Only</button>
+      </div>
+      <!-- Code Area -->
+      <div class="flex-1 overflow-auto bg-[#0d1117] p-4">
+        <pre id="exported-code-content" class="text-xs font-mono text-slate-200 whitespace-pre leading-relaxed select-text"></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-20 right-4 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ==================== FLOATING BUILDER ASSISTANT CHATBOT ==================== -->
+  <div id="assistant-widget" class="fixed bottom-4 right-4 z-[90] flex flex-col items-end gap-3">
+    <!-- Chat Drawer -->
+    <div id="assistant-panel" class="hidden w-[340px] sm:w-[370px] h-[470px] max-h-[75vh] bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl shadow-black/60 flex-col overflow-hidden">
+      <!-- Header -->
+      <div class="px-4 py-3 bg-gradient-to-r from-indigo-600 to-cyan-600 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center text-white text-sm font-bold">✦</div>
+          <div>
+            <div class="text-xs font-bold text-white leading-tight">SiteCraft AI Assistant</div>
+            <div class="text-[10px] text-cyan-100">Design tips, CSS snippets &amp; copy</div>
+          </div>
+        </div>
+        <button id="assistant-close" class="p-1 rounded-lg text-white/80 hover:text-white hover:bg-white/15 transition-colors">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <!-- Quick Prompt Chips -->
+      <div class="px-3 py-2 bg-slate-950/70 border-b border-slate-800 flex gap-1.5 overflow-x-auto">
+        <button class="assistant-chip shrink-0 px-2.5 py-1 rounded-full bg-slate-800 hover:bg-indigo-600 text-[10px] font-medium text-slate-200 hover:text-white transition-colors">Suggest a SaaS color palette</button>
+        <button class="assistant-chip shrink-0 px-2.5 py-1 rounded-full bg-slate-800 hover:bg-indigo-600 text-[10px] font-medium text-slate-200 hover:text-white transition-colors">Write a hero headline</button>
+        <button class="assistant-chip shrink-0 px-2.5 py-1 rounded-full bg-slate-800 hover:bg-indigo-600 text-[10px] font-medium text-slate-200 hover:text-white transition-colors">Give me a modern card CSS snippet</button>
+      </div>
+      <!-- Messages -->
+      <div id="assistant-messages" class="flex-1 overflow-y-auto p-3 space-y-2.5 text-xs select-text">
+        <div class="bg-slate-800 text-slate-200 rounded-2xl rounded-tl-sm px-3 py-2 max-w-[88%] leading-relaxed">
+          Hi! I'm your SiteCraft design assistant. Ask me for color palettes, hero headlines, layout advice, or CSS snippets.
+        </div>
+      </div>
+      <!-- Input -->
+      <form id="assistant-form" class="p-2.5 border-t border-slate-800 bg-slate-950 flex items-center gap-2">
+        <input id="assistant-input" type="text" placeholder="Ask about design, CSS, or copy..." class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+        <button type="submit" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition-colors">Send</button>
+      </form>
+    </div>
+
+    <!-- Floating Toggle Button -->
+    <button id="assistant-toggle" class="w-12 h-12 rounded-full bg-gradient-to-br from-indigo-500 to-cyan-500 hover:from-indigo-400 hover:to-cyan-400 text-white shadow-xl shadow-indigo-600/30 flex items-center justify-center transition-transform hover:scale-105" title="Open AI Builder Assistant">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    </button>
+  </div>
+
+  <!-- ==================== APPLICATION LOGIC ==================== -->
+  <script>
+    // ---------- STATE ----------
+    const THEMES = {
+      'modern-saas': {
+        bg: '#ffffff', surface: '#f8fafc', surface2: '#f1f5f9',
+        text: '#0f172a', muted: '#64748b', border: '#e2e8f0',
+        primary: '#4f46e5', accent: '#06b6d4', font: "'Inter', sans-serif", radius: 12
+      },
+      'midnight-dark': {
+        bg: '#0f172a', surface: '#1e293b', surface2: '#334155',
+        text: '#f8fafc', muted: '#94a3b8', border: '#334155',
+        primary: '#8b5cf6', accent: '#38bdf8', font: "'Plus Jakarta Sans', sans-serif", radius: 12
+      },
+      'pastel-creative': {
+        bg: '#fdf4ff', surface: '#ffffff', surface2: '#fae8ff',
+        text: '#3b0764', muted: '#7e22ce', border: '#f0abfc',
+        primary: '#c026d3', accent: '#f472b6', font: "'Nunito', sans-serif", radius: 20
+      },
+      'brutalist-mono': {
+        bg: '#ffffff', surface: '#fef08a', surface2: '#e5e5e5',
+        text: '#000000', muted: '#262626', border: '#000000',
+        primary: '#000000', accent: '#ef4444', font: "'Fira Code', monospace", radius: 0
+      },
+      'emerald-nature': {
+        bg: '#f4f9f4', surface: '#ffffff', surface2: '#dcfce7',
+        text: '#064e3b', muted: '#047857', border: '#bbf7d0',
+        primary: '#059669', accent: '#65a30d', font: "'DM Sans', sans-serif", radius: 14
+      },
+      'sunset-coral': {
+        bg: '#fff7f0', surface: '#ffffff', surface2: '#ffedd5',
+        text: '#431407', muted: '#9a3412', border: '#fed7aa',
+        primary: '#ea580c', accent: '#f43f5e', font: "'Outfit', sans-serif", radius: 16
+      },
+      'cyberpunk-neon': {
+        bg: '#050811', surface: '#0f172a', surface2: '#1e293b',
+        text: '#ecfeff', muted: '#67e8f9', border: '#164e63',
+        primary: '#06b6d4', accent: '#e879f9', font: "'Space Grotesk', sans-serif", radius: 4
+      },
+      'editorial-serif': {
+        bg: '#faf7f2', surface: '#f2ece1', surface2: '#e7e0d2',
+        text: '#1c1917', muted: '#78716c', border: '#d6cec0',
+        primary: '#1c1917', accent: '#9f1239', font: "'Playfair Display', serif", radius: 2
+      },
+      'ocean-glass': {
+        bg: '#f0f9ff', surface: '#ffffff', surface2: '#e0f2fe',
+        text: '#0c4a6e', muted: '#0369a1', border: '#bae6fd',
+        primary: '#0284c7', accent: '#14b8a6', font: "'Poppins', sans-serif", radius: 16
+      },
+      'warm-minimal': {
+        bg: '#f5f2ed', surface: '#ffffff', surface2: '#e7e5e4',
+        text: '#292524', muted: '#78716c', border: '#d6d3d1',
+        primary: '#44403c', accent: '#b45309', font: "'Lora', serif", radius: 8
+      }
+    };
+
+    const MOCK_APIS = {
+      users: {
+        url: 'https://api.example.com/v1/users',
+        items: [
+          { id: 1, name: 'Elena Rostova', role: 'Lead Architect', status: 'Active', location: 'Vancouver, CA' },
+          { id: 2, name: 'Marcus Chen', role: 'Product Designer', status: 'Active', location: 'Victoria, CA' },
+          { id: 3, name: 'Sarah Jenkins', role: 'DevOps Engineer', status: 'Away', location: 'Toronto, CA' }
+        ]
+      },
+      products: {
+        url: 'https://api.example.com/v1/products',
+        items: [
+          { id: 101, name: 'SiteCraft Pro', category: 'SaaS License', price: '$29/mo', stock: 'Unlimited' },
+          { id: 102, name: 'UI Kit Bundle', category: 'Design System', price: '$49', stock: 'In Stock' },
+          { id: 103, name: 'API Connector', category: 'Plugin', price: '$19/mo', stock: 'In Stock' }
+        ]
+      },
+      weather: {
+        url: 'https://api.example.com/v1/weather?city=Saanich',
+        items: [
+          { day: 'Today', condition: 'Partly Cloudy', temp: '11°C', humidity: '68%' },
+          { day: 'Tomorrow', condition: 'Sunny', temp: '14°C', humidity: '54%' },
+          { day: 'Saturday', condition: 'Light Rain', temp: '9°C', humidity: '82%' }
+        ]
+      }
+    };
+
+    const state = {
+      theme: { ...THEMES['modern-saas'] },
+      themeName: 'modern-saas',
+      blocks: [],
+      history: [],
+      selectedBlockId: null,
+      apiLayout: 'cards',
+      activeCodeTab: 'full',
+      formFields: [
+        { type: 'text', label: 'Full Name', placeholder: 'Alex Mercer', required: true },
+        { type: 'email', label: 'Email Address', placeholder: 'alex@company.com', required: true },
+        { type: 'textarea', label: 'Project Details', placeholder: 'Tell us about your project...', required: false }
+      ],
+      calendarEvents: {} // key: blockId_YYYY-M-D -> array of strings
+    };
+
+    let uidCounter = 1;
+    const uid = (prefix = 'blk') => `${prefix}_${uidCounter++}`;
+
+    // ---------- HELPERS ----------
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = type === 'success'
+        ? 'bg-emerald-950/95 border-emerald-500/40 text-emerald-200'
+        : type === 'error'
+          ? 'bg-rose-950/95 border-rose-500/40 text-rose-200'
+          : 'bg-slate-900/95 border-slate-700 text-slate-100';
+      el.className = `toast-anim px-3.5 py-2.5 rounded-xl border shadow-xl text-xs font-medium flex items-center gap-2 ${colors}`;
+      el.innerHTML = `<span class="w-2 h-2 rounded-full ${type === 'success' ? 'bg-emerald-400' : type === 'error' ? 'bg-rose-400' : 'bg-indigo-400'}"></span><span>${msg}</span>`;
+      container.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 220); }, 2600);
+    }
+
+    function pushHistory() {
+      state.history.push(JSON.stringify(state.blocks));
+      if (state.history.length > 25) state.history.shift();
+      document.getElementById('btn-undo').disabled = state.history.length === 0;
+    }
+
+    function copyText(text, label = 'Copied to clipboard!') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(label, 'success');
+      } catch (err) {
+        showToast('Copy failed. Please select and copy manually.', 'error');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function applyThemeVariables() {
+      const canvas = document.getElementById('site-canvas');
+      const t = state.theme;
+      canvas.style.setProperty('--sc-bg', t.bg);
+      canvas.style.setProperty('--sc-surface', t.surface);
+      canvas.style.setProperty('--sc-surface-2', t.surface2);
+      canvas.style.setProperty('--sc-text', t.text);
+      canvas.style.setProperty('--sc-muted', t.muted);
+      canvas.style.setProperty('--sc-border', t.border);
+      canvas.style.setProperty('--sc-primary', t.primary);
+      canvas.style.setProperty('--sc-accent', t.accent);
+      canvas.style.setProperty('--sc-font', t.font);
+      canvas.style.setProperty('--sc-radius', `${t.radius}px`);
+
+      document.getElementById('ctrl-primary').value = t.primary;
+      document.getElementById('val-primary').textContent = t.primary;
+      document.getElementById('ctrl-accent').value = t.accent;
+      document.getElementById('val-accent').textContent = t.accent;
+      document.getElementById('ctrl-font').value = t.font;
+      document.getElementById('ctrl-radius').value = t.radius;
+      document.getElementById('val-radius').textContent = `${t.radius}px`;
+    }
+
+    // ---------- BLOCK HTML GENERATORS ----------
+    function renderBlockInner(block) {
+      const { type, data, id } = block;
+      const r = 'var(--sc-radius)';
+      const border = '1px solid var(--sc-border)';
+
+      if (type === 'navbar') {
+        return `
+          <nav style="display:flex;align-items:center;justify-content:space-between;padding:16px 28px;border-bottom:${border};background:var(--sc-bg);flex-wrap:wrap;gap:12px;">
+            <div style="display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;letter-spacing:-0.02em;">
+              <span style="width:28px;height:28px;border-radius:calc(${r} * 0.6);background:var(--sc-primary);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:14px;">S</span>
+              <span contenteditable="true">SiteCraft</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:20px;font-size:14px;font-weight:500;color:var(--sc-muted);">
+              <a href="#features" style="color:inherit;text-decoration:none;" contenteditable="true">Features</a>
+              <a href="#pricing" style="color:inherit;text-decoration:none;" contenteditable="true">Pricing</a>
+              <a href="#contact" style="color:inherit;text-decoration:none;" contenteditable="true">Contact</a>
+              <button style="background:var(--sc-primary);color:#fff;border:none;padding:8px 16px;border-radius:${r};font-weight:600;font-size:13px;cursor:pointer;" contenteditable="true">Get Started</button>
+            </div>
+          </nav>`;
+      }
+
+      if (type === 'hero') {
+        return `
+          <section style="padding:72px 28px;text-align:center;background:var(--sc-bg);">
+            <div style="max-width:760px;margin:0 auto;">
+              <span style="display:inline-block;padding:5px 14px;border-radius:999px;font-size:12px;font-weight:600;background:var(--sc-surface-2);color:var(--sc-primary);margin-bottom:20px;border:${border};" contenteditable="true">✨ Launch Faster with Visual Blocks</span>
+              <h1 style="font-size:clamp(30px,5vw,52px);font-weight:800;line-height:1.12;letter-spacing:-0.03em;margin:0 0 18px 0;" contenteditable="true">Build modern websites in minutes, not weeks.</h1>
+              <p style="font-size:17px;line-height:1.6;color:var(--sc-muted);margin:0 auto 30px auto;max-width:580px;" contenteditable="true">Combine sleek CSS themes, interactive forms, live calendars, and API widgets with zero friction. Export clean standalone code anytime.</p>
+              <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
+                <button style="background:var(--sc-primary);color:#fff;border:none;padding:12px 24px;border-radius:${r};font-weight:600;font-size:14px;cursor:pointer;" contenteditable="true">Start Building Free</button>
+                <button style="background:var(--sc-surface);color:var(--sc-text);border:${border};padding:12px 24px;border-radius:${r};font-weight:600;font-size:14px;cursor:pointer;" contenteditable="true">View Live Demo</button>
+              </div>
+            </div>
+          </section>`;
+      }
+
+      if (type === 'features') {
+        const items = [
+          { icon: '⚡', title: 'Instant Theme Switching', desc: 'Swap global CSS custom properties for color, typography, and border radius in real time.' },
+          { icon: '🧩', title: 'Modular UI Blocks', desc: 'Stack, reorder, duplicate, and edit hero sections, pricing tables, and footers effortlessly.' },
+          { icon: '🔌', title: 'Live API & Widgets', desc: 'Drop in working forms, monthly calendars, and JSON data feeds ready to export.' }
+        ];
+        return `
+          <section id="features" style="padding:56px 28px;background:var(--sc-surface);border-top:${border};border-bottom:${border};">
+            <div style="max-width:1040px;margin:0 auto;">
+              <div style="text-align:center;margin-bottom:36px;">
+                <h2 style="font-size:28px;font-weight:800;margin:0 0 8px 0;" contenteditable="true">Everything you need to ship</h2>
+                <p style="font-size:15px;color:var(--sc-muted);margin:0;" contenteditable="true">Designed for speed, responsiveness, and clean code output.</p>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;">
+                ${items.map(it => `
+                  <div style="background:var(--sc-bg);border:${border};border-radius:${r};padding:24px;">
+                    <div style="width:40px;height:40px;border-radius:calc(${r} * 0.75);background:var(--sc-surface-2);display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:14px;">${it.icon}</div>
+                    <h3 style="font-size:16px;font-weight:700;margin:0 0 8px 0;" contenteditable="true">${it.title}</h3>
+                    <p style="font-size:13.5px;line-height:1.55;color:var(--sc-muted);margin:0;" contenteditable="true">${it.desc}</p>
+                  </div>`).join('')}
+              </div>
+            </div>
+          </section>`;
+      }
+
+      if (type === 'pricing') {
+        const tiers = [
+          { name: 'Starter', price: '$0', desc: 'For personal projects & prototypes.', features: ['Unlimited local edits', '4 CSS theme templates', 'HTML/CSS/JS export'], featured: false },
+          { name: 'Pro', price: '$29', desc: 'For freelancers & growing teams.', features: ['Everything in Starter', 'Custom API widgets', 'Interactive form builder'], featured: true },
+          { name: 'Enterprise', price: '$99', desc: 'For agencies & large scale apps.', features: ['Everything in Pro', 'Priority support', 'Custom design tokens'], featured: false }
+        ];
+        return `
+          <section id="pricing" style="padding:56px 28px;background:var(--sc-bg);">
+            <div style="max-width:1040px;margin:0 auto;">
+              <div style="text-align:center;margin-bottom:36px;">
+                <h2 style="font-size:28px;font-weight:800;margin:0 0 8px 0;" contenteditable="true">Simple, transparent pricing</h2>
+                <p style="font-size:15px;color:var(--sc-muted);margin:0;" contenteditable="true">Start free and scale as you grow.</p>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;">
+                ${tiers.map(t => `
+                  <div style="background:var(--sc-surface);border:${t.featured ? '2px solid var(--sc-primary)' : border};border-radius:${r};padding:26px;display:flex;flex-direction:column;">
+                    <div style="font-size:14px;font-weight:700;color:${t.featured ? 'var(--sc-primary)' : 'var(--sc-muted)'};margin-bottom:8px;" contenteditable="true">${t.name}</div>
+                    <div style="font-size:34px;font-weight:800;margin-bottom:6px;" contenteditable="true">${t.price}<span style="font-size:13px;font-weight:500;color:var(--sc-muted);">/mo</span></div>
+                    <p style="font-size:13px;color:var(--sc-muted);margin:0 0 18px 0;" contenteditable="true">${t.desc}</p>
+                    <ul style="list-style:none;padding:0;margin:0 0 22px 0;font-size:13px;display:flex;flex-direction:column;gap:8px;flex:1;">
+                      ${t.features.map(f => `<li contenteditable="true">✓ ${f}</li>`).join('')}
+                    </ul>
+                    <button style="width:100%;padding:10px;border-radius:${r};font-weight:600;font-size:13px;cursor:pointer;border:${t.featured ? 'none' : border};background:${t.featured ? 'var(--sc-primary)' : 'var(--sc-bg)'};color:${t.featured ? '#fff' : 'var(--sc-text)'};" contenteditable="true">Choose ${t.name}</button>
+                  </div>`).join('')}
+              </div>
+            </div>
+          </section>`;
+      }
+
+      if (type === 'testimonial') {
+        return `
+          <section style="padding:48px 28px;background:var(--sc-surface);border-top:${border};border-bottom:${border};">
+            <div style="max-width:720px;margin:0 auto;text-align:center;">
+              <div style="font-size:18px;margin-bottom:14px;color:var(--sc-accent);">★★★★★</div>
+              <blockquote style="font-size:20px;font-weight:600;line-height:1.5;margin:0 0 18px 0;" contenteditable="true">"SiteCraft Builder cut our landing page prototyping time from three days down to twenty minutes. The exported code is remarkably clean."</blockquote>
+              <div style="font-size:13.5px;font-weight:700;" contenteditable="true">Jordan Vance</div>
+              <div style="font-size:12px;color:var(--sc-muted);" contenteditable="true">VP of Engineering, Northstar Studio</div>
+            </div>
+          </section>`;
+      }
+
+      if (type === 'custom') {
+        return `
+          <section style="padding:40px 28px;background:var(--sc-bg);">
+            <div style="max-width:960px;margin:0 auto;background:var(--sc-surface);border:${border};border-radius:${r};padding:32px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;">
+              <div style="max-width:560px;">
+                <h3 style="font-size:22px;font-weight:800;margin:0 0 6px 0;" contenteditable="true">Ready to launch your next big idea?</h3>
+                <p style="font-size:14px;color:var(--sc-muted);margin:0;" contenteditable="true">Click directly on this text to customize your heading, description, and call-to-action button.</p>
+              </div>
+              <button style="background:var(--sc-accent);color:#fff;border:none;padding:11px 22px;border-radius:${r};font-weight:700;font-size:13.5px;cursor:pointer;" contenteditable="true">Get in Touch</button>
+            </div>
+          </section>`;
+      }
+
+      if (type === 'footer') {
+        return `
+          <footer style="padding:28px;background:var(--sc-surface);border-top:${border};text-align:center;font-size:13px;color:var(--sc-muted);">
+            <div style="max-width:1040px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+              <div contenteditable="true">© 2026 SiteCraft Builder. All rights reserved.</div>
+              <div style="display:flex;gap:16px;">
+                <a href="#" style="color:inherit;text-decoration:none;" contenteditable="true">Privacy</a>
+                <a href="#" style="color:inherit;text-decoration:none;" contenteditable="true">Terms</a>
+                <a href="#" style="color:inherit;text-decoration:none;" contenteditable="true">GitHub</a>
+              </div>
+            </div>
+          </footer>`;
+      }
+
+      if (type === 'stats') {
+        const stats = [
+          { num: '50K+', label: 'Active Builders' },
+          { num: '99.9%', label: 'Uptime SLA' },
+          { num: '4.9/5', label: 'Average Rating' },
+          { num: '120+', label: 'UI Components' }
+        ];
+        return `
+          <section style="padding:44px 28px;background:var(--sc-surface);border-top:${border};border-bottom:${border};">
+            <div style="max-width:1040px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;text-align:center;">
+              ${stats.map(s => `
+                <div style="background:var(--sc-bg);border:${border};border-radius:${r};padding:22px 16px;">
+                  <div style="font-size:32px;font-weight:800;color:var(--sc-primary);letter-spacing:-0.02em;" contenteditable="true">${s.num}</div>
+                  <div style="font-size:13px;color:var(--sc-muted);margin-top:4px;" contenteditable="true">${s.label}</div>
+                </div>`).join('')}
+            </div>
+          </section>`;
+      }
+
+      if (type === 'faq') {
+        const faqs = [
+          { q: 'Can I export clean HTML, CSS, and JS?', a: 'Yes! Click View / Copy Code in the top toolbar to copy or download a single standalone index.html file.' },
+          { q: 'Are all themes responsive on mobile?', a: 'Every block uses fluid CSS Grid and Flexbox rules that adapt seamlessly across desktop, tablet, and mobile screens.' },
+          { q: 'Do I need a backend for the form and calendar widgets?', a: 'No, both work completely client-side out of the box and can easily be wired to your own API endpoints later.' }
+        ];
+        return `
+          <section style="padding:52px 28px;background:var(--sc-bg);">
+            <div style="max-width:740px;margin:0 auto;">
+              <h2 style="font-size:28px;font-weight:800;text-align:center;margin:0 0 28px 0;" contenteditable="true">Frequently Asked Questions</h2>
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                ${faqs.map((f, idx) => `
+                  <div class="sc-faq-item" style="border:${border};border-radius:${r};background:var(--sc-surface);overflow:hidden;">
+                    <button type="button" class="sc-faq-toggle" style="width:100%;display:flex;justify-content:space-between;align-items:center;padding:16px 20px;background:transparent;border:none;color:var(--sc-text);font-size:14.5px;font-weight:700;cursor:pointer;text-align:left;">
+                      <span contenteditable="true">${f.q}</span>
+                      <span class="sc-faq-icon" style="font-size:18px;color:var(--sc-primary);margin-left:12px;">${idx === 0 ? '−' : '+'}</span>
+                    </button>
+                    <div class="sc-faq-body" style="display:${idx === 0 ? 'block' : 'none'};padding:0 20px 16px;font-size:13.5px;color:var(--sc-muted);line-height:1.6;" contenteditable="true">${f.a}</div>
+                  </div>`).join('')}
+              </div>
+            </div>
+          </section>`;
+      }
+
+      if (type === 'team') {
+        const members = [
+          { init: 'ER', name: 'Elena Rostova', role: 'Founder & CEO', bio: 'Building developer tools and visual design systems for 10+ years.' },
+          { init: 'MC', name: 'Marcus Chen', role: 'Head of Design', bio: 'Passionate about typography, accessibility, and clean interfaces.' },
+          { init: 'SJ', name: 'Sarah Jenkins', role: 'Lead Engineer', bio: 'Specializes in frontend architecture and real-time web apps.' }
+        ];
+        return `
+          <section style="padding:52px 28px;background:var(--sc-surface);border-top:${border};border-bottom:${border};">
+            <div style="max-width:1000px;margin:0 auto;">
+              <h2 style="font-size:28px;font-weight:800;text-align:center;margin:0 0 8px 0;" contenteditable="true">Meet the Team</h2>
+              <p style="font-size:14.5px;color:var(--sc-muted);text-align:center;margin:0 0 32px 0;" contenteditable="true">The people behind the product.</p>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;">
+                ${members.map(m => `
+                  <div style="background:var(--sc-bg);border:${border};border-radius:${r};padding:24px;text-align:center;">
+                    <div style="width:56px;height:56px;border-radius:999px;background:var(--sc-primary);color:#fff;font-weight:800;font-size:18px;display:inline-flex;align-items:center;justify-content:center;margin-bottom:14px;">${m.init}</div>
+                    <h3 style="font-size:16px;font-weight:700;margin:0 0 4px 0;" contenteditable="true">${m.name}</h3>
+                    <div style="font-size:12.5px;font-weight:600;color:var(--sc-accent);margin-bottom:10px;" contenteditable="true">${m.role}</div>
+                    <p style="font-size:13px;color:var(--sc-muted);margin:0;line-height:1.5;" contenteditable="true">${m.bio}</p>
+                  </div>`).join('')}
+              </div>
+            </div>
+          </section>`;
+      }
+
+      if (type === 'newsletter') {
+        return `
+          <section style="padding:52px 28px;background:var(--sc-bg);">
+            <div style="max-width:680px;margin:0 auto;background:var(--sc-surface);border:${border};border-radius:${r};padding:36px 28px;text-align:center;">
+              <h2 style="font-size:24px;font-weight:800;margin:0 0 8px 0;" contenteditable="true">Subscribe to our newsletter</h2>
+              <p style="font-size:14px;color:var(--sc-muted);margin:0 0 22px 0;" contenteditable="true">Get weekly design tips, new UI blocks, and product updates.</p>
+              <form class="sc-newsletter-form" style="display:flex;gap:10px;max-width:460px;margin:0 auto;flex-wrap:wrap;justify-content:center;">
+                <input type="email" required placeholder="you@company.com" style="flex:1;min-width:200px;padding:11px 14px;border-radius:calc(${r} * 0.7);border:${border};background:var(--sc-bg);color:var(--sc-text);font-size:14px;" />
+                <button type="submit" style="padding:11px 22px;border-radius:calc(${r} * 0.7);border:none;background:var(--sc-primary);color:#fff;font-weight:700;font-size:14px;cursor:pointer;">Subscribe</button>
+              </form>
+              <div class="sc-newsletter-msg" style="display:none;margin-top:12px;font-size:13px;font-weight:600;color:var(--sc-accent);">✓ Thanks for subscribing! Check your inbox soon.</div>
+            </div>
+          </section>`;
+      }
+
+      if (type === 'cta') {
+        return `
+          <section style="padding:48px 28px;background:var(--sc-primary);color:#fff;text-align:center;">
+            <div style="max-width:740px;margin:0 auto;">
+              <h2 style="font-size:clamp(24px,4vw,36px);font-weight:800;margin:0 0 12px 0;" contenteditable="true">Ready to ship your website today?</h2>
+              <p style="font-size:15.5px;opacity:0.9;margin:0 0 24px 0;" contenteditable="true">Start with a theme, drop in your blocks, and export production-ready code in one click.</p>
+              <button style="background:#fff;color:var(--sc-primary);border:none;padding:12px 28px;border-radius:${r};font-weight:800;font-size:14px;cursor:pointer;" contenteditable="true">Start Building Now →</button>
+            </div>
+          </section>`;
+      }
+
+      if (type === 'logos') {
+        const brands = ['ACME CORP', 'NORTHSTAR', 'VERCELIX', 'SYNAPSE', 'LUMINA'];
+        return `
+          <section style="padding:32px 28px;background:var(--sc-bg);border-top:${border};border-bottom:${border};text-align:center;">
+            <div style="font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--sc-muted);margin-bottom:18px;" contenteditable="true">Trusted by innovative teams worldwide</div>
+            <div style="max-width:960px;margin:0 auto;display:flex;align-items:center;justify-content:center;gap:32px;flex-wrap:wrap;">
+              ${brands.map(b => `<span style="font-size:15px;font-weight:800;letter-spacing:0.06em;color:var(--sc-muted);opacity:0.75;" contenteditable="true">${b}</span>`).join('')}
+            </div>
+          </section>`;
+      }
+
+      if (type === 'timeline') {
+        const steps = [
+          { num: '01', title: 'Pick a CSS Theme', desc: 'Select from 10 curated design systems or customize colors and fonts.' },
+          { num: '02', title: 'Stack UI Blocks', desc: 'Add heroes, pricing, forms, calendars, FAQ accordions, and chatbots.' },
+          { num: '03', title: 'Export Clean Code', desc: 'Copy or download a single responsive index.html ready to deploy.' }
+        ];
+        return `
+          <section style="padding:52px 28px;background:var(--sc-surface);border-top:${border};border-bottom:${border};">
+            <div style="max-width:980px;margin:0 auto;">
+              <h2 style="font-size:28px;font-weight:800;text-align:center;margin:0 0 32px 0;" contenteditable="true">How It Works</h2>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;">
+                ${steps.map(s => `
+                  <div style="background:var(--sc-bg);border:${border};border-radius:${r};padding:24px;">
+                    <div style="display:inline-block;padding:4px 10px;border-radius:999px;background:var(--sc-surface-2);color:var(--sc-primary);font-size:12px;font-weight:800;margin-bottom:12px;">Step ${s.num}</div>
+                    <h3 style="font-size:16.5px;font-weight:700;margin:0 0 8px 0;" contenteditable="true">${s.title}</h3>
+                    <p style="font-size:13.5px;color:var(--sc-muted);margin:0;line-height:1.55;" contenteditable="true">${s.desc}</p>
+                  </div>`).join('')}
+              </div>
+            </div>
+          </section>`;
+      }
+
+      if (type === 'contact-split') {
+        return `
+          <section style="padding:52px 28px;background:var(--sc-bg);">
+            <div style="max-width:980px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;align-items:stretch;">
+              <div style="background:var(--sc-surface);border:${border};border-radius:${r};padding:28px;display:flex;flex-direction:column;justify-content:center;gap:14px;">
+                <h2 style="font-size:26px;font-weight:800;margin:0;" contenteditable="true">Get in Touch</h2>
+                <p style="font-size:14px;color:var(--sc-muted);margin:0;line-height:1.6;" contenteditable="true">Have a question about a project or need a custom theme? Send us a message and our team will reply promptly.</p>
+                <div style="font-size:13.5px;display:flex;flex-direction:column;gap:8px;margin-top:8px;">
+                  <div contenteditable="true">📧 hello@sitecraft.example</div>
+                  <div contenteditable="true">📞 +1 (555) 234-5678</div>
+                  <div contenteditable="true">📍 Victoria, BC, Canada</div>
+                </div>
+              </div>
+              <form class="sc-live-form" style="background:var(--sc-surface);border:${border};border-radius:${r};padding:28px;display:flex;flex-direction:column;gap:12px;">
+                <input type="text" required placeholder="Your Name" style="padding:10px 12px;border-radius:calc(${r} * 0.7);border:${border};background:var(--sc-bg);color:var(--sc-text);font-size:14px;" />
+                <input type="email" required placeholder="Your Email" style="padding:10px 12px;border-radius:calc(${r} * 0.7);border:${border};background:var(--sc-bg);color:var(--sc-text);font-size:14px;" />
+                <textarea rows="3" required placeholder="How can we help?" style="padding:10px 12px;border-radius:calc(${r} * 0.7);border:${border};background:var(--sc-bg);color:var(--sc-text);font-size:14px;"></textarea>
+                <button type="submit" style="background:var(--sc-primary);color:#fff;border:none;padding:11px 18px;border-radius:calc(${r} * 0.7);font-weight:700;font-size:14px;cursor:pointer;">Send Message</button>
+              </form>
+            </div>
+          </section>`;
+      }
+
+      if (type === 'chatbot') {
+        const botName = data.botName || 'Support Bot';
+        const welcome = data.welcome || 'Hi there! 👋 How can I help you today?';
+        return `
+          <section style="padding:48px 28px;background:var(--sc-surface);border-top:${border};border-bottom:${border};">
+            <div style="max-width:420px;margin:0 auto;background:var(--sc-bg);border:${border};border-radius:${r};overflow:hidden;box-shadow:0 12px 30px -10px rgba(0,0,0,0.12);">
+              <div style="padding:14px 18px;background:var(--sc-primary);color:#fff;display:flex;align-items:center;gap:10px;">
+                <div style="width:32px;height:32px;border-radius:999px;background:rgba(255,255,255,0.22);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;">AI</div>
+                <div>
+                  <div style="font-size:14px;font-weight:700;" contenteditable="true">${botName}</div>
+                  <div style="font-size:11px;opacity:0.85;">● Online</div>
+                </div>
+              </div>
+              <div class="sc-bot-msgs" style="padding:16px;display:flex;flex-direction:column;gap:10px;min-height:150px;max-height:240px;overflow-y:auto;font-size:13.5px;">
+                <div style="align-self:flex-start;background:var(--sc-surface);border:${border};padding:10px 14px;border-radius:calc(${r} * 0.8);max-width:85%;" contenteditable="true">${welcome}</div>
+              </div>
+              <form class="sc-bot-form" style="padding:10px;border-top:${border};display:flex;gap:8px;background:var(--sc-surface);">
+                <input type="text" placeholder="Type a message..." required style="flex:1;padding:9px 12px;border-radius:calc(${r} * 0.6);border:${border};background:var(--sc-bg);color:var(--sc-text);font-size:13px;" />
+                <button type="submit" style="padding:9px 16px;border-radius:calc(${r} * 0.6);border:none;background:var(--sc-primary);color:#fff;font-size:13px;font-weight:700;cursor:pointer;">Send</button>
+              </form>
+            </div>
+          </section>`;
+      }
+
+      if (type === 'calendar') {
+        const year = data.year;
+        const month = data.month;
+        const monthName = new Date(year, month, 1).toLocaleString('default', { month: 'long', year: 'numeric' });
+        const firstDay = new Date(year, month, 1).getDay();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const selectedDay = data.selectedDay || 1;
+        const dayKey = `${id}_${year}-${month}-${selectedDay}`;
+        const events = state.calendarEvents[dayKey] || (selectedDay === 15 ? ['Product Launch Demo @ 2:00 PM'] : selectedDay === 24 ? ['Design Review Sync'] : []);
+
+        let cells = '';
+        for (let i = 0; i < firstDay; i++) {
+          cells += `<div style="padding:8px;"></div>`;
+        }
+        for (let d = 1; d <= daysInMonth; d++) {
+          const isSel = d === selectedDay;
+          const hasEvt = (state.calendarEvents[`${id}_${year}-${month}-${d}`] || []).length > 0 || d === 15 || d === 24;
+          cells += `<button type="button" class="sc-cal-day" data-block-id="${id}" data-day="${d}" style="padding:8px 4px;border-radius:calc(${r} * 0.6);border:1px solid ${isSel ? 'var(--sc-primary)' : 'transparent'};background:${isSel ? 'var(--sc-primary)' : 'transparent'};color:${isSel ? '#fff' : 'var(--sc-text)'};font-size:13px;font-weight:${isSel ? '700' : '500'};cursor:pointer;position:relative;">
+            ${d}
+            ${hasEvt ? `<span style="display:block;width:4px;height:4px;border-radius:999px;background:${isSel ? '#fff' : 'var(--sc-accent)'};margin:2px auto 0;"></span>` : ''}
+          </button>`;
+        }
+
+        const isSplit = data.style === 'split';
+        return `
+          <section style="padding:48px 28px;background:var(--sc-surface);border-top:${border};border-bottom:${border};">
+            <div style="max-width:860px;margin:0 auto;">
+              <h2 style="font-size:24px;font-weight:800;margin:0 0 18px 0;text-align:center;" contenteditable="true">${data.title}</h2>
+              <div style="display:grid;grid-template-columns:${isSplit ? 'repeat(auto-fit,minmax(260px,1fr))' : '1fr'};gap:20px;background:var(--sc-bg);border:${border};border-radius:${r};padding:22px;">
+                <div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+                    <button type="button" class="sc-cal-prev" data-block-id="${id}" style="padding:5px 11px;border-radius:calc(${r} * 0.5);border:${border};background:var(--sc-surface);color:var(--sc-text);cursor:pointer;font-weight:700;">←</button>
+                    <div style="font-weight:700;font-size:15px;">${monthName}</div>
+                    <button type="button" class="sc-cal-next" data-block-id="${id}" style="padding:5px 11px;border-radius:calc(${r} * 0.5);border:${border};background:var(--sc-surface);color:var(--sc-text);cursor:pointer;font-weight:700;">→</button>
+                  </div>
+                  <div style="display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:11px;font-weight:700;color:var(--sc-muted);margin-bottom:6px;">
+                    <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+                  </div>
+                  <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;">
+                    ${cells}
+                  </div>
+                </div>
+                <div style="border-${isSplit ? 'left' : 'top'}:${border};padding-${isSplit ? 'left' : 'top'}:18px;display:flex;flex-direction:column;gap:10px;">
+                  <div style="font-size:13px;font-weight:700;color:var(--sc-primary);">Events for ${monthName.split(' ')[0]} ${selectedDay}</div>
+                  <div style="display:flex;flex-direction:column;gap:6px;min-height:48px;">
+                    ${events.length ? events.map(ev => `<div style="padding:8px 10px;border-radius:calc(${r} * 0.5);background:var(--sc-surface);border:${border};font-size:12.5px;">• ${ev}</div>`).join('') : `<div style="font-size:12.5px;color:var(--sc-muted);">No events scheduled for this date.</div>`}
+                  </div>
+                  <div style="display:flex;gap:6px;margin-top:auto;">
+                    <input type="text" class="sc-cal-input" data-block-id="${id}" placeholder="Add event title..." style="flex:1;padding:8px 10px;border-radius:calc(${r} * 0.5);border:${border};background:var(--sc-surface);color:var(--sc-text);font-size:12.5px;" />
+                    <button type="button" class="sc-cal-add" data-block-id="${id}" style="padding:8px 14px;border-radius:calc(${r} * 0.5);border:none;background:var(--sc-primary);color:#fff;font-size:12.5px;font-weight:600;cursor:pointer;">Add</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>`;
+      }
+
+      if (type === 'api') {
+        const items = data.loaded ? (MOCK_APIS[data.preset]?.items || []) : [];
+        let contentHtml = `<div style="text-align:center;padding:24px;color:var(--sc-muted);font-size:13.5px;border:1px dashed var(--sc-border);border-radius:calc(${r} * 0.7);">Click <strong>Load Data</strong> above to fetch sample JSON from <code>${data.url}</code></div>`;
+
+        if (data.loaded && items.length) {
+          const keys = Object.keys(items[0]);
+          if (data.layout === 'table') {
+            contentHtml = `
+              <div style="overflow-x:auto;border:${border};border-radius:calc(${r} * 0.7);">
+                <table style="width:100%;border-collapse:collapse;font-size:13px;text-align:left;">
+                  <thead style="background:var(--sc-surface-2);">
+                    <tr>${keys.map(k => `<th style="padding:10px 14px;text-transform:capitalize;border-bottom:${border};">${k}</th>`).join('')}</tr>
+                  </thead>
+                  <tbody>
+                    ${items.map(row => `<tr>${keys.map(k => `<td style="padding:10px 14px;border-bottom:${border};">${row[k]}</td>`).join('')}</tr>`).join('')}
+                  </tbody>
+                </table>
+              </div>`;
+          } else {
+            contentHtml = `
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;">
+                ${items.map(row => `
+                  <div style="background:var(--sc-surface);border:${border};border-radius:calc(${r} * 0.75);padding:16px;">
+                    ${keys.map((k, idx) => idx === 0
+                      ? `<div style="font-size:11px;font-weight:700;color:var(--sc-primary);text-transform:uppercase;margin-bottom:4px;">${k}: ${row[k]}</div>`
+                      : idx === 1
+                        ? `<div style="font-size:15px;font-weight:700;margin-bottom:4px;">${row[k]}</div>`
+                        : `<div style="font-size:12.5px;color:var(--sc-muted);">${k}: <strong style="color:var(--sc-text);">${row[k]}</strong></div>`
+                    ).join('')}
+                  </div>`).join('')}
+              </div>`;
+          }
+        }
+
+        return `
+          <section style="padding:48px 28px;background:var(--sc-bg);">
+            <div style="max-width:960px;margin:0 auto;">
+              <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:18px;">
+                <div>
+                  <h2 style="font-size:24px;font-weight:800;margin:0 0 4px 0;" contenteditable="true">${data.title}</h2>
+                  <div style="font-size:12px;font-family:'JetBrains Mono',monospace;color:var(--sc-muted);">GET ${data.url}</div>
+                </div>
+                <button type="button" class="sc-api-fetch" data-block-id="${id}" style="background:var(--sc-primary);color:#fff;border:none;padding:9px 18px;border-radius:calc(${r} * 0.7);font-weight:600;font-size:13px;cursor:pointer;">
+                  ${data.loaded ? '↻ Refresh Data' : '▶ Load Data'}
+                </button>
+              </div>
+              ${contentHtml}
+            </div>
+          </section>`;
+      }
+
+      return '';
+    }
+
+    // ---------- RENDER CANVAS ----------
+    function renderCanvas() {
+      const canvas = document.getElementById('site-canvas');
+      if (state.blocks.length === 0) {
+        canvas.innerHTML = `
+          <div style="padding:90px 24px;text-align:center;color:var(--sc-muted);">
+            <div style="font-size:40px;margin-bottom:12px;">✨</div>
+            <h3 style="font-size:18px;font-weight:700;color:var(--sc-text);margin:0 0 6px 0;">Your canvas is empty</h3>
+            <p style="font-size:13.5px;margin:0;">Select a block, form, calendar, or API widget from the left sidebar to start building.</p>
+          </div>`;
+        return;
+      }
+
+      canvas.innerHTML = state.blocks.map((block, index) => `
+        <div class="sc-block ${state.selectedBlockId === block.id ? 'sc-selected' : ''}" data-block-id="${block.id}">
+          <span class="sc-block-badge">${block.type}</span>
+          <div class="sc-block-toolbar">
+            <button type="button" class="sc-act-up px-1.5 py-1 text-slate-300 hover:text-white hover:bg-slate-800 rounded text-xs" data-id="${block.id}" title="Move Up" ${index === 0 ? 'disabled style="opacity:.35"' : ''}>↑</button>
+            <button type="button" class="sc-act-down px-1.5 py-1 text-slate-300 hover:text-white hover:bg-slate-800 rounded text-xs" data-id="${block.id}" title="Move Down" ${index === state.blocks.length - 1 ? 'disabled style="opacity:.35"' : ''}>↓</button>
+            <button type="button" class="sc-act-dup px-1.5 py-1 text-slate-300 hover:text-white hover:bg-slate-800 rounded text-xs" data-id="${block.id}" title="Duplicate">⧉</button>
+            <button type="button" class="sc-act-del px-1.5 py-1 text-rose-400 hover:text-rose-300 hover:bg-rose-500/20 rounded text-xs" data-id="${block.id}" title="Delete">✕</button>
+          </div>
+          ${renderBlockInner(block)}
+        </div>
+      `).join('');
+
+      bindCanvasEvents();
+    }
+
+    function bindCanvasEvents() {
+      const canvas = document.getElementById('site-canvas');
+
+      // Block Selection
+      canvas.querySelectorAll('.sc-block').forEach(el => {
+        el.addEventListener('click', (e) => {
+          if (e.target.closest('button') || e.target.closest('input') || e.target.closest('textarea') || e.target.closest('select')) return;
+          state.selectedBlockId = el.dataset.blockId;
+          canvas.querySelectorAll('.sc-block').forEach(b => b.classList.toggle('sc-selected', b.dataset.blockId === state.selectedBlockId));
+        });
+      });
+
+      // Move Up
+      canvas.querySelectorAll('.sc-act-up').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const idx = state.blocks.findIndex(b => b.id === btn.dataset.id);
+          if (idx > 0) {
+            pushHistory();
+            [state.blocks[idx - 1], state.blocks[idx]] = [state.blocks[idx], state.blocks[idx - 1]];
+            renderCanvas();
+          }
+        });
+      });
+
+      // Move Down
+      canvas.querySelectorAll('.sc-act-down').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const idx = state.blocks.findIndex(b => b.id === btn.dataset.id);
+          if (idx < state.blocks.length - 1) {
+            pushHistory();
+            [state.blocks[idx], state.blocks[idx + 1]] = [state.blocks[idx + 1], state.blocks[idx]];
+            renderCanvas();
+          }
+        });
+      });
+
+      // Duplicate
+      canvas.querySelectorAll('.sc-act-dup').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const idx = state.blocks.findIndex(b => b.id === btn.dataset.id);
+          if (idx > -1) {
+            pushHistory();
+            const copy = JSON.parse(JSON.stringify(state.blocks[idx]));
+            copy.id = uid(copy.type);
+            state.blocks.splice(idx + 1, 0, copy);
+            state.selectedBlockId = copy.id;
+            renderCanvas();
+            showToast('Block duplicated', 'success');
+          }
+        });
+      });
+
+      // Delete
+      canvas.querySelectorAll('.sc-act-del').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          pushHistory();
+          state.blocks = state.blocks.filter(b => b.id !== btn.dataset.id);
+          if (state.selectedBlockId === btn.dataset.id) state.selectedBlockId = null;
+          renderCanvas();
+          showToast('Block removed');
+        });
+      });
+
+      // Interactive Forms
+      canvas.querySelectorAll('.sc-live-form').forEach(form => {
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          showToast('Form submitted successfully! (Demo mode)', 'success');
+          form.reset();
+        });
+      });
+
+      // Interactive Calendar Navigation & Events
+      canvas.querySelectorAll('.sc-cal-prev').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const blk = state.blocks.find(b => b.id === btn.dataset.blockId);
+          if (!blk) return;
+          blk.data.month--;
+          if (blk.data.month < 0) { blk.data.month = 11; blk.data.year--; }
+          blk.data.selectedDay = 1;
+          renderCanvas();
+        });
+      });
+      canvas.querySelectorAll('.sc-cal-next').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const blk = state.blocks.find(b => b.id === btn.dataset.blockId);
+          if (!blk) return;
+          blk.data.month++;
+          if (blk.data.month > 11) { blk.data.month = 0; blk.data.year++; }
+          blk.data.selectedDay = 1;
+          renderCanvas();
+        });
+      });
+      canvas.querySelectorAll('.sc-cal-day').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const blk = state.blocks.find(b => b.id === btn.dataset.blockId);
+          if (!blk) return;
+          blk.data.selectedDay = Number(btn.dataset.day);
+          renderCanvas();
+        });
+      });
+      canvas.querySelectorAll('.sc-cal-add').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const blk = state.blocks.find(b => b.id === btn.dataset.blockId);
+          const input = canvas.querySelector(`.sc-cal-input[data-block-id="${btn.dataset.blockId}"]`);
+          const val = input ? input.value.trim() : '';
+          if (!blk || !val) return;
+          const key = `${blk.id}_${blk.data.year}-${blk.data.month}-${blk.data.selectedDay}`;
+          if (!state.calendarEvents[key]) state.calendarEvents[key] = [];
+          state.calendarEvents[key].push(val);
+          renderCanvas();
+          showToast('Event added to calendar!', 'success');
+        });
+      });
+
+      // Interactive API Fetch
+      canvas.querySelectorAll('.sc-api-fetch').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const blk = state.blocks.find(b => b.id === btn.dataset.blockId);
+          if (!blk) return;
+          blk.data.loaded = true;
+          renderCanvas();
+          showToast(`Loaded mock JSON from ${blk.data.preset} preset!`, 'success');
+        });
+      });
+
+      // FAQ Accordion Toggle
+      canvas.querySelectorAll('.sc-faq-toggle').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = btn.closest('.sc-faq-item');
+          const body = item.querySelector('.sc-faq-body');
+          const icon = item.querySelector('.sc-faq-icon');
+          const isOpen = body.style.display === 'block';
+          body.style.display = isOpen ? 'none' : 'block';
+          icon.textContent = isOpen ? '+' : '−';
+        });
+      });
+
+      // Newsletter Form
+      canvas.querySelectorAll('.sc-newsletter-form').forEach(form => {
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const msg = form.parentElement.querySelector('.sc-newsletter-msg');
+          if (msg) msg.style.display = 'block';
+          form.reset();
+          showToast('Subscribed to newsletter! (Demo)', 'success');
+        });
+      });
+
+      // Embedded Chatbot Widget
+      canvas.querySelectorAll('.sc-bot-form').forEach(form => {
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const input = form.querySelector('input');
+          const msgs = form.parentElement.querySelector('.sc-bot-msgs');
+          const text = input.value.trim();
+          if (!text) return;
+          msgs.insertAdjacentHTML('beforeend', `<div style="align-self:flex-end;background:var(--sc-primary);color:#fff;padding:9px 13px;border-radius:var(--sc-radius);max-width:85%;">${text}</div>`);
+          input.value = '';
+          msgs.scrollTop = msgs.scrollHeight;
+          setTimeout(() => {
+            msgs.insertAdjacentHTML('beforeend', `<div style="align-self:flex-start;background:var(--sc-surface);border:1px solid var(--sc-border);padding:9px 13px;border-radius:var(--sc-radius);max-width:85%;">Thanks for reaching out about "${text}". A team member will follow up shortly!</div>`);
+            msgs.scrollTop = msgs.scrollHeight;
+          }, 450);
+        });
+      });
+    }
+
+    // ---------- API SNIPPET ----------
+    function updateApiSnippet() {
+      const url = document.getElementById('api-url').value.trim() || 'https://api.example.com/v1/users';
+      document.getElementById('api-snippet').textContent = `async function loadData() {\n  const res = await fetch('${url}');\n  const data = await res.json();\n  console.log(data);\n  return data;\n}`;
+    }
+
+    // ---------- CODE EXPORTER ----------
+    function generateExportParts() {
+      const t = state.theme;
+      const css = `:root {
+  --sc-bg: ${t.bg};
+  --sc-surface: ${t.surface};
+  --sc-surface-2: ${t.surface2};
+  --sc-text: ${t.text};
+  --sc-muted: ${t.muted};
+  --sc-border: ${t.border};
+  --sc-primary: ${t.primary};
+  --sc-accent: ${t.accent};
+  --sc-font: ${t.font};
+  --sc-radius: ${t.radius}px;
 }
 * { box-sizing: border-box; }
 body {
@@ -26,78 +1546,9 @@ body {
   font-family: var(--sc-font);
   line-height: 1.5;
 }
-button, input, textarea, select { font-family: inherit; }
-  </style>
-</head>
-<body>
+button, input, textarea, select { font-family: inherit; }`;
 
-          <nav style="display:flex;align-items:center;justify-content:space-between;padding:16px 28px;border-bottom:1px solid var(--sc-border);background:var(--sc-bg);flex-wrap:wrap;gap:12px;">
-            <div style="display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;letter-spacing:-0.02em;">
-              <span style="width:28px;height:28px;border-radius:calc(var(--sc-radius) * 0.6);background:var(--sc-primary);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:14px;">S</span>
-              <span>SiteCraft</span>
-            </div>
-            <div style="display:flex;align-items:center;gap:20px;font-size:14px;font-weight:500;color:var(--sc-muted);">
-              <a href="#features" style="color:inherit;text-decoration:none;">Features</a>
-              <a href="#pricing" style="color:inherit;text-decoration:none;">Pricing</a>
-              <a href="#contact" style="color:inherit;text-decoration:none;">Contact</a>
-              <button style="background:var(--sc-primary);color:#fff;border:none;padding:8px 16px;border-radius:var(--sc-radius);font-weight:600;font-size:13px;cursor:pointer;">Get Started</button>
-            </div>
-          </nav>
-
-
-          <section style="padding:72px 28px;text-align:center;background:var(--sc-bg);">
-            <div style="max-width:760px;margin:0 auto;">
-              <span style="display:inline-block;padding:5px 14px;border-radius:999px;font-size:12px;font-weight:600;background:var(--sc-surface-2);color:var(--sc-primary);margin-bottom:20px;border:1px solid var(--sc-border);">✨ Launch Faster with Visual Blocks</span>
-              <h1 style="font-size:clamp(30px,5vw,52px);font-weight:800;line-height:1.12;letter-spacing:-0.03em;margin:0 0 18px 0;">Build modern websites in minutes, not weeks.</h1>
-              <p style="font-size:17px;line-height:1.6;color:var(--sc-muted);margin:0 auto 30px auto;max-width:580px;">Combine sleek CSS themes, interactive forms, live calendars, and API widgets with zero friction. Export clean standalone code anytime.</p>
-              <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
-                <button style="background:var(--sc-primary);color:#fff;border:none;padding:12px 24px;border-radius:var(--sc-radius);font-weight:600;font-size:14px;cursor:pointer;">Start Building Free</button>
-                <button style="background:var(--sc-surface);color:var(--sc-text);border:1px solid var(--sc-border);padding:12px 24px;border-radius:var(--sc-radius);font-weight:600;font-size:14px;cursor:pointer;">View Live Demo</button>
-              </div>
-            </div>
-          </section>
-
-
-          <section id="features" style="padding:56px 28px;background:var(--sc-surface);border-top:1px solid var(--sc-border);border-bottom:1px solid var(--sc-border);">
-            <div style="max-width:1040px;margin:0 auto;">
-              <div style="text-align:center;margin-bottom:36px;">
-                <h2 style="font-size:28px;font-weight:800;margin:0 0 8px 0;">Everything you need to ship</h2>
-                <p style="font-size:15px;color:var(--sc-muted);margin:0;">Designed for speed, responsiveness, and clean code output.</p>
-              </div>
-              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;">
-                
-                  <div style="background:var(--sc-bg);border:1px solid var(--sc-border);border-radius:var(--sc-radius);padding:24px;">
-                    <div style="width:40px;height:40px;border-radius:calc(var(--sc-radius) * 0.75);background:var(--sc-surface-2);display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:14px;">⚡</div>
-                    <h3 style="font-size:16px;font-weight:700;margin:0 0 8px 0;">Instant Theme Switching</h3>
-                    <p style="font-size:13.5px;line-height:1.55;color:var(--sc-muted);margin:0;">Swap global CSS custom properties for color, typography, and border radius in real time.</p>
-                  </div>
-                  <div style="background:var(--sc-bg);border:1px solid var(--sc-border);border-radius:var(--sc-radius);padding:24px;">
-                    <div style="width:40px;height:40px;border-radius:calc(var(--sc-radius) * 0.75);background:var(--sc-surface-2);display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:14px;">🧩</div>
-                    <h3 style="font-size:16px;font-weight:700;margin:0 0 8px 0;">Modular UI Blocks</h3>
-                    <p style="font-size:13.5px;line-height:1.55;color:var(--sc-muted);margin:0;">Stack, reorder, duplicate, and edit hero sections, pricing tables, and footers effortlessly.</p>
-                  </div>
-                  <div style="background:var(--sc-bg);border:1px solid var(--sc-border);border-radius:var(--sc-radius);padding:24px;">
-                    <div style="width:40px;height:40px;border-radius:calc(var(--sc-radius) * 0.75);background:var(--sc-surface-2);display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:14px;">🔌</div>
-                    <h3 style="font-size:16px;font-weight:700;margin:0 0 8px 0;">Live API & Widgets</h3>
-                    <p style="font-size:13.5px;line-height:1.55;color:var(--sc-muted);margin:0;">Drop in working forms, monthly calendars, and JSON data feeds ready to export.</p>
-                  </div>
-              </div>
-            </div>
-          </section>
-
-
-          <footer style="padding:28px;background:var(--sc-surface);border-top:1px solid var(--sc-border);text-align:center;font-size:13px;color:var(--sc-muted);">
-            <div style="max-width:1040px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
-              <div>© 2026 SiteCraft Builder. All rights reserved.</div>
-              <div style="display:flex;gap:16px;">
-                <a href="#" style="color:inherit;text-decoration:none;">Privacy</a>
-                <a href="#" style="color:inherit;text-decoration:none;">Terms</a>
-                <a href="#" style="color:inherit;text-decoration:none;">GitHub</a>
-              </div>
-            </div>
-          </footer>
-  <script>
-// Interactive handlers for SiteCraft exported page
+      const js = `// Interactive handlers for SiteCraft exported page
 document.querySelectorAll('.sc-live-form').forEach(form => {
   form.addEventListener('submit', e => {
     e.preventDefault();
@@ -138,7 +1589,369 @@ document.querySelectorAll('.sc-bot-form').forEach(form => {
       msgs.scrollTop = msgs.scrollHeight;
     }, 450);
   });
-});
+});`;
+
+      const bodyHtml = state.blocks.map(b => renderBlockInner(b)).join('\n\n')
+        .replace(/\s*contenteditable="true"/g, '');
+
+      const full = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SiteCraft Exported Website</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fira+Code:wght@400;500;600&family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&family=Lora:wght@400;600;700&family=Merriweather:wght@400;700&family=Montserrat:wght@400;600;700;800&family=Nunito:wght@400;600;700;800&family=Oswald:wght@500;600;700&family=Outfit:wght@400;600;700;800&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Poppins:wght@400;600;700;800&family=Roboto:wght@400;500;700&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+${css}
+  </style>
+</head>
+<body>
+${bodyHtml}
+  <script>
+${js}
+  <\/script>
+</body>
+</html>`;
+      return { full, css, js };
+    }
+
+    function refreshCodeModal() {
+      const parts = generateExportParts();
+      document.getElementById('exported-code-content').textContent = parts[state.activeCodeTab];
+    }
+
+    // ---------- WIRE UP UI CONTROLS ----------
+    // Sidebar Tabs
+    document.querySelectorAll('.sb-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.sb-tab').forEach(t => {
+          t.classList.remove('active', 'border-indigo-500', 'text-indigo-400', 'bg-slate-900');
+          t.classList.add('border-transparent', 'text-slate-400');
+        });
+        tab.classList.add('active', 'border-indigo-500', 'text-indigo-400', 'bg-slate-900');
+        tab.classList.remove('border-transparent', 'text-slate-400');
+        document.querySelectorAll('.sb-panel').forEach(p => p.classList.add('hidden'));
+        document.getElementById(`tab-${tab.dataset.tab}`).classList.remove('hidden');
+      });
+    });
+
+    // Viewport Toggles
+    document.querySelectorAll('.vp-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.vp-btn').forEach(b => {
+          b.classList.remove('bg-indigo-600', 'text-white');
+          b.classList.add('text-slate-400');
+        });
+        btn.classList.add('bg-indigo-600', 'text-white');
+        btn.classList.remove('text-slate-400');
+        const vp = document.getElementById('preview-viewport');
+        const lbl = document.getElementById('viewport-label');
+        if (btn.dataset.viewport === 'desktop') { vp.style.width = '100%'; lbl.textContent = '100%'; }
+        if (btn.dataset.viewport === 'tablet') { vp.style.width = '768px'; lbl.textContent = '768px'; }
+        if (btn.dataset.viewport === 'mobile') { vp.style.width = '390px'; lbl.textContent = '390px'; }
+      });
+    });
+
+    // Theme Presets
+    document.querySelectorAll('.theme-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const name = btn.dataset.theme;
+        state.themeName = name;
+        state.theme = { ...THEMES[name] };
+        document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('border-indigo-500', 'border-2'));
+        btn.classList.add('border-indigo-500', 'border-2');
+        applyThemeVariables();
+        showToast(`Theme switched to ${name.replace('-', ' ')}`, 'success');
+      });
+    });
+
+    // Design Controls
+    document.getElementById('ctrl-primary').addEventListener('input', (e) => {
+      state.theme.primary = e.target.value; applyThemeVariables();
+    });
+    document.getElementById('ctrl-accent').addEventListener('input', (e) => {
+      state.theme.accent = e.target.value; applyThemeVariables();
+    });
+    document.getElementById('ctrl-font').addEventListener('change', (e) => {
+      state.theme.font = e.target.value; applyThemeVariables();
+    });
+    document.getElementById('ctrl-radius').addEventListener('input', (e) => {
+      state.theme.radius = Number(e.target.value); applyThemeVariables();
+    });
+
+    // Add UI Blocks
+    document.querySelectorAll('.add-block-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        pushHistory();
+        const blk = { id: uid(btn.dataset.add), type: btn.dataset.add, data: {} };
+        state.blocks.push(blk);
+        state.selectedBlockId = blk.id;
+        renderCanvas();
+        showToast(`Added ${btn.dataset.add} block`, 'success');
+      });
+    });
+
+    // Form Generator
+    function renderFormFieldsList() {
+      const list = document.getElementById('fg-fields-list');
+      const count = document.getElementById('fg-count');
+      if (!list) return;
+      if (count) count.textContent = state.formFields.length;
+      list.innerHTML = state.formFields.map((f, idx) => `
+        <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-xs">
+          <div class="truncate">
+            <span class="font-semibold text-slate-200">${f.label}</span>
+            <span class="text-[10px] text-slate-500 ml-1">${f.type}${f.required ? ' *' : ''}</span>
+          </div>
+          <button type="button" data-fg-del="${idx}" class="text-rose-400 hover:text-rose-300 text-xs font-bold px-1" title="Remove field">✕</button>
+        </div>
+      `).join('');
+      list.querySelectorAll('[data-fg-del]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.formFields.splice(Number(btn.dataset.fgDel), 1);
+          renderFormFieldsList();
+        });
+      });
+    }
+
+    document.getElementById('fg-add-field').addEventListener('click', () => {
+      const type = document.getElementById('fg-field-type').value;
+      const label = document.getElementById('fg-field-label').value.trim() || `${type.charAt(0).toUpperCase() + type.slice(1)} Field`;
+      const placeholder = document.getElementById('fg-field-placeholder').value.trim();
+      const required = document.getElementById('fg-field-req').checked;
+      state.formFields.push({ type, label, placeholder, required });
+      document.getElementById('fg-field-label').value = '';
+      document.getElementById('fg-field-placeholder').value = '';
+      renderFormFieldsList();
+    });
+    document.getElementById('fg-insert').addEventListener('click', () => {
+      pushHistory();
+      const blk = {
+        id: uid('form'),
+        type: 'form',
+        data: {
+          title: document.getElementById('fg-title').value.trim() || 'Contact Us',
+          submitLabel: document.getElementById('fg-submit').value.trim() || 'Submit',
+          fields: JSON.parse(JSON.stringify(state.formFields))
+        }
+      };
+      state.blocks.push(blk);
+      state.selectedBlockId = blk.id;
+      renderCanvas();
+      showToast('Interactive form added to canvas!', 'success');
+    });
+
+    // Calendar Widget
+    document.getElementById('cal-insert').addEventListener('click', () => {
+      pushHistory();
+      const now = new Date();
+      const blk = {
+        id: uid('cal'),
+        type: 'calendar',
+        data: {
+          title: document.getElementById('cal-title').value.trim() || 'Events Calendar',
+          style: document.getElementById('cal-style').value,
+          year: now.getFullYear(),
+          month: now.getMonth(),
+          selectedDay: now.getDate()
+        }
+      };
+      state.blocks.push(blk);
+      state.selectedBlockId = blk.id;
+      renderCanvas();
+      showToast('Calendar widget added to canvas!', 'success');
+    });
+
+    // API Widget
+    document.getElementById('api-preset').addEventListener('change', (e) => {
+      document.getElementById('api-url').value = MOCK_APIS[e.target.value].url;
+      updateApiSnippet();
+    });
+    document.getElementById('api-url').addEventListener('input', updateApiSnippet);
+    document.querySelectorAll('.api-layout-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.apiLayout = btn.dataset.layout;
+        document.querySelectorAll('.api-layout-btn').forEach(b => {
+          b.classList.remove('bg-indigo-600', 'text-white', 'border-indigo-500');
+          b.classList.add('bg-slate-950', 'text-slate-400', 'border-slate-700');
+        });
+        btn.classList.add('bg-indigo-600', 'text-white', 'border-indigo-500');
+        btn.classList.remove('bg-slate-950', 'text-slate-400', 'border-slate-700');
+      });
+    });
+    document.getElementById('api-insert').addEventListener('click', () => {
+      pushHistory();
+      const preset = document.getElementById('api-preset').value;
+      const blk = {
+        id: uid('api'),
+        type: 'api',
+        data: {
+          title: document.getElementById('api-title').value.trim() || 'Live API Data Feed',
+          preset,
+          url: document.getElementById('api-url').value.trim() || MOCK_APIS[preset].url,
+          layout: state.apiLayout,
+          loaded: true
+        }
+      };
+      state.blocks.push(blk);
+      state.selectedBlockId = blk.id;
+      renderCanvas();
+      showToast('API widget added to canvas!', 'success');
+    });
+
+    document.getElementById('api-copy-snippet').addEventListener('click', () => {
+      copyText(document.getElementById('api-snippet').textContent, 'fetch() snippet copied!');
+    });
+
+    // Toolbar Actions: Undo & Clear
+    document.getElementById('btn-undo').addEventListener('click', () => {
+      if (state.history.length === 0) return;
+      state.blocks = JSON.parse(state.history.pop());
+      document.getElementById('btn-undo').disabled = state.history.length === 0;
+      renderCanvas();
+      showToast('Undid last change');
+    });
+
+    document.getElementById('btn-clear').addEventListener('click', () => {
+      if (state.blocks.length === 0) return;
+      pushHistory();
+      state.blocks = [];
+      state.selectedBlockId = null;
+      renderCanvas();
+      showToast('Canvas cleared');
+    });
+
+    // Code Preview & Export Modal
+    const codeModal = document.getElementById('code-modal');
+    document.getElementById('btn-toggle-code').addEventListener('click', () => {
+      refreshCodeModal();
+      codeModal.classList.remove('hidden');
+      codeModal.classList.add('flex');
+    });
+    document.getElementById('btn-close-modal').addEventListener('click', () => {
+      codeModal.classList.add('hidden');
+      codeModal.classList.remove('flex');
+    });
+    codeModal.addEventListener('click', (e) => {
+      if (e.target === codeModal) {
+        codeModal.classList.add('hidden');
+        codeModal.classList.remove('flex');
+      }
+    });
+    document.querySelectorAll('.code-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.activeCodeTab = btn.dataset.codeTab;
+        document.querySelectorAll('.code-tab-btn').forEach(b => {
+          b.classList.remove('text-indigo-400', 'border-indigo-500');
+          b.classList.add('text-slate-400', 'border-transparent');
+        });
+        btn.classList.add('text-indigo-400', 'border-indigo-500');
+        btn.classList.remove('text-slate-400', 'border-transparent');
+        refreshCodeModal();
+      });
+    });
+    document.getElementById('btn-copy-code').addEventListener('click', () => {
+      copyText(document.getElementById('exported-code-content').textContent, 'Code copied to clipboard!');
+    });
+    document.getElementById('btn-download-html').addEventListener('click', () => {
+      const { full } = generateExportParts();
+      const blob = new Blob([full], { type: 'text/html' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'index.html';
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast('Downloaded index.html!', 'success');
+    });
+
+    // ---------- FLOATING BUILDER ASSISTANT CHATBOT ----------
+    const assistantPanel = document.getElementById('assistant-panel');
+    const assistantMsgs = document.getElementById('assistant-messages');
+    const assistantInput = document.getElementById('assistant-input');
+
+    document.getElementById('assistant-toggle').addEventListener('click', () => {
+      const isHidden = assistantPanel.classList.contains('hidden');
+      assistantPanel.classList.toggle('hidden', !isHidden);
+      assistantPanel.classList.toggle('flex', isHidden);
+    });
+    document.getElementById('assistant-close').addEventListener('click', () => {
+      assistantPanel.classList.add('hidden');
+      assistantPanel.classList.remove('flex');
+    });
+
+    function appendAssistantMsg(text, role = 'bot') {
+      const div = document.createElement('div');
+      div.className = role === 'user'
+        ? 'ml-auto bg-indigo-600 text-white rounded-2xl rounded-tr-sm px-3 py-2 max-w-[85%] leading-relaxed'
+        : 'bg-slate-800 text-slate-200 rounded-2xl rounded-tl-sm px-3 py-2 max-w-[90%] leading-relaxed whitespace-pre-wrap';
+      div.textContent = text;
+      assistantMsgs.appendChild(div);
+      assistantMsgs.scrollTop = assistantMsgs.scrollHeight;
+      return div;
+    }
+
+    function getFallbackReply(prompt) {
+      const p = prompt.toLowerCase();
+      if (p.includes('palette') || p.includes('color')) {
+        return 'SaaS Palette Idea:\n• Primary: #4f46e5 (Indigo)\n• Accent: #06b6d4 (Cyan)\n• Background: #f8fafc\n• Surface: #ffffff\n• Text: #0f172a\nTry the "Modern SaaS" or "Ocean Glass" preset in the Design tab!';
+      }
+      if (p.includes('headline') || p.includes('hero')) {
+        return 'Hero Headline Ideas:\n1. "Launch faster with modular design blocks."\n2. "Turn your idea into production code in minutes."\n3. "Build, customize, and ship — zero boilerplate."';
+      }
+      if (p.includes('css') || p.includes('card')) {
+        return '.modern-card {\n  background: var(--sc-surface);\n  border: 1px solid var(--sc-border);\n  border-radius: var(--sc-radius);\n  padding: 24px;\n  transition: transform .2s ease;\n}\n.modern-card:hover {\n  transform: translateY(-3px);\n}';
+      }
+      return 'Great question! Try combining a Hero block, Logo Cloud, Stats Bar, and FAQ Accordion for a high-converting landing page. You can also switch themes in the Design tab anytime.';
+    }
+
+    async function askBuilderAssistant(prompt) {
+      appendAssistantMsg(prompt, 'user');
+      const thinking = appendAssistantMsg('Thinking...', 'bot');
+      try {
+        const apiKey = '';
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+        const res = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            systemInstruction: { parts: [{ text: 'You are SiteCraft AI, a concise and helpful web design & CSS assistant inside a website builder. Keep replies short, practical, and formatted cleanly.' }] }
+          })
+        });
+        if (!res.ok) throw new Error('API unavailable');
+        const data = await res.json();
+        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        thinking.textContent = reply || getFallbackReply(prompt);
+      } catch {
+        thinking.textContent = getFallbackReply(prompt);
+      }
+      assistantMsgs.scrollTop = assistantMsgs.scrollHeight;
+    }
+
+    document.getElementById('assistant-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const q = assistantInput.value.trim();
+      if (!q) return;
+      assistantInput.value = '';
+      askBuilderAssistant(q);
+    });
+    document.querySelectorAll('.assistant-chip').forEach(chip => {
+      chip.addEventListener('click', () => askBuilderAssistant(chip.textContent.trim()));
+    });
+
+    // ---------- INITIALIZE ----------
+    window.addEventListener('DOMContentLoaded', () => {
+      state.blocks = [
+        { id: uid('navbar'), type: 'navbar', data: {} },
+        { id: uid('hero'), type: 'hero', data: {} },
+        { id: uid('features'), type: 'features', data: {} },
+        { id: uid('footer'), type: 'footer', data: {} }
+      ];
+      applyThemeVariables();
+      renderFormFieldsList();
+      updateApiSnippet();
+      renderCanvas();
+    });
   </script>
 </body>
 </html>
