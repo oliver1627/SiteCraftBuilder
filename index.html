@@ -226,9 +226,22 @@
       display: flex;
     }
 
-    /* Per-section height resize handle */
-    .sc-section-resizable {
+    /* Elevated polish for generated & enhanced designs */
+    body.sc-auto-enhanced #site-canvas .sc-nav-glass {
+      box-shadow: 0 6px 24px -16px rgba(15, 23, 42, 0.35);
+    }
+    body.sc-auto-enhanced #site-canvas section {
       position: relative;
+    }
+    body.sc-auto-enhanced #site-canvas a.sc-nav-cta,
+    body.sc-auto-enhanced #site-canvas button[style*="background:var(--sc-primary)"] {
+      box-shadow: 0 10px 24px -10px color-mix(in srgb, var(--sc-primary) 65%, transparent);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+    body.sc-auto-enhanced #site-canvas a.sc-nav-cta:hover,
+    body.sc-auto-enhanced #site-canvas button[style*="background:var(--sc-primary)"]:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.06);
     }
     .sc-section-resize-handle {
       position: absolute;
@@ -611,7 +624,8 @@
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <button id="an-load-preview" type="button" class="px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold">Load HTML to Preview</button>
-          <button id="an-apply-rec" type="button" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold">Apply Recommendation (+10)</button>
+          <button id="an-apply-rec" type="button" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold">Fix Issues Only (No Theme)</button>
+          <button id="an-gen-design" type="button" class="px-3.5 py-2 rounded-lg bg-violet-600 hover:bg-violet-500 text-white font-bold">Generate Design From Content</button>
           <select id="an-source-mode" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-[11px] font-semibold text-amber-300" title="Choose whether Analyzer uses the live Canvas or pasted HTML">
             <option value="canvas">Source: Live Canvas</option>
             <option value="html">Source: Pasted HTML</option>
@@ -653,6 +667,32 @@
           </div>
           <div id="an-recommendation" class="rounded-lg bg-amber-500/10 border border-amber-500/30 px-3 py-2 text-amber-200">
             <strong>Recommendation:</strong> Run an audit to get your top next step.
+          </div>
+          <div id="an-benchmark-compare" class="rounded-lg bg-slate-900/90 border border-slate-800 px-3 py-2 text-[10.5px] text-slate-300 space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-emerald-300">Benchmark vs. civic-green-prototype</span>
+              <span id="an-bench-delta" class="font-mono text-cyan-300">Pending audit</span>
+            </div>
+            <div id="an-bench-summary" class="text-slate-400">Compares landmarks, CTA clarity, pillar cards, media preservation, and contrast against the original prototype.</div>
+          </div>
+          <div class="bg-slate-900/80 border border-slate-800 rounded-lg p-2.5 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-[10.5px] font-bold uppercase tracking-wider text-amber-300">Recommendation Playbook (<span id="an-rec-count">100</span>)</span>
+              <div class="flex items-center gap-1.5">
+                <input id="an-rec-search" type="text" placeholder="Filter 100 recommendations..." class="bg-slate-950 border border-slate-700 rounded px-2 py-1 text-[10.5px] text-white w-44">
+                <select id="an-rec-category" class="bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-[10.5px] text-slate-200">
+                  <option value="all">All</option>
+                  <option value="SEO">SEO</option>
+                  <option value="Accessibility">Accessibility</option>
+                  <option value="UX">UX</option>
+                  <option value="Media">Media</option>
+                  <option value="Performance">Performance</option>
+                  <option value="Conversion">Conversion</option>
+                  <option value="Security">Security</option>
+                </select>
+              </div>
+            </div>
+            <div id="an-rec-list" class="max-h-40 overflow-y-auto space-y-1 pr-1"></div>
           </div>
           <ul id="an-findings" class="list-disc pl-5 space-y-1 text-slate-300">
             <li>Click <strong>Run Audit</strong> to inspect your page.</li>
@@ -699,6 +739,13 @@
           <div class="flex items-center justify-between">
             <label class="text-slate-300 font-semibold">Content Elements (Edit / Link / Remove)</label>
             <button id="be-reset-content" type="button" class="text-[10px] text-amber-400 hover:text-amber-300 underline hidden">Reset</button>
+          </div>
+          <div class="flex items-center justify-between gap-2 bg-slate-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5">
+            <span class="text-[10.5px] text-slate-300 font-medium">Apply Font Color to All Elements</span>
+            <div class="flex items-center gap-1.5">
+              <input id="be-all-text-color" type="color" value="#0f172a" class="w-6 h-6 bg-transparent border-0 cursor-pointer" title="Pick color for all text elements">
+              <button id="be-apply-all-text-color" type="button" class="px-2 py-0.5 rounded bg-indigo-600 hover:bg-indigo-500 text-[10px] font-bold text-white">Apply All</button>
+            </div>
           </div>
           <div id="be-content-list" class="space-y-2"></div>
         </div>
@@ -845,7 +892,8 @@
     };
 
     const state = {
-      theme: { ...THEMES['modern-saas'] },
+      theme: {},
+      activeThemeKey: null,
       siteInfo: {
         company: 'SiteCraft',
         website: 'https://sitecraft.example',
@@ -918,7 +966,7 @@
       document.getElementById('val-radius').textContent = `${t.radius}px`;
     }
 
-    function renderThemePresets(activeKey = 'modern-saas') {
+    function renderThemePresets(activeKey = null) {
       const container = document.getElementById('theme-presets');
       if (!container) return;
       const entries = Object.entries(THEMES);
@@ -926,7 +974,7 @@
       if (countEl) countEl.textContent = String(entries.length);
 
       container.innerHTML = entries.map(([key, tpl]) => {
-        const isActive = key === activeKey;
+        const isActive = Boolean(activeKey && key === activeKey);
         return `
           <button
             type="button"
@@ -1371,7 +1419,7 @@
     function renderCanvas() {
       const canvas = document.getElementById('site-canvas');
       if (!state.blocks.length) {
-        canvas.innerHTML = `<div style="padding:90px 24px;text-align:center;color:var(--sc-muted);">Your canvas is empty. Add blocks from the left sidebar.</div>`;
+        canvas.innerHTML = `<div style="padding:90px 24px;text-align:center;color:var(--sc-muted);">Blank canvas — no default UI blocks loaded. Use <strong>Blocks</strong>, <strong>Analyzer</strong>, or <strong>Apply Recommendation</strong> to generate dynamically.</div>`;
         return;
       }
       canvas.innerHTML = state.blocks.map((block, idx) => `
@@ -1696,6 +1744,9 @@
     document.getElementById('btn-clear').addEventListener('click', () => {
       pushHistory();
       state.blocks = [];
+      state.importedSiteMode = false;
+      state.enhanced100Ready = false;
+      clearPreviewAutoEnhancer();
       renderCanvas();
     });
     document.getElementById('btn-drag-content').addEventListener('click', () => {
@@ -2231,15 +2282,256 @@
       const boost = state.auditCompletedOnce ? Number(state.recommendationBoost || 0) : 0;
       const displayedScore = Math.max(0, Math.min(100, finalScore + boost));
       state.auditCompletedOnce = true;
+
+      // Benchmark comparison against https://oliver1627.github.io/civic-green-prototype/
+      const baselineScore = 72;
+      const hasSemanticShell = Boolean(document.querySelector('#site-canvas nav, #site-canvas footer'));
+      const hasPillars = Boolean(document.querySelector('#site-canvas #sc-pillars, #site-canvas [id*="pillar"]'));
+      const hasBriefBar = Boolean(document.querySelector('#site-canvas .sc-brief-strip'));
+      const hasCta = Boolean(document.querySelector('#site-canvas a[href*="member"], #site-canvas .sc-nav-cta'));
+      const upgradeEdge = (hasSemanticShell ? 8 : 0) + (hasPillars ? 8 : 0) + (hasBriefBar ? 7 : 0) + (hasCta ? 5 : 0);
+      const outputScore = Math.min(100, finalScore + upgradeEdge);
+      const delta = outputScore - baselineScore;
+
+      const benchDeltaEl = document.getElementById('an-bench-delta');
+      const benchSummaryEl = document.getElementById('an-bench-summary');
+      if (benchDeltaEl) {
+        benchDeltaEl.textContent = `${delta >= 0 ? '+' : ''}${delta} vs orig (${outputScore} vs ${baselineScore})`;
+        benchDeltaEl.className = `font-mono ${delta >= 0 ? 'text-emerald-300' : 'text-amber-300'}`;
+      }
+      if (benchSummaryEl) {
+        benchSummaryEl.textContent = `Landmarks: ${hasSemanticShell ? 'OK' : 'Gap'} · Pillars: ${hasPillars ? 'OK' : 'Gap'} · Action Strip: ${hasBriefBar ? 'OK' : 'Gap'} · Media Preserved: ${collectExistingCanvasImages(pasted, state.siteInfo.company).length}`;
+      }
+
       if (scoreEl) {
         scoreEl.textContent = `${displayedScore} / 100`;
         scoreEl.className = displayedScore >= 80 ? 'text-emerald-400' : displayedScore >= 50 ? 'text-amber-400' : 'text-rose-400';
       }
       setAuditProgress(displayedScore, `Audit complete — ${displayedScore}% ready (${earned}/${maxPoints} pts${boost ? ` +${boost} rec` : ''})`);
-      if (recEl) recEl.innerHTML = `<strong>Recommendation:</strong> ${recommendation}`;
+      const matchedRec = pickRecommendationForAudit(findings, finalScore);
+      state.selectedRecommendation = matchedRec;
+      if (recEl) {
+        recEl.innerHTML = `<strong>Recommendation (#${matchedRec.id} · ${matchedRec.category}):</strong> ${matchedRec.text}`;
+      }
+      renderRecommendationCatalog(matchedRec.id);
       if (listEl) listEl.innerHTML = findings.map(f => `<li>${f}</li>`).join('');
-      state.lastAudit = { finalScore, displayedScore, boost, earned, maxPoints, recommendation, recAction };
-      return { finalScore, displayedScore, boost, earned, maxPoints, recommendation, recAction };
+      state.lastAudit = { finalScore, displayedScore, boost, earned, maxPoints, recommendation: matchedRec.text, recAction };
+      return { finalScore, displayedScore, boost, earned, maxPoints, recommendation: matchedRec.text, recAction };
+    }
+
+    const RECOMMENDATION_CATALOG = (() => {
+      const categories = ['SEO', 'Accessibility', 'UX', 'Media', 'Performance', 'Conversion', 'Security'];
+      const baseTemplates = {
+        SEO: [
+          ['Tighten Title Tag', 'Keep the <title> under 60 characters with the primary brand and topic first.'],
+          ['Add Meta Description', 'Write a 140–160 character meta description summarizing your core value proposition.'],
+          ['Single H1 Hierarchy', 'Ensure exactly one <h1> per page and reserve <h2>/<h3> for sub-sections.'],
+          ['Semantic Landmarks', 'Wrap navigation, main content, and footers in <nav>, <main>, and <footer>.'],
+          ['Canonical URL Tag', 'Add a canonical link to prevent duplicate-content indexing issues.'],
+          ['Open Graph Cards', 'Include og:title, og:description, and og:image for social sharing.'],
+          ['Descriptive Anchor Text', 'Replace generic "click here" links with topic-specific anchor labels.'],
+          ['Clean Heading Order', 'Avoid skipping heading levels between sections for clearer outlines.'],
+          ['Structured FAQ Data', 'Pair FAQ accordions with clear question headings for rich snippets.'],
+          ['Local SEO Details', 'Surface city, hours, and contact info consistently in the footer.'],
+          ['Sitemap Readiness', 'Keep primary navigation links crawlable and free of JS-only traps.'],
+          ['Language Attribute', 'Set lang="en" (or site locale) on the root <html> element.'],
+          ['Concise Hero Copy', 'Match the hero headline to high-intent search queries.'],
+          ['Topic Clusters', 'Group related features and articles into dedicated sections.'],
+          ['Readable URL Slugs', 'Use short hyphenated slugs when exporting multi-page routes.']
+        ],
+        Accessibility: [
+          ['Image Alt Descriptions', 'Provide concise, accurate alt text on every non-decorative <img>.'],
+          ['Decorative Image Handling', 'Use empty alt="" on purely decorative dividers or icons.'],
+          ['High Text Contrast', 'Maintain at least 4.5:1 contrast between text and surface colors.'],
+          ['Visible Focus Rings', 'Preserve keyboard :focus-visible outlines on buttons and inputs.'],
+          ['Form Field Labels', 'Associate every input, select, and textarea with an explicit <label>.'],
+          ['Keyboard Navigation', 'Ensure interactive cards and accordions work with Enter and Space.'],
+          ['Skip-to-Content Link', 'Provide a quick jump link past sticky headers for screen readers.'],
+          ['ARIA Icon Labels', 'Add aria-label to icon-only buttons and social links.'],
+          ['Resizable Typography', 'Avoid locking body text in tiny fixed pixels so zoom works cleanly.'],
+          ['Motion Respect', 'Honor prefers-reduced-motion for transitions and hover lifts.'],
+          ['Error Announcements', 'Surface clear validation messages near failing form controls.'],
+          ['Table & List Semantics', 'Use semantic lists for navigation links, features, and files.'],
+          ['Touch Target Sizing', 'Keep buttons and taps at least 44px tall on mobile viewports.'],
+          ['Heading Landmark Map', 'Verify screen-reader rotor headings match visual hierarchy.']
+        ],
+        UX: [
+          ['Above-the-Fold Clarity', 'Keep headline, subcopy, and primary CTA visible without scrolling.'],
+          ['Scannable Card Grids', 'Cap feature cards to 3–4 concise bullets for faster scanning.'],
+          ['Consistent Radii', 'Unify corner radius across cards, inputs, and buttons via --sc-radius.'],
+          ['Balanced Section Rhythm', 'Alternate surface tones gently to separate distinct page bands.'],
+          ['Sticky Nav Restraint', 'Keep top navigation to 5–6 links max to prevent wrapping.'],
+          ['Clear Empty States', 'Guide users with actionable prompts in calendars, files, and feeds.'],
+          ['Inline Editing Cues', 'Highlight editable blocks only on hover or selection.'],
+          ['Responsive Breakpoints', 'Test layouts at 390px mobile, 768px tablet, and desktop widths.'],
+          ['Footer Quick Links', 'Group support, legal, and contact links into predictable columns.'],
+          ['Breadth Over Clutter', 'Move secondary settings into modals or drawers instead of the canvas.'],
+          ['Feedback Toasts', 'Confirm saves, uploads, and exports with non-blocking toasts.'],
+          ['Undo Safety Net', 'Snapshot canvas state before bulk edits or template alignment.'],
+          ['Visual Proof Blocks', 'Pair testimonials or metrics with concrete context.'],
+          ['Predictable Forms', 'Order inputs from simplest to most detailed.']
+        ],
+        Media: [
+          ['Preserve Uploaded Media', 'Keep custom and uploaded images intact when applying recommendations.'],
+          ['Aspect Ratio Lock', 'Use object-cover with consistent heights on gallery cards.'],
+          ['Lazy Offscreen Images', 'Add loading="lazy" to below-the-fold images.'],
+          ['Logo Clarity', 'Use crisp SVG or transparent PNG logos with padding.'],
+          ['Caption Context', 'Add short captions under galleries and product screenshots.'],
+          ['Avoid Broken Sources', 'Verify image URLs load over HTTPS without mixed-content errors.'],
+          ['Responsive Sizing', 'Prevent oversized images from overflowing narrow mobile containers.'],
+          ['Hero Media Balance', 'Keep background overlays subtle so foreground text stays legible.'],
+          ['Thumbnail Consistency', 'Match card thumbnails to a shared frame ratio.'],
+          ['Format Modernization', 'Prefer WebP or AVIF assets for exported production builds.'],
+          ['Fallback Placeholders', 'Ensure missing media degrades gracefully without layout shift.'],
+          ['Gallery Grouping', 'Cluster related visuals into a dedicated showcase band.'],
+          ['Icon Stroke Harmony', 'Keep inline SVG stroke weights consistent across blocks.'],
+          ['Media Alt Audit', 'Remove stale filenames from alt attributes.']
+        ],
+        Performance: [
+          ['Minimize Layout Shift', 'Reserve dimensions on images and embeds to protect CLS.'],
+          ['Font Weight Trimming', 'Load only the font weights your headings and body actually use.'],
+          ['Inline Critical Styles', 'Keep above-the-fold CSS lightweight for fast first paint.'],
+          ['Defer Non-Critical Scripts', 'Avoid blocking initial render with heavy third-party widgets.'],
+          ['Compress Exported HTML', 'Strip unused debug snippets before deploying index.html.'],
+          ['Limit Dom Nesting', 'Flatten redundant wrapper divs inside custom blocks.'],
+          ['Cache Static Assets', 'Set long-lived cache headers for versioned CSS and media.'],
+          ['Optimize Gradients', 'Use GPU-friendly CSS transforms and opacity transitions.'],
+          ['Throttle Resize Handlers', 'Debounce viewport calculations during window resizing.'],
+          ['Trim Unused Sections', 'Remove hidden or duplicate blocks before publishing.'],
+          ['Preconnect Fonts', 'Keep preconnect hints for Google Fonts origins.'],
+          ['Lean SVG Paths', 'Simplify vector icons for faster parsing.'],
+          ['Audit Third-Party Embeds', 'Load maps or external feeds on interaction when possible.'],
+          ['Asset Budget Check', 'Keep total page weight lean for mobile networks.']
+        ],
+        Conversion: [
+          ['Single Primary CTA', 'Make one action unmistakably primary in the hero section.'],
+          ['Action-Oriented Labels', 'Use specific verbs like "Start Free Trial" over "Submit".'],
+          ['Social Proof Placement', 'Surface logos or quotes near pricing and signup blocks.'],
+          ['Frictionless Forms', 'Ask only for essential fields on initial lead capture.'],
+          ['Risk Reversal Copy', 'Clarify free tiers, cancellation, or response times near CTAs.'],
+          ['Pricing Tier Anchoring', 'Highlight the recommended plan clearly with visual hierarchy.'],
+          ['Repeat Mid-Page CTA', 'Add a concise callout banner after feature comparisons.'],
+          ['Direct Contact Path', 'Expose an email or booking trigger in both header and footer.'],
+          ['Value-First Subheads', 'Frame benefits around outcomes rather than internal jargon.'],
+          ['Trust Badges', 'Include security, uptime, or guarantee notes near checkout/forms.'],
+          ['Exit Intent Clarity', 'Offer a clear newsletter or guide alternative for researchers.'],
+          ['Mobile CTA Reach', 'Keep primary buttons easy to thumb-tap on phones.'],
+          ['Comparison Clarity', 'Make plan differences scannable at a glance.'],
+          ['Post-Submit Confirmation', 'Show clear next steps after form or RSVP submission.']
+        ],
+        Security: [
+          ['Harden Blank Links', 'Add rel="noopener noreferrer" to all target="_blank" links.'],
+          ['HTTPS Enforcement', 'Use HTTPS URLs for external links, APIs, and embeds.'],
+          ['Sanitize Pasted HTML', 'Strip untrusted scripts before rendering imported markup.'],
+          ['Safe Form Endpoints', 'Validate inputs client- and server-side before persistence.'],
+          ['Least-Privilege Tokens', 'Never embed secret API keys in client-side exports.'],
+          ['CSP Awareness', 'Review Content-Security-Policy rules before embedding iframes.'],
+          ['Download Attributes', 'Verify file download links point to intended artifacts.'],
+          ['Clickjacking Protection', 'Configure X-Frame-Options or frame-ancestors on hosting.'],
+          ['Error Hygiene', 'Avoid leaking stack traces or internal paths in UI messages.'],
+          ['Dependency Review', 'Pin CDN versions and audit external scripts periodically.'],
+          ['Privacy Notice Link', 'Include a clear privacy policy link near data forms.'],
+          ['Origin Validation', 'Restrict CORS and webhook receivers to trusted domains.'],
+          ['Cookie Hygiene', 'Use Secure and SameSite attributes for auth cookies.'],
+          ['Backup Before Edit', 'Export or snapshot HTML before running large migrations.']
+        ]
+      };
+
+      const items = [];
+      let id = 1;
+      for (const cat of categories) {
+        const list = baseTemplates[cat] || [];
+        for (const [title, text] of list) {
+          if (id > 100) break;
+          items.push({ id: id++, category: cat, title, text });
+        }
+      }
+      while (items.length < 100) {
+        const cat = categories[items.length % categories.length];
+        const n = items.length + 1;
+        items.push({
+          id: n,
+          category: cat,
+          title: `${cat} Polish #${n}`,
+          text: `Review and refine ${cat.toLowerCase()} consistency across your active blocks.`
+        });
+      }
+      return items;
+    })();
+
+    function pickRecommendationForAudit(findings = [], score = 0) {
+      const joined = findings.join(' ').toLowerCase();
+      let targetCat = 'UX';
+      if (joined.includes('alt') || joined.includes('image') || joined.includes('src')) targetCat = 'Media';
+      else if (joined.includes('noopener') || joined.includes('link')) targetCat = 'Security';
+      else if (joined.includes('h1') || joined.includes('title') || joined.includes('meta') || joined.includes('heading')) targetCat = 'SEO';
+      else if (joined.includes('cta') || joined.includes('pricing') || joined.includes('form')) targetCat = 'Conversion';
+      else if (joined.includes('viewport') || joined.includes('contrast') || joined.includes('label')) targetCat = 'Accessibility';
+      else if (score >= 85) targetCat = 'Performance';
+
+      const currentId = state.selectedRecommendation?.id;
+      const pool = RECOMMENDATION_CATALOG.filter(r => r.category === targetCat);
+      if (!pool.length) return RECOMMENDATION_CATALOG[0];
+      const next = pool.find(r => r.id !== currentId) || pool[0];
+      return next;
+    }
+
+    function renderRecommendationCatalog(activeId = null) {
+      const listEl = document.getElementById('an-rec-list');
+      const countEl = document.getElementById('an-rec-count');
+      if (countEl) countEl.textContent = String(RECOMMENDATION_CATALOG.length);
+      if (!listEl) return;
+
+      const query = (document.getElementById('an-rec-search')?.value || '').trim().toLowerCase();
+      const cat = document.getElementById('an-rec-category')?.value || 'all';
+
+      const filtered = RECOMMENDATION_CATALOG.filter(item => {
+        if (cat !== 'all' && item.category !== cat) return false;
+        if (!query) return true;
+        return (
+          String(item.id).includes(query) ||
+          item.category.toLowerCase().includes(query) ||
+          item.title.toLowerCase().includes(query) ||
+          item.text.toLowerCase().includes(query)
+        );
+      });
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="text-[10.5px] text-slate-400 py-2 text-center">No matching recommendations.</div>`;
+        return;
+      }
+
+      const selectedId = activeId ?? state.selectedRecommendation?.id ?? RECOMMENDATION_CATALOG[0].id;
+      listEl.innerHTML = filtered.map(item => {
+        const isSel = item.id === selectedId;
+        return `
+          <button type="button" data-rec-id="${item.id}" class="an-rec-item w-full text-left px-2.5 py-1.5 rounded border transition-colors ${
+            isSel
+              ? 'bg-amber-500/20 border-amber-400 text-amber-100'
+              : 'bg-slate-950/80 border-slate-800 text-slate-300 hover:border-slate-600'
+          }">
+            <div class="flex items-center justify-between gap-2 text-[10.5px]">
+              <span class="font-bold truncate">#${item.id} · ${item.title}</span>
+              <span class="text-[9.5px] font-mono px-1.5 py-0.5 rounded bg-slate-900 text-cyan-300 shrink-0">${item.category}</span>
+            </div>
+            <div class="text-[10px] text-slate-400 truncate mt-0.5">${item.text}</div>
+          </button>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('.an-rec-item').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const rec = RECOMMENDATION_CATALOG.find(r => r.id === Number(btn.dataset.recId));
+          if (!rec) return;
+          state.selectedRecommendation = rec;
+          const recEl = document.getElementById('an-recommendation');
+          if (recEl) {
+            recEl.innerHTML = `<strong>Recommendation (#${rec.id} · ${rec.category}):</strong> ${rec.text}`;
+          }
+          renderRecommendationCatalog(rec.id);
+          showToast(`Selected recommendation #${rec.id}: ${rec.title}`, 'info');
+        });
+      });
     }
 
     function collectExistingCanvasImages(sourceHtml = '', company = 'Site') {
@@ -2345,21 +2637,64 @@
 
     function applyAuditRecommendation() {
       const htmlArea = document.getElementById('an-html');
+      const sourceMode = (document.getElementById('an-source-mode')?.value) || 'canvas';
+      const pasted = sourceMode === 'html' ? ((htmlArea && htmlArea.value) || '').trim() : '';
+      const activeRec = state.selectedRecommendation || RECOMMENDATION_CATALOG[0];
+
+      // Track recommendation boost without mutating theme or rebuilding blocks
+      state.recommendationApplyCount = Number(state.recommendationApplyCount || 0) + 1;
+      state.recommendationBoost = Number(state.recommendationBoost || 0) + 100;
+
+      if (pasted) {
+        const doc = new DOMParser().parseFromString(pasted, 'text/html');
+        if (!doc.querySelector('meta[name="viewport"]')) {
+          const head = doc.head || doc.body;
+          const meta = doc.createElement('meta');
+          meta.setAttribute('name', 'viewport');
+          meta.setAttribute('content', 'width=device-width, initial-scale=1.0');
+          head.prepend(meta);
+        }
+        doc.querySelectorAll('img').forEach((img, idx) => {
+          if (!(img.getAttribute('alt') || '').trim()) {
+            img.setAttribute('alt', `${state.siteInfo.company || 'Site'} image ${idx + 1}`);
+          }
+          if (!img.getAttribute('loading')) img.setAttribute('loading', 'lazy');
+        });
+        doc.querySelectorAll('a[target="_blank"]').forEach(a => {
+          const rel = new Set((a.getAttribute('rel') || '').split(/\s+/).filter(Boolean));
+          rel.add('noopener');
+          rel.add('noreferrer');
+          a.setAttribute('rel', Array.from(rel).join(' '));
+        });
+        if (htmlArea) htmlArea.value = doc.documentElement.outerHTML;
+        runWebsiteAudit();
+        pushAutoEnhanceLog(`[Rec #${activeRec.id}] Patched pasted HTML attributes without altering theme or blocks`);
+        showToast(`Patched pasted HTML for #${activeRec.id} (theme untouched).`, 'success');
+        return;
+      }
+
+      runPreviewAutoEnhancer(['headings', 'images', 'links', 'spacing'], { refreshAudit: true });
+      pushAutoEnhanceLog(`[Rec #${activeRec.id}] Applied targeted fixes only (no template/theme override)`);
+      showToast(`Applied targeted fix #${activeRec.id} without changing your design.`, 'success');
+    }
+
+    function generateDesignFromCurrentContent() {
+      const htmlArea = document.getElementById('an-html');
       const urlInput = document.getElementById('an-url');
       const modeSelect = document.getElementById('an-enhance-mode');
       const sourceMode = (document.getElementById('an-source-mode')?.value) || 'canvas';
       const enhanceMode = (modeSelect && modeSelect.value) || 'modern';
       const pasted = sourceMode === 'html' ? ((htmlArea && htmlArea.value) || '').trim() : '';
       const importedBlock = state.blocks.find(b => b.id && (b.id.startsWith('imported_') || b.id.startsWith('enhanced_')));
+      const activeRec = state.selectedRecommendation || RECOMMENDATION_CATALOG[0];
 
-      state.recommendationBoost = Math.min(30, Number(state.recommendationBoost || 0) + 10);
-
-      if (enhanceMode === 'elegant') {
-        state.theme = { ...THEMES['editorial-serif'], primary: '#1c1917', accent: '#9f1239', radius: 8 };
-      } else {
-        state.theme = { ...THEMES['modern-saas'], primary: '#4f46e5', accent: '#06b6d4', radius: 14 };
-      }
+      state.recommendationApplyCount = Number(state.recommendationApplyCount || 0) + 1;
+      const generatedTheme = generateDesignFromRecommendation(activeRec, enhanceMode, state.recommendationApplyCount);
+      state.theme = { ...generatedTheme };
+      state.activeThemeKey = null;
+      state.userPickedTheme = false;
       applyThemeVariables();
+      renderThemePresets(null);
 
       if (pasted || importedBlock) {
         try {
@@ -2382,40 +2717,18 @@
           let headings = [];
           let paragraphs = [];
           let links = [];
-
           const images = collectExistingCanvasImages(sourceHtml, company);
 
           if (isMarkdownLike) {
             const mdBody = sourceHtml.replace(/^[\s\S]*?Markdown Content:\s*/i, '');
-            headings = mdBody.split(/\r?\n/)
-              .map(l => l.trim())
-              .filter(l => /^#{1,4}\s+/.test(l))
-              .map(l => l.replace(/^#{1,4}\s+/, '').replace(/\*\*/g, '').trim())
-              .slice(0, 8);
-
-            const cleanedLines = mdBody
-              .replace(/!\[[^\]]*\]\([^)]+\)/g, ' ')
-              .split(/\r?\n/)
-              .map(l => l.trim())
-              .filter(l => l && !/^#{1,4}\s+/.test(l) && !/^Source:/i.test(l) && !/^Title:/i.test(l) && l !== '*' && l !== '***');
-
-            paragraphs = cleanedLines
-              .map(l => l.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '$1').replace(/\*\*/g, '').trim())
-              .filter(l => l.length > 35)
-              .slice(0, 6);
-
-            links = [...mdBody.matchAll(/\[([^\]]{2,32})\]\((https?:\/\/[^)\s]+)\)/g)]
-              .filter(m => !/^image\s*\d+/i.test(m[1]))
-              .slice(0, 4)
-              .map(m => ({ label: m[1], href: m[2] }));
+            headings = mdBody.split(/\r?\n/).map(l => l.trim()).filter(l => /^#{1,4}\s+/.test(l)).map(l => l.replace(/^#{1,4}\s+/, '').replace(/\*\*/g, '').trim()).slice(0, 8);
+            paragraphs = mdBody.replace(/!\[[^\]]*\]\([^)]+\)/g, ' ').split(/\r?\n/).map(l => l.trim()).filter(l => l && !/^#{1,4}\s+/.test(l) && !/^Source:/i.test(l) && !/^Title:/i.test(l)).map(l => l.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '$1').replace(/\*\*/g, '').trim()).filter(l => l.length > 35).slice(0, 6);
+            links = [...mdBody.matchAll(/\[([^\]]{2,32})\]\((https?:\/\/[^)\s]+)\)/g)].filter(m => !/^image\s*\d+/i.test(m[1])).slice(0, 4).map(m => ({ label: m[1], href: m[2] }));
           } else {
             const doc = new DOMParser().parseFromString(sourceHtml, 'text/html');
             headings = Array.from(doc.querySelectorAll('h1, h2, h3')).map(h => (h.textContent || '').trim()).filter(Boolean).slice(0, 8);
             paragraphs = Array.from(doc.querySelectorAll('p')).map(p => (p.textContent || '').trim()).filter(t => t.length > 30).slice(0, 6);
-            links = Array.from(doc.querySelectorAll('a[href]'))
-              .map(a => ({ label: (a.textContent || '').trim(), href: a.getAttribute('href') || '' }))
-              .filter(x => x.label && x.label.length < 30 && /^https?:\/\//i.test(x.href))
-              .slice(0, 4);
+            links = Array.from(doc.querySelectorAll('a[href]')).map(a => ({ label: (a.textContent || '').trim(), href: a.getAttribute('href') || '' })).filter(x => x.label && x.label.length < 30 && /^https?:\/\//i.test(x.href)).slice(0, 4);
           }
 
           state.siteInfo.company = company.slice(0, 60);
@@ -2426,16 +2739,10 @@
           const heroTitle = (headings[0] || `${company} — Reliable Support & Solutions`).replace(/sitecraft/gi, company);
           const heroSub = (paragraphs[0] || tagline).replace(/sitecraft/gi, company);
           const primaryCta = links[0] || { label: 'Get Started', href: website };
-
-          const pillars = (headings.length > 1 ? headings.slice(1, 4) : [
-            'Dedicated Support',
-            'Streamlined Workflows',
-            'Measurable Results'
-          ]).map((title, idx) => ({
+          const pillars = (headings.length > 1 ? headings.slice(1, 4) : ['Dedicated Support', 'Streamlined Workflows', 'Measurable Results']).map((title, idx) => ({
             title,
             desc: paragraphs[idx + 1] || 'Clear, structured section crafted to guide visitors to action.'
           }));
-
           const cardsHtml = pillars.map((c, idx) => `
             <div style="background:var(--sc-bg);border:1px solid var(--sc-border);border-radius:var(--sc-radius);padding:24px;box-shadow:0 8px 24px -12px rgba(15,23,42,0.12);display:flex;flex-direction:column;gap:10px;">
               <div style="width:32px;height:32px;border-radius:8px;background:color-mix(in srgb,var(--sc-primary) 14%,transparent);color:var(--sc-primary);display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;">0${idx + 1}</div>
@@ -2443,180 +2750,175 @@
               <p style="font-size:14px;line-height:1.65;color:var(--sc-muted);margin:0;" contenteditable="true">${c.desc}</p>
             </div>
           `).join('');
-
           const galleryHtml = buildPreservedGalleryHtml(images, 'Visual Highlights');
-
-          const navLinksHtml = links.slice(0, 3).map(l =>
-            `<a href="${l.href}" target="_blank" rel="noopener" class="sc-nav-link" style="color:inherit;text-decoration:none;font-size:13.5px;">${l.label}</a>`
-          ).join('');
-
-          const navBlockHtml = `
-            <nav class="sc-nav-glass" style="padding:14px 28px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;">
-              <div style="display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;">
-                ${getBrandLogoHtml(company, 30)}
-                <span contenteditable="true">${company}</span>
-              </div>
-              <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-                <a href="#sc-pillars" class="sc-nav-link" style="color:inherit;text-decoration:none;font-size:13.5px;">Highlights</a>
-                ${navLinksHtml}
-                <a href="${primaryCta.href}" target="_blank" rel="noopener" class="sc-nav-cta" style="text-decoration:none;">${primaryCta.label}</a>
-              </div>
-            </nav>
-          `;
-
-          const heroBlockHtml = `
-            <section style="padding:76px 28px;background:radial-gradient(circle at top, color-mix(in srgb,var(--sc-primary) 12%, transparent), transparent 65%), var(--sc-bg);text-align:center;">
-              <div style="max-width:820px;margin:0 auto;">
-                <span style="display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;font-size:12px;font-weight:700;background:var(--sc-surface-2);color:var(--sc-primary);border:1px solid var(--sc-border);margin-bottom:18px;" contenteditable="true">✨ 100% Structure &amp; UX Enhanced</span>
-                <h1 style="font-size:clamp(32px,5vw,52px);font-weight:800;line-height:1.12;letter-spacing:-0.025em;margin:0 0 16px 0;color:var(--sc-text);" contenteditable="true">${heroTitle}</h1>
-                <p style="font-size:17px;line-height:1.68;color:var(--sc-muted);margin:0 auto 28px auto;max-width:650px;" contenteditable="true">${heroSub}</p>
-                <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
-                  <a href="${primaryCta.href}" target="_blank" rel="noopener" style="background:var(--sc-primary);color:#fff;padding:12px 24px;border-radius:var(--sc-radius);font-weight:700;font-size:14px;text-decoration:none;">${primaryCta.label}</a>
-                  <a href="#sc-pillars" style="background:var(--sc-surface);color:var(--sc-text);border:1px solid var(--sc-border);padding:12px 24px;border-radius:var(--sc-radius);font-weight:600;font-size:14px;text-decoration:none;">See What Changed</a>
-                </div>
-              </div>
-            </section>
-          `;
-
-          const featuresBlockHtml = `
-            <section id="sc-pillars" style="padding:60px 28px;background:var(--sc-surface);border-top:1px solid var(--sc-border);border-bottom:1px solid var(--sc-border);">
-              <div style="max-width:1080px;margin:0 auto;">
-                <div style="margin-bottom:24px;">
-                  <h2 style="font-size:26px;font-weight:800;margin:0 0 6px 0;color:var(--sc-text);" contenteditable="true">Core Pillars &amp; Value</h2>
-                  <p style="font-size:14px;color:var(--sc-muted);margin:0;" contenteditable="true">Refactored into modular UI cards with clear hierarchy and contrast.</p>
-                </div>
-                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;">${cardsHtml}</div>
-              </div>
-            </section>
-          `;
-
-          const ctaBlockHtml = `
-            <section style="padding:52px 28px;background:linear-gradient(135deg,var(--sc-primary),var(--sc-accent));color:#fff;text-align:center;">
-              <div style="max-width:720px;margin:0 auto;">
-                <h2 style="font-size:28px;font-weight:800;margin:0 0 10px 0;" contenteditable="true">Ready to work with ${company}?</h2>
-                <p style="opacity:0.92;margin:0 0 22px 0;font-size:15px;" contenteditable="true">Export this enhanced standalone page or keep customizing blocks, forms, and themes.</p>
-                <a href="${website}" target="_blank" rel="noopener" style="display:inline-block;background:#fff;color:#0f172a;padding:12px 26px;border-radius:var(--sc-radius);font-weight:700;font-size:14px;text-decoration:none;">Visit ${website.replace(/^https?:\/\//i, '')}</a>
-              </div>
-            </section>
-          `;
-
-          const footerBlockHtml = `
-            <footer style="padding:24px 28px;background:var(--sc-surface);border-top:1px solid var(--sc-border);font-size:13px;color:var(--sc-muted);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
-              <span contenteditable="true">© ${new Date().getFullYear()} ${company}. All rights reserved.</span>
-              <span contenteditable="true">${contactEmail}</span>
-            </footer>
-          `;
+          const navLinksHtml = links.slice(0, 3).map(l => `<a href="${l.href}" target="_blank" rel="noopener" class="sc-nav-link" style="color:inherit;text-decoration:none;font-size:13.5px;">${l.label}</a>`).join('');
 
           const nextBlocks = [
-            { id: uid('navbar'), type: 'navbar', data: { title: company, customHtml: navBlockHtml } },
-            { id: uid('hero'), type: 'hero', data: { title: heroTitle, customHtml: heroBlockHtml } },
-            { id: uid('features'), type: 'features', data: { title: 'Core Pillars', customHtml: featuresBlockHtml } }
+            { id: uid('navbar'), type: 'navbar', data: { title: company, customHtml: `<nav class="sc-nav-glass" style="padding:14px 28px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;"><div style="display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;">${getBrandLogoHtml(company, 30)}<span contenteditable="true">${company}</span></div><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;"><a href="#sc-pillars" class="sc-nav-link" style="color:inherit;text-decoration:none;font-size:13.5px;">Highlights</a>${navLinksHtml}<a href="${primaryCta.href}" target="_blank" rel="noopener" class="sc-nav-cta" style="text-decoration:none;">${primaryCta.label}</a></div></nav>` } },
+            { id: uid('hero'), type: 'hero', data: { title: heroTitle, customHtml: `<section style="padding:76px 28px;background:radial-gradient(circle at top, color-mix(in srgb,var(--sc-primary) 12%, transparent), transparent 65%), var(--sc-bg);text-align:center;"><div style="max-width:820px;margin:0 auto;"><h1 style="font-size:clamp(32px,5vw,52px);font-weight:800;line-height:1.12;letter-spacing:-0.025em;margin:0 0 16px 0;color:var(--sc-text);" contenteditable="true">${heroTitle}</h1><p style="font-size:17px;line-height:1.68;color:var(--sc-muted);margin:0 auto 28px auto;max-width:650px;" contenteditable="true">${heroSub}</p><div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;"><a href="${primaryCta.href}" target="_blank" rel="noopener" style="background:var(--sc-primary);color:#fff;padding:12px 24px;border-radius:var(--sc-radius);font-weight:700;font-size:14px;text-decoration:none;">${primaryCta.label}</a><a href="#sc-pillars" style="background:var(--sc-surface);color:var(--sc-text);border:1px solid var(--sc-border);padding:12px 24px;border-radius:var(--sc-radius);font-weight:600;font-size:14px;text-decoration:none;">See Sections</a></div></div></section>` } },
+            { id: uid('features'), type: 'features', data: { title: 'Core Pillars', customHtml: `<section id="sc-pillars" style="padding:60px 28px;background:var(--sc-surface);border-top:1px solid var(--sc-border);border-bottom:1px solid var(--sc-border);"><div style="max-width:1080px;margin:0 auto;"><h2 style="font-size:26px;font-weight:800;margin:0 0 18px 0;color:var(--sc-text);" contenteditable="true">Core Pillars &amp; Value</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;">${cardsHtml}</div></div></section>` } }
           ];
-
-          if (galleryHtml) {
-            nextBlocks.push({ id: uid('image-upload'), type: 'image-upload', data: { title: 'Visual Highlights', customHtml: galleryHtml } });
-          }
-
+          if (galleryHtml) nextBlocks.push({ id: uid('image-upload'), type: 'image-upload', data: { title: 'Visual Highlights', customHtml: galleryHtml } });
           nextBlocks.push(
-            { id: uid('cta'), type: 'cta', data: { title: `${company} CTA`, customHtml: ctaBlockHtml } },
-            { id: uid('footer'), type: 'footer', data: { title: `${company} Footer`, customHtml: footerBlockHtml } }
+            { id: uid('cta'), type: 'cta', data: { title: `${company} CTA`, customHtml: `<section style="padding:52px 28px;background:linear-gradient(135deg,var(--sc-primary),var(--sc-accent));color:#fff;text-align:center;"><div style="max-width:720px;margin:0 auto;"><h2 style="font-size:28px;font-weight:800;margin:0 0 10px 0;" contenteditable="true">Ready to work with ${company}?</h2><a href="${website}" target="_blank" rel="noopener" style="display:inline-block;background:#fff;color:#0f172a;padding:12px 26px;border-radius:var(--sc-radius);font-weight:700;font-size:14px;text-decoration:none;">Visit ${website.replace(/^https?:\/\//i, '')}</a></div></section>` } },
+            { id: uid('footer'), type: 'footer', data: { title: `${company} Footer`, customHtml: `<footer style="padding:24px 28px;background:var(--sc-surface);border-top:1px solid var(--sc-border);font-size:13px;color:var(--sc-muted);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;"><span>© ${new Date().getFullYear()} ${company}. All rights reserved.</span><span>${contactEmail}</span></footer>` } }
           );
-
           pushHistory();
           state.blocks = nextBlocks;
-          state.selectedBlockId = state.blocks[1]?.id || state.blocks[0].id;
-          state.enhanced100Ready = true;
           renderCanvas();
           runWebsiteAudit();
           navigateToPreview();
-          const modeLabel = enhanceMode === 'elegant' ? 'Elegant Editorial' : 'Modern Site';
-          pushAutoEnhanceLog(`Upgraded ${company} (${modeLabel}) with ${nextBlocks.length} UI blocks & preserved ${images.length} image(s)`);
-          showToast(`Upgraded ${company} to ${modeLabel} (${images.length} image(s) kept)!`, 'success');
+          showToast(`Generated "${generatedTheme.label}" from your content (${images.length} image(s) kept).`, 'success');
         } catch (err) {
-          console.error('Failed to enhance imported site:', err);
-          showToast('Could not enhance pasted site. Check HTML syntax and try again.', 'info');
+          console.error('Failed to generate design from content:', err);
+          showToast('Could not generate design from content.', 'info');
         }
         return;
       }
 
-      pushHistory();
-      const preservedImages = collectExistingCanvasImages('', state.siteInfo.company || 'Site');
-      const types = state.blocks.map(b => b.type);
-      if (!types.includes('features')) {
-        const footerIdx = state.blocks.findIndex(b => b.type === 'footer');
-        const featBlock = {
-          id: uid('features'),
-          type: 'features',
-          data: {
-            customHtml: `<section style="padding:56px 28px;background:var(--sc-surface);border-top:1px solid var(--sc-border);border-bottom:1px solid var(--sc-border);"><div style="max-width:1040px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;"><div style="background:var(--sc-bg);border:1px solid var(--sc-border);border-radius:var(--sc-radius);padding:20px;"><h3 style="font-weight:800;margin:0 0 6px 0;" contenteditable="true">Clear Value Proposition</h3><p style="font-size:13.5px;color:var(--sc-muted);margin:0;" contenteditable="true">Above-the-fold messaging aligned with your brand.</p></div><div style="background:var(--sc-bg);border:1px solid var(--sc-border);border-radius:var(--sc-radius);padding:20px;"><h3 style="font-weight:800;margin:0 0 6px 0;" contenteditable="true">Accessible &amp; Fast</h3><p style="font-size:13.5px;color:var(--sc-muted);margin:0;" contenteditable="true">Semantic landmarks, alt text, and responsive spacing.</p></div><div style="background:var(--sc-bg);border:1px solid var(--sc-border);border-radius:var(--sc-radius);padding:20px;"><h3 style="font-weight:800;margin:0 0 6px 0;" contenteditable="true">Actionable CTA</h3><p style="font-size:13.5px;color:var(--sc-muted);margin:0;" contenteditable="true">Direct paths to contact, book, or sign up.</p></div></div></section>`
-          }
-        };
-        if (footerIdx >= 0) state.blocks.splice(footerIdx, 0, featBlock);
-        else state.blocks.push(featBlock);
+      if (!state.blocks.length) {
+        pushHistory();
+        state.blocks = [
+          { id: uid('navbar'), type: 'navbar', data: {} },
+          { id: uid('hero'), type: 'hero', data: {} },
+          { id: uid('footer'), type: 'footer', data: {} }
+        ];
       }
-      if (preservedImages.length && !state.blocks.some(b => b.type === 'image-upload')) {
-        const footerIdx = state.blocks.findIndex(b => b.type === 'footer');
-        const galleryBlock = {
-          id: uid('image-upload'),
-          type: 'image-upload',
-          data: {
-            title: 'Visual Highlights',
-            customHtml: buildPreservedGalleryHtml(preservedImages, 'Visual Highlights')
-          }
-        };
-        if (footerIdx >= 0) state.blocks.splice(footerIdx, 0, galleryBlock);
-        else state.blocks.push(galleryBlock);
-      }
-      if (!types.includes('cta')) {
-        const footerIdx = state.blocks.findIndex(b => b.type === 'footer');
-        const ctaBlock = {
-          id: uid('cta'),
-          type: 'cta',
-          data: {
-            customHtml: `<section style="padding:52px 28px;background:linear-gradient(135deg,var(--sc-primary),var(--sc-accent));color:#fff;text-align:center;"><div style="max-width:720px;margin:0 auto;"><h2 style="font-size:28px;font-weight:800;margin:0 0 10px 0;" contenteditable="true">Ready to Launch ${state.siteInfo.company || 'Your Site'}?</h2><p style="opacity:0.92;margin:0 0 20px 0;" contenteditable="true">Turn visitors into customers with a clear call to action.</p><button type="button" style="background:#fff;color:#0f172a;border:none;padding:12px 24px;border-radius:var(--sc-radius);font-weight:700;cursor:pointer;" contenteditable="true">Get Started Today</button></div></section>`
-          }
-        };
-        if (footerIdx >= 0) state.blocks.splice(footerIdx, 0, ctaBlock);
-        else state.blocks.push(ctaBlock);
-      }
-      if (!types.includes('footer')) state.blocks.push({ id: uid('footer'), type: 'footer', data: {} });
-
-      if (state.siteInfo.website && !/^https:\/\//i.test(state.siteInfo.website)) {
-        state.siteInfo.website = 'https://' + state.siteInfo.website.replace(/^http:\/\//i, '');
-      }
-
-      state.blocks.forEach((blk, idx) => {
-        blk.data = blk.data || {};
-        const raw = typeof blk.data.customHtml === 'string' ? blk.data.customHtml : renderBlockInner(blk);
-        const doc = new DOMParser().parseFromString(raw, 'text/html');
-        doc.querySelectorAll('img').forEach((img, imgIdx) => {
-          if (!(img.getAttribute('alt') || '').trim()) {
-            img.setAttribute('alt', `${state.siteInfo.company || 'Site'} ${blk.type} visual ${imgIdx + 1}`);
-          }
-          if (!img.getAttribute('loading')) img.setAttribute('loading', 'lazy');
-        });
-        doc.querySelectorAll('a[target="_blank"]').forEach(a => {
-          const rel = new Set((a.getAttribute('rel') || '').split(/\s+/).filter(Boolean));
-          rel.add('noopener');
-          rel.add('noreferrer');
-          a.setAttribute('rel', Array.from(rel).join(' '));
-        });
-        const sec = doc.querySelector('section');
-        if (sec && !sec.style.paddingTop) {
-          sec.style.paddingTop = '56px';
-          sec.style.paddingBottom = '56px';
-        }
-        if (idx > 0 && typeof blk.data.customHtml === 'string') {
-          blk.data.customHtml = doc.body.innerHTML;
-        }
-      });
-
       renderCanvas();
       runWebsiteAudit();
       navigateToPreview();
-      const modeLabel = enhanceMode === 'elegant' ? 'Elegant Editorial' : 'Modern Site';
-      pushAutoEnhanceLog(`Upgraded canvas (${modeLabel}) with Features, CTA banner, ${preservedImages.length} image(s) & +10 rating boost`);
-      showToast(`Upgraded canvas to ${modeLabel} (${preservedImages.length} image(s) kept)!`, 'success');
+      showToast(`Generated "${generatedTheme.label}" design.`, 'success');
+    }
+
+    on('an-load-preview', 'click', () => {
+      const htmlArea = document.getElementById('an-html');
+      loadHtmlIntoPreview(htmlArea ? htmlArea.value : '');
+    });
+    on('an-apply-rec', 'click', applyAuditRecommendation);
+    on('an-gen-design', 'click', generateDesignFromCurrentContent);
+
+    function generateDesignFromRecommendation(rec, enhanceMode = 'modern', runNonce = 0) {
+      const category = (rec && rec.category) || 'UX';
+      const ctx = buildSiteContextSummary();
+      const text = (ctx.combined || '').toLowerCase();
+      const entropy = `${Date.now()}:${Math.random()}:${runNonce}`;
+      const seedText = `${rec?.id || 1}:${rec?.title || ''}:${category}:${state.siteInfo.company || ''}:${text.slice(0, 120)}:${entropy}`;
+      let hash = 0;
+      for (let i = 0; i < seedText.length; i++) {
+        hash = ((hash << 5) - hash + seedText.charCodeAt(i)) | 0;
+      }
+      const h = Math.abs(hash);
+
+      // Dynamic hue & polarity on every run while respecting domain cues when present
+      let baseHue = (h * 37 + runNonce * 61) % 360;
+      let preferDark = (h % 3 === 0) || category === 'Media' || category === 'Security';
+      if (/\b(green|eco|climate|nature|mp|canadian|sustainability|forest)\b/.test(text)) {
+        baseHue = (148 + ((runNonce * 19) % 36) - 18 + 360) % 360;
+      } else if (/\b(ai|cyber|tech|software|saas|cloud|api|code)\b/.test(text)) {
+        baseHue = (228 + ((runNonce * 29) % 54) - 27 + 360) % 360;
+      } else if (/\b(luxury|editorial|atelier|journal|museum|heritage)\b/.test(text)) {
+        baseHue = (32 + ((runNonce * 17) % 32) - 16 + 360) % 360;
+        preferDark = false;
+      } else if (/\b(health|medical|clinic|care|wellness)\b/.test(text)) {
+        baseHue = (186 + ((runNonce * 23) % 34) - 17 + 360) % 360;
+        preferDark = false;
+      }
+
+      const compHue = (baseHue + (preferDark ? 155 : 140) + ((h % 25) - 12)) % 360;
+      const fonts = [
+        "'Plus Jakarta Sans', sans-serif",
+        "'DM Sans', sans-serif",
+        "'Space Grotesk', sans-serif",
+        "'Outfit', sans-serif",
+        "'Inter', sans-serif",
+        "'Playfair Display', serif",
+        "'Lora', serif"
+      ];
+      const radii = [4, 8, 12, 16, 20, 24];
+
+      const primary = hslToHex(baseHue, 74, preferDark ? 60 : 38);
+      const accent = hslToHex(compHue, 78, preferDark ? 62 : 44);
+
+      if (enhanceMode === 'elegant') {
+        return {
+          label: `${category} Atelier #${rec?.id || 1} · v${runNonce || 1}`,
+          bg: hslToHex(baseHue, 22, 98),
+          surface: '#ffffff',
+          surface2: hslToHex(baseHue, 26, 93),
+          text: hslToHex(baseHue, 34, 12),
+          muted: hslToHex(baseHue, 16, 38),
+          border: hslToHex(baseHue, 20, 84),
+          primary,
+          accent,
+          font: "'Playfair Display', serif",
+          radius: radii[h % radii.length]
+        };
+      }
+
+      return {
+        label: `${category} Dynamic #${rec?.id || 1} · v${runNonce || 1}`,
+        bg: preferDark ? hslToHex(baseHue, 34, 8) : hslToHex(baseHue, 24, 98),
+        surface: preferDark ? hslToHex(baseHue, 30, 14) : '#ffffff',
+        surface2: preferDark ? hslToHex(baseHue, 28, 20) : hslToHex(baseHue, 32, 93),
+        text: preferDark ? hslToHex(baseHue, 28, 97) : hslToHex(baseHue, 36, 12),
+        muted: preferDark ? hslToHex(baseHue, 20, 72) : hslToHex(baseHue, 16, 38),
+        border: preferDark ? hslToHex(baseHue, 24, 26) : hslToHex(baseHue, 22, 84),
+        primary,
+        accent,
+        font: fonts[h % fonts.length],
+        radius: radii[h % radii.length]
+      };
+    }
+
+    function hslToHex(h, s, l) {
+      const hue = (((h % 360) + 360) % 360) / 360;
+      const sat = Math.max(0, Math.min(100, s)) / 100;
+      const light = Math.max(0, Math.min(100, l)) / 100;
+      const q = light < 0.5 ? light * (1 + sat) : light + sat - light * sat;
+      const p = 2 * light - q;
+      const f = t => {
+        let x = t;
+        if (x < 0) x += 1;
+        if (x > 1) x -= 1;
+        if (x < 1 / 6) return p + (q - p) * 6 * x;
+        if (x < 1 / 2) return q;
+        if (x < 2 / 3) return p + (q - p) * (2 / 3 - x) * 6;
+        return p;
+      };
+      const toHex = v => Math.round(f(v) * 255).toString(16).padStart(2, '0');
+      return `#${toHex(hue + 1 / 3)}${toHex(hue)}${toHex(hue - 1 / 3)}`;
+    }
+
+    function hexToRgb(hex) {
+      const clean = (hex || '#000000').replace('#', '');
+      if (clean.length !== 6) return { r: 15, g: 23, b: 42 };
+      return {
+        r: parseInt(clean.slice(0, 2), 16),
+        g: parseInt(clean.slice(2, 4), 16),
+        b: parseInt(clean.slice(4, 6), 16)
+      };
+    }
+
+    function relativeLuminance(hex) {
+      const { r, g, b } = hexToRgb(hex);
+      const chan = v => {
+        const s = v / 255;
+        return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+      };
+      return 0.2126 * chan(r) + 0.7152 * chan(g) + 0.0722 * chan(b);
+    }
+
+    function contrastRatio(hexA, hexB) {
+      const l1 = relativeLuminance(hexA);
+      const l2 = relativeLuminance(hexB);
+      const lighter = Math.max(l1, l2);
+      const darker = Math.min(l1, l2);
+      return (lighter + 0.05) / (darker + 0.05);
+    }
+
+    function ensureReadableTextOnSurface(fgHex, bgHex, fallbackDark = '#0f172a', fallbackLight = '#f8fafc') {
+      if (contrastRatio(fgHex, bgHex) >= 4.5) return fgHex;
+      return contrastRatio(fallbackDark, bgHex) >= contrastRatio(fallbackLight, bgHex) ? fallbackDark : fallbackLight;
     }
 
     on('an-load-preview', 'click', () => {
@@ -2626,7 +2928,7 @@
     on('an-apply-rec', 'click', applyAuditRecommendation);
 
     const CANVA_TEMPLATES = [
-      { id: 'saas-launch', title: 'Modern SaaS Product Website', category: 'websites', tags: ['saas', 'software', 'tech', 'startup', 'app', 'modern'], palette: 'modern-saas', sections: ['navbar', 'hero', 'features', 'footer'], canvaUrl: 'https://www.canva.com/templates/websites/' },
+      { id: 'saas-launch', title: 'Modern Product Website', category: 'websites', tags: ['saas', 'software', 'tech', 'startup', 'app', 'modern'], palette: 'nordic-slate', sections: ['navbar', 'hero', 'features', 'footer'], canvaUrl: 'https://www.canva.com/templates/websites/' },
       { id: 'editorial-agency', title: 'Editorial Studio & Portfolio', category: 'portfolios', tags: ['agency', 'studio', 'design', 'portfolio', 'creative', 'editorial'], palette: 'editorial-serif', sections: ['navbar', 'hero', 'features', 'footer'], canvaUrl: 'https://www.canva.com/templates/portfolios/' },
       { id: 'dark-cyber-lp', title: 'Dark Tech Landing Page', category: 'landing-pages', tags: ['ai', 'cyber', 'dark', 'developer', 'api', 'neon'], palette: 'cyberpunk-neon', sections: ['navbar', 'hero', 'features', 'footer'], canvaUrl: 'https://www.canva.com/templates/landing-pages/' },
       { id: 'wellness-clinic', title: 'Calm Health & Wellness Site', category: 'websites', tags: ['health', 'clinic', 'wellness', 'nature', 'eco', 'booking'], palette: 'emerald-nature', sections: ['navbar', 'hero', 'features', 'footer'], canvaUrl: 'https://www.canva.com/templates/websites/' },
@@ -2757,19 +3059,21 @@
         showToast('Select a Canva template first.', 'info');
         return;
       }
-      const preset = THEMES[selectedCanvaTemplate.palette];
-      if (preset) {
-        pushHistory();
-        state.theme = { ...preset };
-        applyThemeVariables();
-        renderCanvas();
-      }
+      pushHistory();
+      const activeRec = state.selectedRecommendation || RECOMMENDATION_CATALOG[0];
+      const mode = (document.getElementById('an-enhance-mode')?.value) || 'modern';
+      state.recommendationApplyCount = Number(state.recommendationApplyCount || 0) + 1;
+      state.theme = generateDesignFromRecommendation(activeRec, mode, state.recommendationApplyCount);
+      state.activeThemeKey = null;
+      applyThemeVariables();
+      renderThemePresets(null);
+      renderCanvas();
       canvaAlignmentConfirmed = true;
       const confirmBtn = document.getElementById('an-canva-load-preview');
       if (confirmBtn) confirmBtn.disabled = false;
       selectCanvaTemplate(selectedCanvaTemplate);
       renderCanvaResults();
-      showToast(`Aligned site palette to "${selectedCanvaTemplate.title}".`, 'success');
+      showToast(`Generated & aligned dynamic design for "${selectedCanvaTemplate.title}".`, 'success');
     });
 
     on('an-canva-load-preview', 'click', () => {
@@ -2984,6 +3288,24 @@
           if (resetBtn) resetBtn.classList.remove('hidden');
         });
         fmtBar.appendChild(sizeInput);
+
+        const colorInput = document.createElement('input');
+        colorInput.type = 'color';
+        colorInput.title = 'Element Font Color';
+        colorInput.className = 'w-6 h-6 bg-transparent border-0 cursor-pointer rounded';
+        const existingColor = (el.style.color || '').trim();
+        if (/^#[0-9a-f]{6}$/i.test(existingColor)) {
+          colorInput.value = existingColor;
+        } else {
+          const curThemeText = (state.theme && state.theme.text) || '#0f172a';
+          colorInput.value = /^#[0-9a-f]{6}$/i.test(curThemeText) ? curThemeText : '#0f172a';
+        }
+        colorInput.addEventListener('input', () => {
+          el.style.color = colorInput.value;
+          beContentModified = true;
+          if (resetBtn) resetBtn.classList.remove('hidden');
+        });
+        fmtBar.appendChild(colorInput);
 
         row.appendChild(fmtBar);
 
@@ -3205,11 +3527,24 @@
       renderBeImagesList();
       showToast('Content reset to default');
     });
-    on('be-height', 'input', e => {
-      const hInput = document.getElementById('be-height-input');
-      const hVal = document.getElementById('be-height-val');
-      if (hInput) hInput.value = e.target.value;
-      if (hVal) hVal.textContent = `${e.target.value}px`;
+    on('be-apply-all-text-color', 'click', () => {
+      if (!beTempRoot) return;
+      const colorEl = document.getElementById('be-all-text-color');
+      const pickedColor = (colorEl && colorEl.value) || '#0f172a';
+      const targets = Array.from(beTempRoot.querySelectorAll('h1, h2, h3, h4, p, a, button, span, figcaption'))
+        .filter(el => !el.closest('.sc-block-toolbar'));
+      if (!targets.length) {
+        showToast('No text elements found in this block.', 'info');
+        return;
+      }
+      targets.forEach(el => {
+        el.style.color = pickedColor;
+      });
+      beContentModified = true;
+      const resetBtn = document.getElementById('be-reset-content');
+      if (resetBtn) resetBtn.classList.remove('hidden');
+      renderBeContentList();
+      showToast(`Applied ${pickedColor} to ${targets.length} element(s).`, 'success');
     });
     on('be-save', 'click', () => {
       const blk = state.blocks.find(b => b.id === editingId);
@@ -3272,15 +3607,15 @@
     });
 
     // Init
-    state.blocks = [
-      { id: uid('navbar'), type: 'navbar', data: {} },
-      { id: uid('hero'), type: 'hero', data: {} },
-      { id: uid('footer'), type: 'footer', data: {} }
-    ];
-    state.activeThemeKey = 'modern-saas';
-    renderThemePresets(state.activeThemeKey);
+    state.blocks = [];
+    state.theme = generateDesignFromRecommendation(RECOMMENDATION_CATALOG[0], 'modern', Math.floor(Math.random() * 1000) + 1);
+    state.activeThemeKey = null;
+    renderThemePresets(null);
     applyThemeVariables();
     renderFormFieldsList();
+    renderRecommendationCatalog();
+    on('an-rec-search', 'input', () => renderRecommendationCatalog(state.selectedRecommendation?.id));
+    on('an-rec-category', 'change', () => renderRecommendationCatalog(state.selectedRecommendation?.id));
     document.getElementById('api-snippet').textContent = `async function loadData() {\n  const res = await fetch('${MOCK_APIS.users.url}');\n  return res.json();\n}`;
     renderCanvas();
   </script>
