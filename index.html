@@ -1075,12 +1075,19 @@
           </select>
         </div>
         <div>
-          <label class="block font-medium text-slate-300 mb-1">Text Alignment</label>
-          <div class="grid grid-cols-4 gap-1.5" id="be-align-group">
-            <button type="button" data-align="" class="be-align-btn py-1.5 rounded-lg border font-semibold bg-slate-950 text-slate-300 border-slate-700">Auto</button>
-            <button type="button" data-align="left" class="be-align-btn py-1.5 rounded-lg border font-semibold bg-slate-950 text-slate-300 border-slate-700">Left</button>
-            <button type="button" data-align="center" class="be-align-btn py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-slate-300 font-semibold">Center</button>
-            <button type="button" data-align="right" class="be-align-btn py-1.5 rounded-lg border font-semibold bg-indigo-600 text-white border-indigo-500">Right</button>
+          <div class="flex items-center justify-between mb-1">
+            <label class="block font-medium text-slate-300">Minimum Height</label>
+            <div class="flex items-center gap-2">
+              <span id="be-height-val" class="text-[11px] font-mono text-indigo-400">Auto</span>
+              <button id="be-height-clear" type="button" class="text-[10px] text-slate-400 hover:text-white underline">Reset</button>
+            </div>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <input id="be-height" type="range" min="100" max="900" step="10" value="320" class="flex-1 accent-indigo-500">
+            <div class="flex items-center bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 focus-within:border-indigo-500">
+              <input id="be-height-input" type="number" min="0" max="2000" step="1" placeholder="Auto" class="w-14 bg-transparent text-xs font-mono text-white text-right focus:outline-none">
+              <span class="text-[10px] text-slate-500 ml-1">px</span>
+            </div>
           </div>
         </div>
         <div>
@@ -1093,11 +1100,8 @@
             <label class="block font-medium text-slate-300">Content Elements (Edit / Link / Remove)</label>
             <button id="be-reset-content" type="button" class="text-[10px] text-amber-400 hover:text-amber-300 underline hidden">Reset Content</button>
           </div>
-          <p class="text-[10px] text-slate-500 leading-snug">Edit text inline, add a Link URL (e.g. <code>features.html</code>, <code>#pricing</code>, or <code>https://...</code>), or click ✕ to remove any element.</p>
-          <div id="be-content-list" class="space-y-2 max-h-60 overflow-y-auto pr-1"><div class="flex flex-col gap-1.5 bg-slate-950 border border-slate-800 rounded-lg p-2"><div class="flex items-start gap-1.5"><span class="text-[9px] font-mono uppercase px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 shrink-0 mt-1">span</span><input type="text" class="flex-1 min-w-0 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-[11px] text-white focus:outline-none focus:border-indigo-500"><button type="button" class="shrink-0 px-1.5 py-1 rounded text-rose-400 hover:text-rose-200 hover:bg-rose-500/20 text-xs font-bold transition-colors" title="Remove this &lt;span&gt; element">✕</button></div><div class="flex items-center gap-1.5 pl-1"><span class="text-[10px] text-cyan-400 shrink-0">🔗</span><input type="text" placeholder="Link URL (e.g. features.html, #features, https://...)" class="flex-1 min-w-0 bg-slate-900/90 border border-slate-800 rounded px-2 py-1 text-[10.5px] font-mono text-cyan-300 placeholder-slate-600 focus:outline-none focus:border-cyan-500"><label class="flex items-center gap-1 text-[9.5px] text-slate-400 shrink-0 cursor-pointer"><input type="checkbox" class="accent-cyan-500">New tab</label></div></div><div class="flex flex-col gap-1.5 bg-slate-950 border border-slate-800 rounded-lg p-2"><div class="flex items-start gap-1.5"><span class="text-[9px] font-mono uppercase px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 shrink-0 mt-1">h1</span><input type="text" class="flex-1 min-w-0 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-[11px] text-white focus:outline-none focus:border-indigo-500"><button type="button" class="shrink-0 px-1.5 py-1 rounded text-rose-400 hover:text-rose-200 hover:bg-rose-500/20 text-xs font-bold transition-colors" title="Remove this &lt;h1&gt; element">✕</button></div><div class="flex items-center gap-1.5 pl-1"><span class="text-[10px] text-cyan-400 shrink-0">🔗</span><input type="text" placeholder="Link URL (e.g. features.html, #features, https://...)" class="flex-1 min-w-0 bg-slate-900/90 border border-slate-800 rounded px-2 py-1 text-[10.5px] font-mono text-cyan-300 placeholder-slate-600 focus:outline-none focus:border-cyan-500"><label class="flex items-center gap-1 text-[9.5px] text-slate-400 shrink-0 cursor-pointer"><input type="checkbox" class="accent-cyan-500">New tab</label></div></div><div class="flex flex-col gap-1.5 bg-slate-950 border border-slate-800 rounded-lg p-2"><div class="flex items-start gap-1.5"><span class="text-[9px] font-mono uppercase px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 shrink-0 mt-1">p</span><textarea rows="2" class="flex-1 min-w-0 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-[11px] text-white focus:outline-none focus:border-indigo-500"></textarea><button type="button" class="shrink-0 px-1.5 py-1 rounded text-rose-400 hover:text-rose-200 hover:bg-rose-500/20 text-xs font-bold transition-colors" title="Remove this &lt;p&gt; element">✕</button></div><div class="flex items-center gap-1.5 pl-1"><span class="text-[10px] text-cyan-400 shrink-0">🔗</span><input type="text" placeholder="Link URL (e.g. features.html, #features, https://...)" class="flex-1 min-w-0 bg-slate-900/90 border border-slate-800 rounded px-2 py-1 text-[10.5px] font-mono text-cyan-300 placeholder-slate-600 focus:outline-none focus:border-cyan-500"><label class="flex items-center gap-1 text-[9.5px] text-slate-400 shrink-0 cursor-pointer"><input type="checkbox" class="accent-cyan-500">New tab</label></div></div><div class="flex flex-col gap-1.5 bg-slate-950 border border-slate-800 rounded-lg p-2"><div class="flex items-start gap-1.5"><span class="text-[9px] font-mono uppercase px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 shrink-0 mt-1">button</span><input type="text" class="flex-1 min-w-0 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-[11px] text-white focus:outline-none focus:border-indigo-500"><button type="button" class="shrink-0 px-1.5 py-1 rounded text-rose-400 hover:text-rose-200 hover:bg-rose-500/20 text-xs font-bold transition-colors" title="Remove this &lt;button&gt; element">✕</button></div><div class="flex items-center gap-1.5 pl-1"><span class="text-[10px] text-cyan-400 shrink-0">🔗</span><input type="text" placeholder="Link URL (e.g. features.html, #features, https://...)" class="flex-1 min-w-0 bg-slate-900/90 border border-slate-800 rounded px-2 py-1 text-[10.5px] font-mono text-cyan-300 placeholder-slate-600 focus:outline-none focus:border-cyan-500"><label class="flex items-center gap-1 text-[9.5px] text-slate-400 shrink-0 cursor-pointer"><input type="checkbox" class="accent-cyan-500">New tab</label></div></div><div class="flex flex-col gap-1.5 bg-slate-950 border border-slate-800 rounded-lg p-2"><div class="flex items-start gap-1.5"><span class="text-[9px] font-mono uppercase px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 shrink-0 mt-1">button</span><input type="text" class="flex-1 min-w-0 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-[11px] text-white focus:outline-none focus:border-indigo-500"><button type="button" class="shrink-0 px-1.5 py-1 rounded text-rose-400 hover:text-rose-200 hover:bg-rose-500/20 text-xs font-bold transition-colors" title="Remove this &lt;button&gt; element">✕</button></div><div class="flex items-center gap-1.5 pl-1"><span class="text-[10px] text-cyan-400 shrink-0">🔗</span><input type="text" placeholder="Link URL (e.g. features.html, #features, https://...)" class="flex-1 min-w-0 bg-slate-900/90 border border-slate-800 rounded px-2 py-1 text-[10.5px] font-mono text-cyan-300 placeholder-slate-600 focus:outline-none focus:border-cyan-500"><label class="flex items-center gap-1 text-[9.5px] text-slate-400 shrink-0 cursor-pointer"><input type="checkbox" class="accent-cyan-500">New tab</label></div></div></div>
-        </div>
-          <p class="text-[10px] text-slate-500 leading-snug">Edit text inline or click ✕ to remove any heading, paragraph, link, or button inside this block.</p>
-          <div id="be-content-list" class="space-y-2 max-h-52 overflow-y-auto pr-1"></div>
+          <p class="text-[10px] text-slate-500 leading-snug">Edit text, add a Link URL, adjust font size &amp; style (<b>B</b> / <i>I</i> / <u>U</u>), or replace images/icons with a URL or upload.</p>
+          <div id="be-content-list" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
         </div>
       </div>
       <div class="px-4 py-3 border-t border-slate-800 bg-slate-950/60 flex justify-end gap-2">
@@ -1105,7 +1109,7 @@
         <button id="be-save" type="button" class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white">Apply Changes</button>
       </div>
     </div>
-  
+  </div>
 
   <!-- ==================== FLOATING BUILDER ASSISTANT CHATBOT ==================== -->
   <div id="assistant-widget" class="fixed bottom-4 right-4 z-[90] flex flex-col items-end gap-3">
@@ -1325,6 +1329,7 @@
       if (s.bg) extras.push(`background:${s.bg} !important`);
       if (s.text) extras.push(`color:${s.text} !important`);
       if (s.padding) extras.push(`padding:${s.padding} !important`);
+      if (s.height) extras.push(`min-height:${s.height} !important;display:flex;flex-direction:column;justify-content:center`);
       if (s.align) extras.push(`text-align:${s.align} !important`);
       if (s.customCss) extras.push(s.customCss);
       const inner = (block && block.data && typeof block.data.customHtml === 'string')
@@ -2581,7 +2586,7 @@ ${js}
     // ---------- BLOCK EDITOR MODAL LOGIC ----------
     const beModal = document.getElementById('block-editor-modal');
     let editingBlockId = null;
-    let beDraft = { bg: '', text: '', padding: '', align: '', customCss: '' };
+    let beDraft = { bg: '', text: '', padding: '', height: '', align: '', customCss: '' };
     let beTempRoot = null;
     let beContentModified = false;
 
@@ -2593,7 +2598,9 @@ ${js}
       if (resetBtn) {
         resetBtn.classList.toggle('hidden', !(beContentModified || (blk && blk.data && typeof blk.data.customHtml === 'string')));
       }
-      const items = Array.from(beTempRoot.querySelectorAll('[contenteditable="true"]'));
+      // Include editable text elements, images, and the navbar logo badge span
+      const items = Array.from(beTempRoot.querySelectorAll('[contenteditable="true"], img, nav > div:first-child > span:first-child'))
+        .filter((el, idx, arr) => arr.indexOf(el) === idx);
       if (items.length === 0) {
         list.innerHTML = `<div class="text-[11px] text-slate-500 italic py-2 text-center bg-slate-950/60 rounded-lg border border-slate-800">No editable content elements remaining in this block.</div>`;
         return;
@@ -2601,6 +2608,8 @@ ${js}
       list.innerHTML = '';
       items.forEach((el) => {
         const tag = el.tagName.toLowerCase();
+        const isImg = tag === 'img';
+        const isLogoBadge = el.matches('nav > div:first-child > span:first-child');
         const row = document.createElement('div');
         row.className = 'flex flex-col gap-1.5 bg-slate-950 border border-slate-800 rounded-lg p-2';
 
@@ -2609,21 +2618,7 @@ ${js}
 
         const badge = document.createElement('span');
         badge.className = 'text-[9px] font-mono uppercase px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 shrink-0 mt-1';
-        badge.textContent = tag;
-
-        const input = el.textContent.length > 55 ? document.createElement('textarea') : document.createElement('input');
-        if (input.tagName === 'TEXTAREA') {
-          input.rows = 2;
-        } else {
-          input.type = 'text';
-        }
-        input.className = 'flex-1 min-w-0 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-[11px] text-white focus:outline-none focus:border-indigo-500';
-        input.value = el.textContent;
-        input.addEventListener('input', () => {
-          el.textContent = input.value;
-          beContentModified = true;
-          if (resetBtn) resetBtn.classList.remove('hidden');
-        });
+        badge.textContent = isLogoBadge ? 'logo' : tag;
 
         const delBtn = document.createElement('button');
         delBtn.type = 'button';
@@ -2637,8 +2632,171 @@ ${js}
         });
 
         topRow.appendChild(badge);
-        topRow.appendChild(input);
-        topRow.appendChild(delBtn);
+
+        if (isImg) {
+          const imgUrlInput = document.createElement('input');
+          imgUrlInput.type = 'url';
+          imgUrlInput.placeholder = 'Image URL (https://...)';
+          imgUrlInput.className = 'flex-1 min-w-0 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-[11px] font-mono text-cyan-300 focus:outline-none focus:border-cyan-500';
+          imgUrlInput.value = el.getAttribute('src') || '';
+          imgUrlInput.addEventListener('input', () => {
+            el.setAttribute('src', imgUrlInput.value.trim());
+            beContentModified = true;
+            if (resetBtn) resetBtn.classList.remove('hidden');
+          });
+          topRow.appendChild(imgUrlInput);
+          topRow.appendChild(delBtn);
+          row.appendChild(topRow);
+        } else {
+          const input = el.textContent.length > 55 ? document.createElement('textarea') : document.createElement('input');
+          if (input.tagName === 'TEXTAREA') {
+            input.rows = 2;
+          } else {
+            input.type = 'text';
+          }
+          input.className = 'flex-1 min-w-0 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-[11px] text-white focus:outline-none focus:border-indigo-500';
+          input.value = el.textContent;
+          input.addEventListener('input', () => {
+            el.textContent = input.value;
+            beContentModified = true;
+            if (resetBtn) resetBtn.classList.remove('hidden');
+          });
+          topRow.appendChild(input);
+          topRow.appendChild(delBtn);
+          row.appendChild(topRow);
+        }
+
+        // Image replacement / Upload row for <img> and navbar logo badge
+        if (isImg || isLogoBadge) {
+          const imgRow = document.createElement('div');
+          imgRow.className = 'flex items-center gap-1.5 pl-1';
+
+          const imgIcon = document.createElement('span');
+          imgIcon.className = 'text-[10px] text-amber-400 shrink-0';
+          imgIcon.textContent = '🖼';
+
+          const srcInput = document.createElement('input');
+          srcInput.type = 'text';
+          srcInput.placeholder = isLogoBadge ? 'Logo image URL (replaces icon)' : 'Replace image URL...';
+          srcInput.className = 'flex-1 min-w-0 bg-slate-900/90 border border-slate-800 rounded px-2 py-1 text-[10.5px] font-mono text-amber-200 placeholder-slate-600 focus:outline-none focus:border-amber-500';
+          if (isImg) srcInput.value = el.getAttribute('src') || '';
+
+          const applyLogoImage = (src) => {
+            if (!src) return;
+            if (isImg) {
+              el.setAttribute('src', src);
+            } else {
+              const newImg = document.createElement('img');
+              newImg.src = src;
+              newImg.alt = 'Logo';
+              newImg.style.cssText = 'width:32px;height:32px;object-fit:cover;border-radius:calc(var(--sc-radius) * 0.65);display:block;';
+              el.parentNode.replaceChild(newImg, el);
+            }
+            beContentModified = true;
+            if (resetBtn) resetBtn.classList.remove('hidden');
+            if (!isImg) renderBeContentList();
+          };
+
+          srcInput.addEventListener('change', () => applyLogoImage(srcInput.value.trim()));
+
+          const uploadLbl = document.createElement('label');
+          uploadLbl.className = 'shrink-0 px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-semibold text-amber-300 cursor-pointer';
+          uploadLbl.textContent = 'Upload';
+          const fileInput = document.createElement('input');
+          fileInput.type = 'file';
+          fileInput.accept = 'image/*';
+          fileInput.className = 'hidden';
+          fileInput.addEventListener('change', (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => applyLogoImage(reader.result);
+            reader.readAsDataURL(file);
+          });
+          uploadLbl.appendChild(fileInput);
+
+          imgRow.appendChild(imgIcon);
+          imgRow.appendChild(srcInput);
+          imgRow.appendChild(uploadLbl);
+          row.appendChild(imgRow);
+        }
+
+        // Typography row: Font Size + Bold / Italic / Underline
+        if (!isImg) {
+          const styleRow = document.createElement('div');
+          styleRow.className = 'flex items-center gap-1.5 pl-1 flex-wrap';
+
+          const sizeWrap = document.createElement('div');
+          sizeWrap.className = 'flex items-center bg-slate-900 border border-slate-800 rounded px-1.5 py-0.5';
+          const sizeInput = document.createElement('input');
+          sizeInput.type = 'number';
+          sizeInput.min = '8';
+          sizeInput.max = '120';
+          sizeInput.placeholder = 'px';
+          sizeInput.title = 'Font Size (px)';
+          sizeInput.className = 'w-11 bg-transparent text-[10.5px] font-mono text-white text-right focus:outline-none';
+          const curSize = parseInt(el.style.fontSize, 10);
+          if (!isNaN(curSize)) sizeInput.value = curSize;
+          sizeInput.addEventListener('input', () => {
+            const v = sizeInput.value.trim();
+            el.style.fontSize = v ? `${v}px` : '';
+            beContentModified = true;
+            if (resetBtn) resetBtn.classList.remove('hidden');
+          });
+          const pxLbl = document.createElement('span');
+          pxLbl.className = 'text-[9.5px] text-slate-500 ml-0.5';
+          pxLbl.textContent = 'px';
+          sizeWrap.appendChild(sizeInput);
+          sizeWrap.appendChild(pxLbl);
+
+          const makeFmtBtn = (label, title, isActive, onToggle, extraClass = '') => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.textContent = label;
+            btn.title = title;
+            btn.className = `w-6 h-6 rounded text-[11px] border transition-colors ${extraClass} ${isActive ? 'bg-indigo-600 text-white border-indigo-500' : 'bg-slate-900 text-slate-300 border-slate-800 hover:bg-slate-800'}`;
+            btn.addEventListener('click', () => {
+              const next = onToggle();
+              btn.classList.toggle('bg-indigo-600', next);
+              btn.classList.toggle('text-white', next);
+              btn.classList.toggle('border-indigo-500', next);
+              btn.classList.toggle('bg-slate-900', !next);
+              btn.classList.toggle('text-slate-300', !next);
+              btn.classList.toggle('border-slate-800', !next);
+              beContentModified = true;
+              if (resetBtn) resetBtn.classList.remove('hidden');
+            });
+            return btn;
+          };
+
+          const isBold = el.style.fontWeight === '700' || el.style.fontWeight === '800' || el.style.fontWeight === 'bold';
+          const isItalic = el.style.fontStyle === 'italic';
+          const isUnderline = (el.style.textDecoration || '').includes('underline');
+
+          const boldBtn = makeFmtBtn('B', 'Bold', isBold, () => {
+            const active = !(el.style.fontWeight === '700' || el.style.fontWeight === '800' || el.style.fontWeight === 'bold');
+            el.style.fontWeight = active ? '700' : '400';
+            return active;
+          }, 'font-bold');
+
+          const italicBtn = makeFmtBtn('I', 'Italic', isItalic, () => {
+            const active = el.style.fontStyle !== 'italic';
+            el.style.fontStyle = active ? 'italic' : 'normal';
+            return active;
+          }, 'italic');
+
+          const underlineBtn = makeFmtBtn('U', 'Underline', isUnderline, () => {
+            const active = !(el.style.textDecoration || '').includes('underline');
+            el.style.textDecoration = active ? 'underline' : 'none';
+            return active;
+          }, 'underline');
+
+          styleRow.appendChild(sizeWrap);
+          styleRow.appendChild(boldBtn);
+          styleRow.appendChild(italicBtn);
+          styleRow.appendChild(underlineBtn);
+          row.appendChild(styleRow);
+        }
 
         // Link URL row for every content element (<a>, <button>, <span>, etc.)
         const linkRow = document.createElement('div');
@@ -2724,7 +2882,6 @@ ${js}
         linkRow.appendChild(linkInput);
         linkRow.appendChild(newTabLabel);
 
-        row.appendChild(topRow);
         row.appendChild(linkRow);
         list.appendChild(row);
       });
@@ -2747,7 +2904,7 @@ ${js}
       if (!blk) return;
       editingBlockId = id;
       const s = blk.style || {};
-      beDraft = { bg: s.bg || '', text: s.text || '', padding: s.padding || '', align: s.align || '', customCss: s.customCss || '' };
+      beDraft = { bg: s.bg || '', text: s.text || '', padding: s.padding || '', height: s.height || '', align: s.align || '', customCss: s.customCss || '' };
       beContentModified = false;
       beTempRoot = document.createElement('div');
       beTempRoot.innerHTML = (blk.data && typeof blk.data.customHtml === 'string')
@@ -2759,6 +2916,10 @@ ${js}
       document.getElementById('be-bg').value = beDraft.bg || state.theme.bg;
       document.getElementById('be-text').value = beDraft.text || state.theme.text;
       document.getElementById('be-padding').value = beDraft.padding;
+      const hNum = parseInt(beDraft.height, 10);
+      document.getElementById('be-height').value = !isNaN(hNum) ? Math.min(900, Math.max(100, hNum)) : 320;
+      document.getElementById('be-height-input').value = !isNaN(hNum) ? hNum : '';
+      document.getElementById('be-height-val').textContent = beDraft.height || 'Auto';
       document.getElementById('be-custom-css').value = beDraft.customCss;
       setBeAlignActive(beDraft.align);
       renderBeContentList();
@@ -2779,6 +2940,28 @@ ${js}
     document.getElementById('be-text').addEventListener('input', (e) => { beDraft.text = e.target.value; });
     document.getElementById('be-text-clear').addEventListener('click', () => { beDraft.text = ''; document.getElementById('be-text').value = state.theme.text; });
     document.getElementById('be-padding').addEventListener('change', (e) => { beDraft.padding = e.target.value; });
+    document.getElementById('be-height').addEventListener('input', (e) => {
+      beDraft.height = `${e.target.value}px`;
+      document.getElementById('be-height-input').value = e.target.value;
+      document.getElementById('be-height-val').textContent = beDraft.height;
+    });
+    document.getElementById('be-height-input').addEventListener('input', (e) => {
+      const raw = e.target.value.trim();
+      if (!raw || Number(raw) <= 0) {
+        beDraft.height = '';
+        document.getElementById('be-height-val').textContent = 'Auto';
+      } else {
+        const val = Math.min(2000, Math.max(1, parseInt(raw, 10) || 100));
+        beDraft.height = `${val}px`;
+        document.getElementById('be-height').value = Math.min(900, Math.max(100, val));
+        document.getElementById('be-height-val').textContent = beDraft.height;
+      }
+    });
+    document.getElementById('be-height-clear').addEventListener('click', () => {
+      beDraft.height = '';
+      document.getElementById('be-height-input').value = '';
+      document.getElementById('be-height-val').textContent = 'Auto';
+    });
     document.getElementById('be-custom-css').addEventListener('input', (e) => { beDraft.customCss = e.target.value; });
     document.getElementById('be-reset-content').addEventListener('click', () => {
       const blk = state.blocks.find(b => b.id === editingBlockId);
