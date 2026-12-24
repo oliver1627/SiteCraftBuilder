@@ -1,6 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
+<html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SiteCraft Builder — Modern Website Builder &amp; Code Generator</title>
@@ -194,8 +193,38 @@
     body.preview-mode .sc-block-toolbar,
     body.preview-mode .sc-block-badge,
     body.preview-mode .sc-img-controls { display: none !important; }
+
+    /* Per-section height resize handle */
+    .sc-section-resizable {
+      position: relative;
+    }
+    .sc-section-resize-handle {
+      position: absolute;
+      left: 50%;
+      bottom: -4px;
+      transform: translateX(-50%);
+      width: 64px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(99, 102, 241, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      cursor: ns-resize;
+      opacity: 0;
+      transition: opacity 0.15s ease, background 0.15s ease;
+      z-index: 35;
+    }
+    .sc-block:hover .sc-section-resize-handle,
+    .sc-block.sc-selected .sc-section-resize-handle {
+      opacity: 1;
+    }
+    .sc-section-resize-handle:hover {
+      background: #06b6d4;
+    }
+    body.preview-mode .sc-section-resize-handle {
+      display: none !important;
+    }
   </style>
-</head>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:Inter, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:JetBrains Mono, monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.inset-0{inset:0px}.bottom-4{bottom:1rem}.right-4{right:1rem}.z-30{z-index:30}.z-50{z-index:50}.z-\[110\]{z-index:110}.z-\[60\]{z-index:60}.z-\[80\]{z-index:80}.z-\[85\]{z-index:85}.mb-1{margin-bottom:0.25rem}.mb-2{margin-bottom:0.5rem}.mt-0\.5{margin-top:0.125rem}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-12{height:3rem}.h-14{height:3.5rem}.h-2\.5{height:0.625rem}.h-4{height:1rem}.h-7{height:1.75rem}.h-8{height:2rem}.h-screen{height:100vh}.max-h-\[70vh\]{max-height:70vh}.max-h-\[75vh\]{max-height:75vh}.max-h-\[85vh\]{max-height:85vh}.min-h-\[calc\(100vh-7rem\)\]{min-height:calc(100vh - 7rem)}.w-12{width:3rem}.w-16{width:4rem}.w-2\.5{width:0.625rem}.w-4{width:1rem}.w-7{width:1.75rem}.w-72{width:18rem}.w-8{width:2rem}.w-full{width:100%}.w-screen{width:100vw}.min-w-0{min-width:0px}.max-w-2xl{max-width:42rem}.max-w-full{max-width:100%}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;user-select:none}.select-text{-webkit-user-select:text;user-select:text}.list-disc{list-style-type:disc}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-5{grid-template-columns:repeat(5, minmax(0, 1fr))}.flex-col{flex-direction:column}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.overflow-auto{overflow:auto}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.whitespace-pre{white-space:pre}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-0{border-width:0px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-b-2{border-bottom-width:2px}.border-r{border-right-width:1px}.border-t{border-top-width:1px}.border-amber-500\/30{border-color:rgb(245 158 11 / 0.3)}.border-black{--tw-border-opacity:1;border-color:rgb(0 0 0 / var(--tw-border-opacity, 1))}.border-cyan-500\/30{border-color:rgb(6 182 212 / 0.3)}.border-emerald-200{--tw-border-opacity:1;border-color:rgb(167 243 208 / var(--tw-border-opacity, 1))}.border-indigo-500{--tw-border-opacity:1;border-color:rgb(99 102 241 / var(--tw-border-opacity, 1))}.border-indigo-500\/30{border-color:rgb(99 102 241 / 0.3)}.border-orange-200{--tw-border-opacity:1;border-color:rgb(254 215 170 / var(--tw-border-opacity, 1))}.border-pink-200{--tw-border-opacity:1;border-color:rgb(251 207 232 / var(--tw-border-opacity, 1))}.border-sky-200{--tw-border-opacity:1;border-color:rgb(186 230 253 / var(--tw-border-opacity, 1))}.border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.border-slate-700\/80{border-color:rgb(51 65 85 / 0.8)}.border-slate-800{--tw-border-opacity:1;border-color:rgb(30 41 59 / var(--tw-border-opacity, 1))}.border-stone-300{--tw-border-opacity:1;border-color:rgb(214 211 209 / var(--tw-border-opacity, 1))}.border-transparent{border-color:transparent}.border-emerald-500\/40{border-color:rgb(16 185 129 / 0.4)}.bg-\[\#050811\]{--tw-bg-opacity:1;background-color:rgb(5 8 17 / var(--tw-bg-opacity, 1))}.bg-\[\#0d1117\]{--tw-bg-opacity:1;background-color:rgb(13 17 23 / var(--tw-bg-opacity, 1))}.bg-\[\#f0f9ff\]{--tw-bg-opacity:1;background-color:rgb(240 249 255 / var(--tw-bg-opacity, 1))}.bg-\[\#f4f9f4\]{--tw-bg-opacity:1;background-color:rgb(244 249 244 / var(--tw-bg-opacity, 1))}.bg-\[\#f5f2ed\]{--tw-bg-opacity:1;background-color:rgb(245 242 237 / var(--tw-bg-opacity, 1))}.bg-\[\#faf7f2\]{--tw-bg-opacity:1;background-color:rgb(250 247 242 / var(--tw-bg-opacity, 1))}.bg-\[\#fdf4ff\]{--tw-bg-opacity:1;background-color:rgb(253 244 255 / var(--tw-bg-opacity, 1))}.bg-\[\#fff7f0\]{--tw-bg-opacity:1;background-color:rgb(255 247 240 / var(--tw-bg-opacity, 1))}.bg-amber-400\/80{background-color:rgb(251 191 36 / 0.8)}.bg-amber-600{--tw-bg-opacity:1;background-color:rgb(217 119 6 / var(--tw-bg-opacity, 1))}.bg-black\/65{background-color:rgb(0 0 0 / 0.65)}.bg-emerald-400\/80{background-color:rgb(52 211 153 / 0.8)}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.bg-indigo-500\/20{background-color:rgb(99 102 241 / 0.2)}.bg-indigo-600{--tw-bg-opacity:1;background-color:rgb(79 70 229 / var(--tw-bg-opacity, 1))}.bg-rose-500\/80{background-color:rgb(244 63 94 / 0.8)}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-slate-900\/95{background-color:rgb(15 23 42 / 0.95)}.bg-slate-950{--tw-bg-opacity:1;background-color:rgb(2 6 23 / var(--tw-bg-opacity, 1))}.bg-slate-950\/60{background-color:rgb(2 6 23 / 0.6)}.bg-slate-950\/70{background-color:rgb(2 6 23 / 0.7)}.bg-slate-950\/85{background-color:rgb(2 6 23 / 0.85)}.bg-slate-950\/90{background-color:rgb(2 6 23 / 0.9)}.bg-transparent{background-color:transparent}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-emerald-950\/95{background-color:rgb(2 44 34 / 0.95)}.bg-gradient-to-br{background-image:linear-gradient(to bottom right, var(--tw-gradient-stops))}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.from-indigo-500{--tw-gradient-from:#6366f1 var(--tw-gradient-from-position);--tw-gradient-to:rgb(99 102 241 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-indigo-600\/20{--tw-gradient-from:rgb(79 70 229 / 0.2) var(--tw-gradient-from-position);--tw-gradient-to:rgb(79 70 229 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.to-cyan-400{--tw-gradient-to:#22d3ee var(--tw-gradient-to-position)}.to-cyan-500\/20{--tw-gradient-to:rgb(6 182 212 / 0.2) var(--tw-gradient-to-position)}.p-1{padding:0.25rem}.p-1\.5{padding:0.375rem}.p-2{padding:0.5rem}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-4{padding-top:1rem;padding-bottom:1rem}.px-1{padding-left:0.25rem;padding-right:0.25rem}.pl-5{padding-left:1.25rem}.pt-2{padding-top:0.5rem}.text-left{text-align:left}.text-right{text-align:right}.font-mono{font-family:JetBrains Mono, monospace}.text-\[10\.5px\]{font-size:10.5px}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-relaxed{line-height:1.625}.leading-tight{line-height:1.25}.tracking-tight{letter-spacing:-0.025em}.tracking-wider{letter-spacing:0.05em}.text-\[\#064e3b\]{--tw-text-opacity:1;color:rgb(6 78 59 / var(--tw-text-opacity, 1))}.text-\[\#0c4a6e\]{--tw-text-opacity:1;color:rgb(12 74 110 / var(--tw-text-opacity, 1))}.text-\[\#1c1917\]{--tw-text-opacity:1;color:rgb(28 25 23 / var(--tw-text-opacity, 1))}.text-\[\#292524\]{--tw-text-opacity:1;color:rgb(41 37 36 / var(--tw-text-opacity, 1))}.text-\[\#3b0764\]{--tw-text-opacity:1;color:rgb(59 7 100 / var(--tw-text-opacity, 1))}.text-\[\#431407\]{--tw-text-opacity:1;color:rgb(67 20 7 / var(--tw-text-opacity, 1))}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36 / var(--tw-text-opacity, 1))}.text-black{--tw-text-opacity:1;color:rgb(0 0 0 / var(--tw-text-opacity, 1))}.text-cyan-200{--tw-text-opacity:1;color:rgb(165 243 252 / var(--tw-text-opacity, 1))}.text-cyan-300{--tw-text-opacity:1;color:rgb(103 232 249 / var(--tw-text-opacity, 1))}.text-cyan-400{--tw-text-opacity:1;color:rgb(34 211 238 / var(--tw-text-opacity, 1))}.text-cyan-50{--tw-text-opacity:1;color:rgb(236 254 255 / var(--tw-text-opacity, 1))}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183 / var(--tw-text-opacity, 1))}.text-indigo-300{--tw-text-opacity:1;color:rgb(165 180 252 / var(--tw-text-opacity, 1))}.text-indigo-400{--tw-text-opacity:1;color:rgb(129 140 248 / var(--tw-text-opacity, 1))}.text-rose-400{--tw-text-opacity:1;color:rgb(251 113 133 / var(--tw-text-opacity, 1))}.text-slate-100{--tw-text-opacity:1;color:rgb(241 245 249 / var(--tw-text-opacity, 1))}.text-slate-200{--tw-text-opacity:1;color:rgb(226 232 240 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-emerald-200{--tw-text-opacity:1;color:rgb(167 243 208 / var(--tw-text-opacity, 1))}.underline{-webkit-text-decoration-line:underline;text-decoration-line:underline}.accent-indigo-500{accent-color:#6366f1}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-indigo-500\/20{--tw-shadow-color:rgb(99 102 241 / 0.2);--tw-shadow:var(--tw-shadow-colored)}.backdrop-blur{--tw-backdrop-blur:blur(8px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition-colors{transition-property:color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.hover\:bg-amber-500:hover{--tw-bg-opacity:1;background-color:rgb(245 158 11 / var(--tw-bg-opacity, 1))}.hover\:bg-amber-600\/25:hover{background-color:rgb(217 119 6 / 0.25)}.hover\:bg-cyan-600\/30:hover{background-color:rgb(8 145 178 / 0.3)}.hover\:bg-emerald-500:hover{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.hover\:bg-indigo-500:hover{--tw-bg-opacity:1;background-color:rgb(99 102 241 / var(--tw-bg-opacity, 1))}.hover\:bg-indigo-600\/30:hover{background-color:rgb(79 70 229 / 0.3)}.hover\:bg-rose-500\/10:hover{background-color:rgb(244 63 94 / 0.1)}.hover\:bg-slate-700:hover{--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-800:hover{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.hover\:bg-indigo-600:hover{--tw-bg-opacity:1;background-color:rgb(79 70 229 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-500\/20:hover{background-color:rgb(244 63 94 / 0.2)}.hover\:text-amber-300:hover{--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}.hover\:text-rose-300:hover{--tw-text-opacity:1;color:rgb(253 164 175 / var(--tw-text-opacity, 1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.disabled\:opacity-40:disabled{opacity:0.4}@media (min-width: 640px){.sm\:block{display:block}.sm\:inline-block{display:inline-block}.sm\:inline{display:inline}.sm\:hidden{display:none}.sm\:w-80{width:20rem}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:gap-2{gap:0.5rem}.sm\:p-6{padding:1.5rem}.sm\:px-4{padding-left:1rem;padding-right:1rem}}@media (min-width: 768px){.md\:flex{display:flex}}</style></head>
 <body class="bg-slate-950 text-slate-100 h-screen w-screen overflow-hidden flex flex-col select-none">
 
   <!-- ==================== TOP TOOLBAR ==================== -->
@@ -374,11 +403,21 @@
             <input id="fg-field-options" type="text" placeholder="Dropdown options (comma-separated)" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white">
             <input id="fg-field-placeholder" type="text" placeholder="Placeholder..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white">
             <label class="flex items-center gap-1.5 text-[11px] text-slate-300">
-              <input id="fg-field-req" type="checkbox" checked class="accent-indigo-500"> Required
+              <input id="fg-field-req" type="checkbox" checked="" class="accent-indigo-500"> Required
             </label>
             <button id="fg-add-field" type="button" class="w-full py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white border border-slate-700">+ Add Field</button>
           </div>
-          <div id="fg-fields-list" class="space-y-1.5"></div>
+          <div id="fg-fields-list" class="space-y-1.5">
+        <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-xs">
+          <span class="truncate text-slate-200">Full Name <span class="text-[10px] text-slate-500">(text)</span></span>
+          <button type="button" data-fg-del="0" class="text-rose-400 hover:text-rose-300 font-bold px-1">✕</button>
+        </div>
+      
+        <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-xs">
+          <span class="truncate text-slate-200">Email Address <span class="text-[10px] text-slate-500">(email)</span></span>
+          <button type="button" data-fg-del="1" class="text-rose-400 hover:text-rose-300 font-bold px-1">✕</button>
+        </div>
+      </div>
           <button id="fg-insert" type="button" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white">Insert Form</button>
         </div>
 
@@ -404,7 +443,10 @@
           </select>
           <input id="api-url" type="text" value="https://api.example.com/v1/users" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono text-cyan-300">
           <button id="api-insert" type="button" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white">Insert API Widget</button>
-          <pre id="api-snippet" class="bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-[10px] font-mono text-emerald-300 overflow-x-auto"></pre>
+          <pre id="api-snippet" class="bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-[10px] font-mono text-emerald-300 overflow-x-auto">async function loadData() {
+  const res = await fetch('https://api.example.com/v1/users');
+  return res.json();
+}</pre>
         </div>
       </div>
     </aside>
@@ -420,7 +462,76 @@
           <div class="text-[10px] font-mono text-slate-400 bg-slate-950 px-3 py-0.5 rounded-full border border-slate-800">preview://sitecraft.local/index.html</div>
           <div id="viewport-label" class="text-[10px] font-semibold text-slate-500">100%</div>
         </div>
-        <div id="site-canvas" class="flex-1 select-text"></div>
+        <div id="site-canvas" class="flex-1 select-text" style="--sc-bg: #ffffff; --sc-surface: #f8fafc; --sc-surface-2: #f1f5f9; --sc-text: #0f172a; --sc-muted: #64748b; --sc-border: #e2e8f0; --sc-primary: #4f46e5; --sc-accent: #06b6d4; --sc-font: 'Inter', sans-serif; --sc-radius: 12px;">
+        <div class="sc-block " data-block-id="navbar_1">
+          <span class="sc-block-badge">navbar</span>
+          <div class="sc-block-toolbar">
+            <button type="button" class="sc-act-edit px-2 py-1 text-indigo-300 hover:bg-indigo-600 hover:text-white rounded text-xs font-semibold" data-id="navbar_1">✎ Edit</button>
+            <button type="button" class="sc-act-up px-1.5 py-1 text-slate-300 hover:text-white rounded text-xs" data-id="navbar_1" disabled="">↑</button>
+            <button type="button" class="sc-act-down px-1.5 py-1 text-slate-300 hover:text-white rounded text-xs" data-id="navbar_1">↓</button>
+            <button type="button" class="sc-act-del px-1.5 py-1 text-rose-400 hover:bg-rose-500/20 rounded text-xs" data-id="navbar_1">✕</button>
+          </div>
+          
+          <nav class="sc-nav-glass" style="display:flex;align-items:center;justify-content:space-between;padding:14px 28px;flex-wrap:wrap;gap:12px;">
+            <div style="display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;">
+              <span style="width:30px;height:30px;border-radius:calc(var(--sc-radius) * 0.65);background:linear-gradient(135deg,var(--sc-primary),var(--sc-accent));color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;">S</span>
+              <span contenteditable="true">SiteCraft</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;font-size:14px;color:var(--sc-muted);flex-wrap:wrap;">
+              <a href="#features" class="sc-nav-link" style="color:inherit;text-decoration:none;" contenteditable="true">Features</a>
+              <a href="#pricing" class="sc-nav-link" style="color:inherit;text-decoration:none;" contenteditable="true">Pricing</a>
+              <a href="https://sitecraft.example" target="_blank" rel="noopener" class="sc-nav-link" style="color:inherit;text-decoration:none;" contenteditable="true">Website</a>
+              <button style="background:transparent;color:var(--sc-text);border:1px solid var(--sc-border);padding:8px 16px;border-radius:var(--sc-radius);font-weight:600;font-size:13px;cursor:pointer;" contenteditable="true">Sign Up</button>
+              <button class="sc-nav-cta" contenteditable="true">Get Started</button>
+            </div>
+          </nav>
+          <div class="sc-section-resize-handle" data-id="navbar_1" title="Drag to resize section height"></div>
+        </div>
+      
+        <div class="sc-block " data-block-id="hero_2">
+          <span class="sc-block-badge">hero</span>
+          <div class="sc-block-toolbar">
+            <button type="button" class="sc-act-edit px-2 py-1 text-indigo-300 hover:bg-indigo-600 hover:text-white rounded text-xs font-semibold" data-id="hero_2">✎ Edit</button>
+            <button type="button" class="sc-act-up px-1.5 py-1 text-slate-300 hover:text-white rounded text-xs" data-id="hero_2">↑</button>
+            <button type="button" class="sc-act-down px-1.5 py-1 text-slate-300 hover:text-white rounded text-xs" data-id="hero_2">↓</button>
+            <button type="button" class="sc-act-del px-1.5 py-1 text-rose-400 hover:bg-rose-500/20 rounded text-xs" data-id="hero_2">✕</button>
+          </div>
+          
+          <section style="padding: 72px 28px; text-align: center; background: var(--sc-bg); min-height: 482px; height: 482px;">
+            <div style="max-width:760px;margin:0 auto;">
+              <span style="display:inline-block;padding:5px 14px;border-radius:999px;font-size:12px;font-weight:600;background:var(--sc-surface-2);color:var(--sc-primary);margin-bottom:20px;border:1px solid var(--sc-border);" contenteditable="true">✨ Launch Faster with Visual Blocks</span>
+              <h1 style="font-size:clamp(30px,5vw,52px);font-weight:800;line-height:1.12;margin:0 0 18px 0;" contenteditable="true">c</h1>
+              <p style="font-size:17px;line-height:1.6;color:var(--sc-muted);margin:0 auto 30px auto;max-width:580px;" contenteditable="true">Combine sleek CSS themes, interactive forms, live calendars, and API widgets with zero friction.</p>
+              <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
+                <button style="background:var(--sc-primary);color:#fff;border:none;padding:12px 24px;border-radius:var(--sc-radius);font-weight:600;font-size:14px;cursor:pointer;" contenteditable="true">Start Building Free</button>
+                <button style="background:var(--sc-surface);color:var(--sc-text);border:1px solid var(--sc-border);padding:12px 24px;border-radius:var(--sc-radius);font-weight:600;font-size:14px;cursor:pointer;" contenteditable="true">View Live Demo</button>
+              </div>
+            </div>
+          </section>
+          <div class="sc-section-resize-handle" data-id="hero_2" title="Drag to resize section height"></div>
+        </div>
+      
+        <div class="sc-block " data-block-id="footer_3">
+          <span class="sc-block-badge">footer</span>
+          <div class="sc-block-toolbar">
+            <button type="button" class="sc-act-edit px-2 py-1 text-indigo-300 hover:bg-indigo-600 hover:text-white rounded text-xs font-semibold" data-id="footer_3">✎ Edit</button>
+            <button type="button" class="sc-act-up px-1.5 py-1 text-slate-300 hover:text-white rounded text-xs" data-id="footer_3">↑</button>
+            <button type="button" class="sc-act-down px-1.5 py-1 text-slate-300 hover:text-white rounded text-xs" data-id="footer_3" disabled="">↓</button>
+            <button type="button" class="sc-act-del px-1.5 py-1 text-rose-400 hover:bg-rose-500/20 rounded text-xs" data-id="footer_3">✕</button>
+          </div>
+          
+          <footer style="padding:28px;background:var(--sc-surface);border-top:1px solid var(--sc-border);font-size:13px;color:var(--sc-muted);">
+            <div style="max-width:1040px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+              <div style="display:flex;align-items:center;gap:8px;"><span style="width:22px;height:22px;border-radius:calc(var(--sc-radius) * 0.65);background:linear-gradient(135deg,var(--sc-primary),var(--sc-accent));color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;">S</span><span>© 2026 SiteCraft. All rights reserved.</span></div>
+              <div style="display:flex;gap:16px;align-items:center;">
+                <a href="https://sitecraft.example" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;">sitecraft.example</a>
+                <span>hello@sitecraft.example</span>
+              </div>
+            </div>
+          </footer>
+          <div class="sc-section-resize-handle" data-id="footer_3" title="Drag to resize section height"></div>
+        </div>
+      </div>
       </div>
     </main>
   </div>
@@ -438,7 +549,7 @@
       <form id="site-info-form" class="p-5 space-y-3 text-xs overflow-y-auto max-h-[75vh]">
         <div>
           <label class="block font-semibold text-slate-300 mb-1">Company / Website Name</label>
-          <input id="si-company" type="text" required value="SiteCraft" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white">
+          <input id="si-company" type="text" required="" value="SiteCraft" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-white">
         </div>
         <div>
           <label class="block font-semibold text-slate-300 mb-1">Company Website URL</label>
@@ -540,28 +651,27 @@
         </div>
         <div class="space-y-2 pt-2 border-t border-slate-800">
           <div class="flex items-center justify-between">
+            <label class="text-slate-300 font-semibold">Sections Height (Per Section)</label>
+            <button id="be-reset-section-heights" type="button" class="text-[10px] text-amber-400 hover:text-amber-300 underline">Reset All</button>
+          </div>
+          <div id="be-sections-list" class="space-y-1.5"></div>
+        </div>
+        <div class="space-y-2 pt-2 border-t border-slate-800">
+          <div class="flex items-center justify-between">
             <label class="text-slate-300 font-semibold">Content Elements (Edit / Link / Remove)</label>
             <button id="be-reset-content" type="button" class="text-[10px] text-amber-400 hover:text-amber-300 underline hidden">Reset</button>
           </div>
           <div id="be-content-list" class="space-y-2"></div>
         </div>
-      </div>
-      <div class="px-4 py-3 border-t border-slate-800 bg-slate-950/60 flex justify-end gap-2">
-        <button id="be-cancel" type="button" class="px-3 py-1.5 rounded-lg text-xs text-slate-300 hover:bg-slate-800">Cancel</button>
-        <button id="be-save" type="button" class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white">Apply Changes</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== CODE EXPORT MODAL ==================== -->
-  <div id="code-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-6">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-5xl max-h-[88vh] flex flex-col overflow-hidden">
-      <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
-        <h2 class="text-sm font-bold text-white">Export Generated Code</h2>
-        <div class="flex items-center gap-2">
-          <button id="btn-copy-code" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 text-xs font-semibold text-white">Copy Code</button>
-          <button id="btn-download-html" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-xs font-semibold text-white">Download index.html</button>
-          <button id="btn-close-modal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white">✕</button>
+        <div class="space-y-2 pt-2 border-t border-slate-800">
+          <div class="flex items-center justify-between">
+            <label class="text-slate-300 font-semibold">Image Elements (Upload / URL / Remove)</label>
+            <label class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-semibold text-amber-300 cursor-pointer">
+              <span>+ Upload Image</span>
+              <input id="be-add-image-file" type="file" accept="image/*" class="hidden">
+            </label>
+          </div>
+          <div id="be-images-list" class="space-y-2"></div>
         </div>
       </div>
       <div class="flex items-center gap-1 px-4 pt-2 bg-slate-950/60 border-b border-slate-800">
@@ -841,7 +951,26 @@
       if (s.text) styles.push(`color:${s.text} !important`);
       if (s.height) styles.push(`min-height:${s.height} !important;display:flex;flex-direction:column;justify-content:center`);
       const inner = (block.data && typeof block.data.customHtml === 'string') ? block.data.customHtml : html;
-      return styles.length ? `<div style="${styles.join(';')}">${inner}</div>` : inner;
+
+      // Apply per-section heights if stored on block.data.sectionHeights
+      const secHeights = (block.data && block.data.sectionHeights) || {};
+      let processedInner = inner;
+      if (Object.keys(secHeights).length) {
+        const temp = document.createElement('div');
+        temp.innerHTML = inner;
+        const sections = temp.querySelectorAll('section, nav, footer, article, aside');
+        sections.forEach((sec, idx) => {
+          const h = secHeights[idx];
+          if (h) {
+            sec.style.minHeight = `${h}px`;
+            sec.style.height = `${h}px`;
+            sec.dataset.scSecIdx = String(idx);
+          }
+        });
+        processedInner = temp.innerHTML;
+      }
+
+      return styles.length ? `<div style="${styles.join(';')}">${processedInner}</div>` : processedInner;
     }
 
     function renderCanvas() {
@@ -860,8 +989,44 @@
             <button type="button" class="sc-act-del px-1.5 py-1 text-rose-400 hover:bg-rose-500/20 rounded text-xs" data-id="${block.id}">✕</button>
           </div>
           ${applyBlockStyles(renderBlockInner(block), block)}
+          <div class="sc-section-resize-handle" data-id="${block.id}" title="Drag to resize section height"></div>
         </div>
       `).join('');
+
+      // Attach drag-to-resize handle on each block's bottom edge
+      canvas.querySelectorAll('.sc-section-resize-handle').forEach(handle => {
+        handle.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const blkId = handle.dataset.id;
+          const blk = state.blocks.find(b => b.id === blkId);
+          const blockEl = handle.closest('.sc-block');
+          if (!blk || !blockEl) return;
+
+          const targetSec = blockEl.querySelector('section, nav, footer, article, aside') || blockEl;
+          const startY = e.clientY;
+          const startH = targetSec.getBoundingClientRect().height || 240;
+          let latestH = Math.round(startH);
+
+          const onMove = (mv) => {
+            latestH = Math.max(60, Math.min(2000, Math.round(startH + (mv.clientY - startY))));
+            targetSec.style.minHeight = `${latestH}px`;
+            targetSec.style.height = `${latestH}px`;
+          };
+          const onUp = () => {
+            window.removeEventListener('pointermove', onMove);
+            window.removeEventListener('pointerup', onUp);
+            pushHistory();
+            blk.data = blk.data || {};
+            blk.data.sectionHeights = blk.data.sectionHeights || {};
+            const secIdx = Number(targetSec.dataset.scSecIdx || 0);
+            blk.data.sectionHeights[secIdx] = latestH;
+            showToast(`Section height set to ${latestH}px`, 'success');
+          };
+          window.addEventListener('pointermove', onMove);
+          window.addEventListener('pointerup', onUp);
+        });
+      });
 
       canvas.querySelectorAll('.sc-act-edit').forEach(b => b.addEventListener('click', () => openBlockEditor(b.dataset.id)));
       canvas.querySelectorAll('.sc-act-up').forEach(b => b.addEventListener('click', () => {
@@ -1148,6 +1313,75 @@
     let editingId = null;
     let beTempRoot = null;
     let beContentModified = false;
+    let beSectionHeightsDraft = {};
+
+    function renderBeSectionsList() {
+      const list = document.getElementById('be-sections-list');
+      if (!list || !beTempRoot) return;
+      const sections = Array.from(beTempRoot.querySelectorAll('section, nav, footer, article, aside'));
+      if (!sections.length) {
+        list.innerHTML = `<div class="text-[11px] text-slate-500 italic py-1.5 text-center bg-slate-950 rounded-lg border border-slate-800">No sub-sections in this block.</div>`;
+        return;
+      }
+      list.innerHTML = '';
+      sections.forEach((sec, idx) => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center gap-2 bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5';
+
+        const label = document.createElement('span');
+        label.className = 'text-[10.5px] font-mono text-slate-300 flex-1 truncate';
+        label.textContent = `Section ${idx + 1} <${sec.tagName.toLowerCase()}>`;
+
+        const curVal = beSectionHeightsDraft[idx] || '';
+        const range = document.createElement('input');
+        range.type = 'range';
+        range.min = 60;
+        range.max = 1200;
+        range.step = 10;
+        range.value = curVal || 300;
+        range.className = 'w-20 accent-indigo-500';
+
+        const num = document.createElement('input');
+        num.type = 'number';
+        num.min = 0;
+        num.max = 2000;
+        num.placeholder = 'Auto';
+        num.value = curVal;
+        num.className = 'w-16 bg-slate-900 border border-slate-700 rounded px-1.5 py-0.5 text-[10.5px] font-mono text-cyan-300 text-right';
+
+        const syncHeight = (val) => {
+          const parsed = Number(val);
+          if (!val || isNaN(parsed) || parsed <= 0) {
+            delete beSectionHeightsDraft[idx];
+            sec.style.minHeight = '';
+            sec.style.height = '';
+            num.value = '';
+          } else {
+            const clamped = Math.min(2000, Math.max(60, Math.round(parsed)));
+            beSectionHeightsDraft[idx] = clamped;
+            sec.style.minHeight = `${clamped}px`;
+            sec.style.height = `${clamped}px`;
+            num.value = String(clamped);
+            range.value = String(Math.min(1200, clamped));
+          }
+        };
+
+        range.addEventListener('input', () => syncHeight(range.value));
+        num.addEventListener('input', () => syncHeight(num.value));
+
+        const clr = document.createElement('button');
+        clr.type = 'button';
+        clr.className = 'text-[10px] text-slate-400 hover:text-white underline';
+        clr.textContent = 'Auto';
+        clr.addEventListener('click', () => syncHeight(''));
+
+        row.appendChild(label);
+        row.appendChild(range);
+        row.appendChild(num);
+        row.appendChild(clr);
+        list.appendChild(row);
+      });
+    }
 
     function renderBeContentList() {
       const list = document.getElementById('be-content-list');
@@ -1205,28 +1439,121 @@
         top.appendChild(delBtn);
         row.appendChild(top);
 
-        if (tag === 'a' || tag === 'button') {
-          const linkInput = document.createElement('input');
-          linkInput.type = 'text';
-          linkInput.placeholder = 'Link URL (e.g. #pricing, https://...)';
-          linkInput.className = 'w-full bg-slate-900 border border-slate-800 rounded px-2 py-1 text-[10.5px] font-mono text-cyan-300';
-          linkInput.value = tag === 'a' ? (el.getAttribute('href') || '') : (el.dataset.href || '');
-          linkInput.addEventListener('input', () => {
-            const url = linkInput.value.trim();
-            if (tag === 'a') {
-              el.setAttribute('href', url || '#');
-            } else if (url) {
+        // Rich formatting toolbar: Bold, Italic, Underline, Font Family, Font Size
+        const fmtBar = document.createElement('div');
+        fmtBar.className = 'flex items-center gap-1 flex-wrap pt-0.5';
+
+        const makeFmtBtn = (label, title, prop, activeVal, inactiveVal) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const isActive = (el.style[prop] || '').toLowerCase() === activeVal.toLowerCase();
+          btn.className = `px-2 py-0.5 rounded text-[10.5px] border ${
+            isActive
+              ? 'bg-indigo-600 border-indigo-500 text-white font-bold'
+              : 'bg-slate-900 border-slate-700 text-slate-300 hover:bg-slate-800'
+          }`;
+          btn.textContent = label;
+          btn.title = title;
+          btn.addEventListener('click', () => {
+            const current = (el.style[prop] || '').toLowerCase();
+            el.style[prop] = current === activeVal.toLowerCase() ? inactiveVal : activeVal;
+            beContentModified = true;
+            if (resetBtn) resetBtn.classList.remove('hidden');
+            renderBeContentList();
+          });
+          return btn;
+        };
+
+        fmtBar.appendChild(makeFmtBtn('B', 'Bold', 'fontWeight', '700', ''));
+        fmtBar.appendChild(makeFmtBtn('I', 'Italic', 'fontStyle', 'italic', ''));
+        fmtBar.appendChild(makeFmtBtn('U', 'Underline', 'textDecoration', 'underline', ''));
+
+        const fontSelect = document.createElement('select');
+        fontSelect.className = 'bg-slate-900 border border-slate-700 rounded px-1.5 py-0.5 text-[10px] text-slate-200 max-w-[125px]';
+        fontSelect.title = 'Font Family';
+        [
+          ['', 'Inherit Font'],
+          ["'Inter', sans-serif", 'Inter'],
+          ["'Plus Jakarta Sans', sans-serif", 'Jakarta Sans'],
+          ["'Poppins', sans-serif", 'Poppins'],
+          ["'Playfair Display', serif", 'Playfair'],
+          ["'Merriweather', serif", 'Merriweather'],
+          ["'Space Grotesk', sans-serif", 'Space Grotesk'],
+          ["'JetBrains Mono', monospace", 'Mono']
+        ].forEach(([val, lbl]) => {
+          const opt = document.createElement('option');
+          opt.value = val;
+          opt.textContent = lbl;
+          if ((el.style.fontFamily || '') === val) opt.selected = true;
+          fontSelect.appendChild(opt);
+        });
+        fontSelect.addEventListener('change', () => {
+          el.style.fontFamily = fontSelect.value;
+          beContentModified = true;
+          if (resetBtn) resetBtn.classList.remove('hidden');
+        });
+        fmtBar.appendChild(fontSelect);
+
+        const sizeInput = document.createElement('input');
+        sizeInput.type = 'number';
+        sizeInput.min = 10;
+        sizeInput.max = 120;
+        sizeInput.placeholder = 'px';
+        sizeInput.title = 'Font Size (px)';
+        sizeInput.className = 'w-14 bg-slate-900 border border-slate-700 rounded px-1.5 py-0.5 text-[10px] font-mono text-amber-300';
+        const parsedSize = parseInt(el.style.fontSize || getComputedStyle(el).fontSize || '', 10);
+        sizeInput.value = el.style.fontSize ? parseInt(el.style.fontSize, 10) : (!isNaN(parsedSize) ? parsedSize : '');
+        sizeInput.addEventListener('input', () => {
+          const px = Number(sizeInput.value);
+          el.style.fontSize = px > 0 ? `${px}px` : '';
+          beContentModified = true;
+          if (resetBtn) resetBtn.classList.remove('hidden');
+        });
+        fmtBar.appendChild(sizeInput);
+
+        row.appendChild(fmtBar);
+
+        const linkInput = document.createElement('input');
+        linkInput.type = 'text';
+        linkInput.placeholder = 'Optional link URL (e.g. #pricing, https://...)';
+        linkInput.className = 'w-full bg-slate-900 border border-slate-800 rounded px-2 py-1 text-[10.5px] font-mono text-cyan-300';
+        const existingHref = tag === 'a'
+          ? (el.getAttribute('href') || '')
+          : (el.dataset.href || (el.closest('a') ? el.closest('a').getAttribute('href') || '' : ''));
+        linkInput.value = existingHref;
+        linkInput.addEventListener('input', () => {
+          const url = linkInput.value.trim();
+          if (tag === 'a') {
+            el.setAttribute('href', url || '#');
+          } else if (tag === 'button') {
+            if (url) {
               el.dataset.href = url;
               el.setAttribute('onclick', `window.location.href='${url}'`);
             } else {
               delete el.dataset.href;
               el.removeAttribute('onclick');
             }
-            beContentModified = true;
-            if (resetBtn) resetBtn.classList.remove('hidden');
-          });
-          row.appendChild(linkInput);
-        }
+          } else {
+            const parentLink = el.parentElement && el.parentElement.tagName === 'A' ? el.parentElement : null;
+            if (url) {
+              if (parentLink) {
+                parentLink.setAttribute('href', url);
+              } else {
+                const wrapper = document.createElement('a');
+                wrapper.href = url;
+                wrapper.style.color = 'inherit';
+                wrapper.style.textDecoration = 'none';
+                el.replaceWith(wrapper);
+                wrapper.appendChild(el);
+              }
+            } else if (parentLink) {
+              parentLink.replaceWith(el);
+            }
+          }
+          beContentModified = true;
+          if (resetBtn) resetBtn.classList.remove('hidden');
+        });
+        row.appendChild(linkInput);
 
         list.appendChild(row);
       });
@@ -1238,6 +1565,7 @@
       editingId = id;
       const s = blk.style || {};
       beContentModified = false;
+      beSectionHeightsDraft = { ...((blk.data && blk.data.sectionHeights) || {}) };
       beTempRoot = document.createElement('div');
       beTempRoot.innerHTML = (blk.data && typeof blk.data.customHtml === 'string')
         ? blk.data.customHtml
@@ -1249,9 +1577,135 @@
       const h = parseInt(s.height, 10);
       document.getElementById('be-height-input').value = !isNaN(h) ? h : '';
       document.getElementById('be-height-val').textContent = s.height || 'Auto';
+      renderBeSectionsList();
       renderBeContentList();
+      renderBeImagesList();
       beModal.classList.remove('hidden'); beModal.classList.add('flex');
     }
+    function renderBeImagesList() {
+      const list = document.getElementById('be-images-list');
+      const resetBtn = document.getElementById('be-reset-content');
+      if (!list || !beTempRoot) return;
+
+      const imgs = Array.from(beTempRoot.querySelectorAll('img'));
+      if (!imgs.length) {
+        list.innerHTML = `<div class="text-[11px] text-slate-500 italic py-2 text-center bg-slate-950 rounded-lg border border-slate-800">No image elements in this block. Use "+ Upload Image" above to add one.</div>`;
+        return;
+      }
+
+      list.innerHTML = '';
+      imgs.forEach((img) => {
+        const row = document.createElement('div');
+        row.className = 'bg-slate-950 border border-slate-800 rounded-lg p-2 space-y-1.5';
+
+        const top = document.createElement('div');
+        top.className = 'flex items-center gap-2';
+
+        const thumb = document.createElement('img');
+        thumb.src = img.getAttribute('src') || '';
+        thumb.alt = img.getAttribute('alt') || 'Image';
+        thumb.className = 'w-11 h-11 rounded object-cover bg-slate-900 border border-slate-700 shrink-0';
+
+        const urlInput = document.createElement('input');
+        urlInput.type = 'text';
+        urlInput.placeholder = 'Image URL or uploaded data...';
+        urlInput.value = (img.getAttribute('src') || '').startsWith('data:') ? '[Uploaded Local Image]' : (img.getAttribute('src') || '');
+        urlInput.className = 'flex-1 min-w-0 bg-slate-900 border border-slate-700 rounded px-2 py-1 text-[10.5px] font-mono text-cyan-300';
+        urlInput.addEventListener('input', () => {
+          if (urlInput.value.trim() && urlInput.value.trim() !== '[Uploaded Local Image]') {
+            img.setAttribute('src', urlInput.value.trim());
+            thumb.src = urlInput.value.trim();
+            beContentModified = true;
+            if (resetBtn) resetBtn.classList.remove('hidden');
+          }
+        });
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'px-1.5 py-1 rounded text-rose-400 hover:bg-rose-500/20 text-xs font-bold';
+        delBtn.textContent = '✕';
+        delBtn.title = 'Remove image';
+        delBtn.addEventListener('click', () => {
+          img.remove();
+          beContentModified = true;
+          if (resetBtn) resetBtn.classList.remove('hidden');
+          renderBeImagesList();
+        });
+
+        top.appendChild(thumb);
+        top.appendChild(urlInput);
+        top.appendChild(delBtn);
+        row.appendChild(top);
+
+        const bottom = document.createElement('div');
+        bottom.className = 'flex items-center gap-2';
+
+        const altInput = document.createElement('input');
+        altInput.type = 'text';
+        altInput.placeholder = 'Alt text...';
+        altInput.value = img.getAttribute('alt') || '';
+        altInput.className = 'flex-1 min-w-0 bg-slate-900 border border-slate-800 rounded px-2 py-1 text-[10.5px] text-slate-200';
+        altInput.addEventListener('input', () => {
+          img.setAttribute('alt', altInput.value);
+          thumb.alt = altInput.value;
+          beContentModified = true;
+          if (resetBtn) resetBtn.classList.remove('hidden');
+        });
+
+        const uploadLabel = document.createElement('label');
+        uploadLabel.className = 'px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-semibold text-amber-300 cursor-pointer shrink-0';
+        uploadLabel.textContent = 'Replace';
+        const fileInput = document.createElement('input');
+        fileInput.type = 'file';
+        fileInput.accept = 'image/*';
+        fileInput.className = 'hidden';
+        fileInput.addEventListener('change', () => {
+          const f = fileInput.files && fileInput.files[0];
+          if (!f) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            img.setAttribute('src', reader.result);
+            thumb.src = reader.result;
+            urlInput.value = '[Uploaded Local Image]';
+            beContentModified = true;
+            if (resetBtn) resetBtn.classList.remove('hidden');
+          };
+          reader.readAsDataURL(f);
+        });
+        uploadLabel.appendChild(fileInput);
+
+        bottom.appendChild(altInput);
+        bottom.appendChild(uploadLabel);
+        row.appendChild(bottom);
+
+        list.appendChild(row);
+      });
+    }
+
+    document.getElementById('be-add-image-file').addEventListener('change', (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f || !beTempRoot) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = document.createElement('img');
+        img.src = reader.result;
+        img.alt = f.name || 'Uploaded image';
+        img.style.maxWidth = '100%';
+        img.style.height = 'auto';
+        img.style.borderRadius = 'var(--sc-radius)';
+        img.style.display = 'block';
+        img.style.margin = '12px auto';
+        const container = beTempRoot.firstElementChild || beTempRoot;
+        container.appendChild(img);
+        beContentModified = true;
+        const resetBtn = document.getElementById('be-reset-content');
+        if (resetBtn) resetBtn.classList.remove('hidden');
+        renderBeImagesList();
+      };
+      reader.readAsDataURL(f);
+      e.target.value = '';
+    });
+
     const closeBe = () => {
       beModal.classList.add('hidden');
       beModal.classList.remove('flex');
@@ -1259,32 +1713,46 @@
       beTempRoot = null;
       beContentModified = false;
     };
-    document.getElementById('be-close').addEventListener('click', closeBe);
-    document.getElementById('be-cancel').addEventListener('click', closeBe);
-    document.getElementById('be-reset-content').addEventListener('click', () => {
+    const on = (id, ev, fn) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener(ev, fn);
+    };
+    on('be-close', 'click', closeBe);
+    on('be-cancel', 'click', closeBe);
+    on('be-reset-section-heights', 'click', () => {
+      beSectionHeightsDraft = {};
+      renderBeSectionsList();
+      showToast('Section heights reset to Auto');
+    });
+    on('be-reset-content', 'click', () => {
       const blk = state.blocks.find(b => b.id === editingId);
       if (!blk) return;
       beTempRoot = document.createElement('div');
       beTempRoot.innerHTML = renderBlockInner(blk);
       beContentModified = 'reset';
       renderBeContentList();
+      renderBeImagesList();
       showToast('Content reset to default');
     });
-    document.getElementById('be-height').addEventListener('input', e => {
-      document.getElementById('be-height-input').value = e.target.value;
-      document.getElementById('be-height-val').textContent = `${e.target.value}px`;
+    on('be-height', 'input', e => {
+      const hInput = document.getElementById('be-height-input');
+      const hVal = document.getElementById('be-height-val');
+      if (hInput) hInput.value = e.target.value;
+      if (hVal) hVal.textContent = `${e.target.value}px`;
     });
-    document.getElementById('be-save').addEventListener('click', () => {
+    on('be-save', 'click', () => {
       const blk = state.blocks.find(b => b.id === editingId);
       if (!blk) return;
       pushHistory();
-      const hRaw = document.getElementById('be-height-input').value.trim();
+      const hInput = document.getElementById('be-height-input');
+      const hRaw = hInput ? hInput.value.trim() : '';
       blk.style = {
         bg: document.getElementById('be-bg').value,
         text: document.getElementById('be-text').value,
         height: hRaw && Number(hRaw) > 0 ? `${Number(hRaw)}px` : ''
       };
       blk.data = blk.data || {};
+      blk.data.sectionHeights = { ...beSectionHeightsDraft };
       if (beContentModified === 'reset') {
         delete blk.data.customHtml;
       } else if (beContentModified && beTempRoot) {
@@ -1298,6 +1766,8 @@
     // Code Export Modal
     const codeModal = document.getElementById('code-modal');
     function refreshCode() {
+      const codeEl = document.getElementById('exported-code-content');
+      if (!codeEl) return;
       const t = state.theme;
       const parts = {
         full: `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>${state.siteInfo.company}</title></head><body>${document.getElementById('site-canvas').innerHTML}</body></html>`,
@@ -1305,19 +1775,28 @@
         js: `console.log('${state.siteInfo.company} loaded');`,
         python: `from flask import Flask, send_from_directory\napp = Flask(__name__, static_folder='.')\n@app.route('/')\ndef home(): return send_from_directory('.', 'index.html')\nif __name__ == '__main__': app.run(debug=True, port=5000)`
       };
-      document.getElementById('exported-code-content').textContent = parts[state.activeCodeTab] || parts.full;
+      codeEl.textContent = parts[state.activeCodeTab] || parts.full;
     }
-    document.getElementById('btn-toggle-code').addEventListener('click', () => { refreshCode(); codeModal.classList.remove('hidden'); codeModal.classList.add('flex'); });
-    document.getElementById('btn-close-modal').addEventListener('click', () => { codeModal.classList.add('hidden'); codeModal.classList.remove('flex'); });
+    on('btn-toggle-code', 'click', () => {
+      refreshCode();
+      if (codeModal) { codeModal.classList.remove('hidden'); codeModal.classList.add('flex'); }
+    });
+    on('btn-close-modal', 'click', () => {
+      if (codeModal) { codeModal.classList.add('hidden'); codeModal.classList.remove('flex'); }
+    });
     document.querySelectorAll('.code-tab-btn').forEach(b => b.addEventListener('click', () => { state.activeCodeTab = b.dataset.codeTab; refreshCode(); }));
-    document.getElementById('btn-copy-code').addEventListener('click', () => {
+    on('btn-copy-code', 'click', () => {
+      const codeEl = document.getElementById('exported-code-content');
+      if (!codeEl) return;
       const ta = document.createElement('textarea');
-      ta.value = document.getElementById('exported-code-content').textContent;
+      ta.value = codeEl.textContent;
       document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
       showToast('Code copied!', 'success');
     });
-    document.getElementById('btn-download-html').addEventListener('click', () => {
-      const blob = new Blob([document.getElementById('exported-code-content').textContent], { type: 'text/html' });
+    on('btn-download-html', 'click', () => {
+      const codeEl = document.getElementById('exported-code-content');
+      if (!codeEl) return;
+      const blob = new Blob([codeEl.textContent], { type: 'text/html' });
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'index.html'; a.click();
     });
 
@@ -1332,5 +1811,5 @@
     document.getElementById('api-snippet').textContent = `async function loadData() {\n  const res = await fetch('${MOCK_APIS.users.url}');\n  return res.json();\n}`;
     renderCanvas();
   </script>
-</body>
-</html>
+
+</body></html>
