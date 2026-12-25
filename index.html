@@ -236,6 +236,7 @@
     <div class="flex items-center gap-2">
       <button id="btn-drawer-sections" type="button" class="px-3 py-1.5 rounded-full text-xs font-medium bg-white/10 hover:bg-white/15 text-white">+ Add Section</button>
       <button id="btn-drawer-styles" type="button" class="px-3 py-1.5 rounded-full text-xs font-medium bg-white/10 hover:bg-white/15 text-white">Site Styles</button>
+      <button id="btn-upload-html" type="button" class="px-3 py-1.5 rounded-full text-xs font-medium bg-white/10 hover:bg-white/15 text-white">Upload HTML</button>
       <button id="btn-analyze" type="button" class="px-3 py-1.5 rounded-full text-xs font-medium bg-blue-600 hover:bg-blue-500 text-white">Analyze Page</button>
       <button id="btn-preview" type="button" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 text-[#141413]">Preview</button>
       <button id="btn-export" type="button" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white hover:bg-neutral-200 text-[#141413]">Export HTML</button>
@@ -1056,6 +1057,8 @@
       <div class="px-4 py-3 border-b border-white/10 bg-[#141413] flex items-center gap-2">
         <input id="analyzer-url-input" type="url" placeholder="https://example.com" class="flex-1 min-w-0 bg-[#121211] border border-white/15 rounded-lg px-3 py-1.5 text-xs text-white">
         <button id="btn-analyze-url" type="button" class="px-3 py-1.5 rounded-lg text-xs bg-white/10 hover:bg-white/20 text-white font-medium shrink-0">Analyze URL</button>
+        <input id="analyzer-html-file" type="file" accept=".html,.htm,text/html" class="hidden">
+        <button id="btn-load-html-file" type="button" class="px-3 py-1.5 rounded-lg text-xs bg-emerald-600 hover:bg-emerald-500 text-white font-medium shrink-0">Load HTML</button>
       </div>
       <div id="analyzer-url-status" class="px-4 py-2 text-[11px] border-b border-white/10 bg-white/5 text-neutral-300">Analyzed URL: https://www.arcvirtualsupport.ca/ · Host: www.arcvirtualsupport.ca · Protocol: HTTPS</div>
       <div id="analyzer-results" class="flex-1 overflow-y-auto p-4 space-y-2.5 text-xs">
@@ -2236,6 +2239,7 @@
       clone.querySelectorAll('.is-selected').forEach(n => n.classList.remove('is-selected'));
       clone.querySelectorAll('[contenteditable]').forEach(n => n.removeAttribute('contenteditable'));
       clone.querySelectorAll('[draggable]').forEach(n => n.removeAttribute('draggable'));
+      clone.classList.add('mx-auto');
       const escapedScriptClose = '<' + '/script>';
       exportCode.textContent = [
         '<!DOCTYPE html>',
@@ -2245,7 +2249,7 @@
         '<meta name="viewport" content="width=device-width, initial-scale=1.0" />',
         `<title>${state.nav.brand}</title>`,
         '<script src="https://cdn.tailwindcss.com">' + escapedScriptClose,
-        `<style>:root{--sq-bg:${state.palette.bg};--sq-surface:${state.palette.surface};--sq-text:${state.palette.text};--sq-muted:${state.palette.muted};--sq-border:${state.palette.border};--sq-button-bg:${state.palette.btnBg};--sq-button-text:${state.palette.btnText};--sq-radius:${state.buttonRadius};--sq-font-heading:${state.headingFont};--sq-section-pad:${state.sectionPad}px;}body{margin:0;background:var(--sq-bg);color:var(--sq-text);}.sq-btn{background:var(--sq-button-bg);color:var(--sq-button-text);border-radius:var(--sq-radius);}.sq-section{padding:var(--sq-section-pad) clamp(24px,6vw,88px);}</style>`,
+        `<style>:root{--sq-bg:${state.palette.bg};--sq-surface:${state.palette.surface};--sq-text:${state.palette.text};--sq-muted:${state.palette.muted};--sq-border:${state.palette.border};--sq-button-bg:${state.palette.btnBg};--sq-button-text:${state.palette.btnText};--sq-radius:${state.buttonRadius};--sq-font-heading:${state.headingFont};--sq-section-pad:${state.sectionPad}px;}body{margin:0;background:var(--sq-bg);color:var(--sq-text);}#sq-page{margin-left:auto;margin-right:auto;}.sq-btn{background:var(--sq-button-bg);color:var(--sq-button-text);border-radius:var(--sq-radius);}.sq-section{padding:var(--sq-section-pad) clamp(24px,6vw,88px);}</style>`,
         '</head>',
         `<body>${clone.outerHTML}</body>`,
         '</html>'
@@ -2517,6 +2521,153 @@
       analyzerUrlStatus.classList.remove('hidden');
       renderAnalyzer(res.checks);
       showToast('URL analyzed');
+    });
+
+    function loadHtmlIntoBuilder(htmlText, fileName = 'uploaded.html') {
+      const doc = new DOMParser().parseFromString(htmlText, 'text/html');
+      const title = (doc.querySelector('title')?.textContent || '').trim();
+      if (title) state.nav.brand = title.split(/[|\-–—]/)[0].trim().slice(0, 40) || state.nav.brand;
+
+      const parsedNavLinks = Array.from(doc.querySelectorAll('header nav a, nav a'))
+        .map(a => ({ label: (a.textContent || '').trim(), href: a.getAttribute('href') || '#' }))
+        .filter(l => l.label && l.label.length < 32)
+        .slice(0, 6);
+      if (parsedNavLinks.length) {
+        state.nav.visible = true;
+        state.nav.links = parsedNavLinks;
+      }
+
+      const rawBlocks = Array.from(doc.querySelectorAll('main section, section, article')).slice(0, 12);
+      const nextSections = [];
+      rawBlocks.forEach((el, idx) => {
+        const headingEl = el.querySelector('h1, h2, h3');
+        const bodyEl = el.querySelector('p');
+        const ctaEl = el.querySelector('a[href], button');
+        const imgEl = el.querySelector('img[src]');
+        const heading = (headingEl?.textContent || '').trim();
+        const body = (bodyEl?.textContent || '').trim();
+        if (!heading && !body && !imgEl) return;
+
+        const cta = (ctaEl?.textContent || '').trim().slice(0, 32) || 'Learn More';
+        const ctaHref = ctaEl?.getAttribute?.('href') || '#contact';
+        const imgSrc = imgEl?.getAttribute('src') || '';
+
+        if (idx === 0) {
+          nextSections.push({
+            id: `imp_${Date.now().toString(36)}_${idx}`,
+            type: 'hero',
+            tone: 'base',
+            align: 'center',
+            heading: heading || state.nav.brand,
+            body: body || 'Imported from your HTML file.',
+            cta,
+            ctaHref
+          });
+        } else if (imgSrc) {
+          nextSections.push({
+            id: `imp_${Date.now().toString(36)}_${idx}`,
+            type: 'split',
+            tone: idx % 2 === 1 ? 'surface' : 'base',
+            align: 'left',
+            heading: heading || `Section ${idx + 1}`,
+            body: body || 'Edit this imported content inline.',
+            cta,
+            ctaHref,
+            image: imgSrc
+          });
+        } else {
+          nextSections.push({
+            id: `imp_${Date.now().toString(36)}_${idx}`,
+            type: 'cta',
+            tone: idx % 2 === 0 ? 'base' : 'surface',
+            align: 'left',
+            heading: heading || `Section ${idx + 1}`,
+            body: body || 'Edit this imported content inline.',
+            cta,
+            ctaHref
+          });
+        }
+      });
+
+      if (!nextSections.length) {
+        const fallbackH = (doc.querySelector('h1, h2')?.textContent || title || 'Imported Page').trim();
+        const fallbackP = (doc.querySelector('p')?.textContent || 'Content loaded from your HTML file.').trim();
+        nextSections.push({
+          id: `imp_${Date.now().toString(36)}_0`,
+          type: 'hero',
+          tone: 'base',
+          align: 'center',
+          heading: fallbackH,
+          body: fallbackP,
+          cta: 'Get Started',
+          ctaHref: '#contact'
+        });
+      }
+
+      state.sections = nextSections;
+      state.selectedId = nextSections[0].id;
+      applyStyles();
+      renderHeader();
+      syncNavEditor();
+      renderSections();
+      syncSectionInspector();
+
+      const hasMetaDesc = Boolean(doc.querySelector('meta[name="description"]')?.getAttribute('content')?.trim());
+      const hasViewport = Boolean(doc.querySelector('meta[name="viewport"]'));
+      const imgsMissingAlt = Array.from(doc.querySelectorAll('img')).filter(img => !(img.getAttribute('alt') || '').trim()).length;
+
+      const fileChecks = [
+        {
+          id: 'html-meta-desc',
+          title: 'HTML meta description present',
+          ok: hasMetaDesc,
+          msg: `File "${fileName}" is missing a <meta name="description"> tag for SEO.`,
+          fixLabel: 'Mark Reviewed',
+          fix: () => showToast('Tip: Add a <meta name="description"> in exported HTML <head>')
+        },
+        {
+          id: 'html-viewport',
+          title: 'Mobile viewport meta tag present',
+          ok: hasViewport,
+          msg: `File "${fileName}" is missing <meta name="viewport"> (Studio includes it automatically on export).`,
+          fixLabel: 'Apply on Export',
+          fix: () => showToast('Viewport tag is automatically included on Export HTML')
+        },
+        {
+          id: 'html-img-alt',
+          title: 'Images have alt attributes',
+          ok: imgsMissingAlt === 0,
+          msg: `${imgsMissingAlt} image(s) in "${fileName}" are missing alt text for accessibility.`,
+          fixLabel: 'Auto-Fill Alt',
+          fix: () => {
+            pageEl.querySelectorAll('img').forEach((img, i) => {
+              if (!img.getAttribute('alt')?.trim()) img.setAttribute('alt', `${state.nav.brand} image ${i + 1}`);
+            });
+            showToast('Filled missing image alt attributes');
+          }
+        }
+      ];
+
+      analyzerUrlStatus.textContent = `Loaded HTML: ${fileName} · Extracted ${nextSections.length} section(s)${parsedNavLinks.length ? ` · ${parsedNavLinks.length} nav link(s)` : ''}`;
+      analyzerUrlStatus.classList.remove('hidden');
+      renderAnalyzer(fileChecks);
+      analyzerModal.classList.remove('hidden');
+      analyzerModal.classList.add('flex');
+      showToast(`Loaded & analyzed ${fileName}`);
+    }
+
+    const htmlFileInput = document.getElementById('analyzer-html-file');
+    document.getElementById('btn-upload-html').addEventListener('click', () => htmlFileInput.click());
+    document.getElementById('btn-load-html-file').addEventListener('click', () => htmlFileInput.click());
+    htmlFileInput.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        loadHtmlIntoBuilder(String(reader.result || ''), file.name);
+        htmlFileInput.value = '';
+      };
+      reader.readAsText(file);
     });
 
     document.getElementById('btn-analyze').addEventListener('click', () => {
